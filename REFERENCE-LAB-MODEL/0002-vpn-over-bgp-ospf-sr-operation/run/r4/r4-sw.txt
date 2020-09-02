@@ -1,0 +1,268 @@
+hostname r4
+buggy
+!
+logging buffered debug 10240
+logging file debug r4.log
+!
+bridge 1
+ rd 1:1
+ rt-import 1:1
+ rt-export 1:1
+ exit
+!
+bridge 2
+ rd 1:2
+ rt-import 1:2
+ rt-export 1:2
+ mac-learn
+ exit
+!
+vrf definition c1
+ rd 1:2
+ rt-import 1:2
+ rt-export 1:2
+ exit
+!
+vrf definition c3
+ rd 1:3
+ rt-import 1:3
+ rt-export 1:3
+ exit
+!
+vrf definition c7
+ exit
+!
+vrf definition c8
+ exit
+!
+vrf definition v1
+ exit
+!
+router ospf4 1
+ vrf v1
+ router-id 10.4.4.4
+ traffeng-id 0.0.0.0
+ segrout 10
+ area 0 enable
+ area 0 segrout
+ exit
+!
+router ospf6 1
+ vrf v1
+ router-id 10.4.4.4
+ traffeng-id ::
+ area 0 enable
+ exit
+!
+interface loopback0
+ no description
+ vrf forwarding v1
+ ipv4 address 10.4.4.4 255.255.255.255
+ ipv6 address fd00::1004 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+ router ospf4 1 enable
+ router ospf4 1 area 0
+ router ospf4 1 segrout index 4
+ router ospf6 1 enable
+ router ospf6 1 area 0
+ no shutdown
+ no log-link-change
+ exit
+!
+interface loopback2
+ no description
+ vrf forwarding c1
+ ipv4 address 10.10.40.4 255.255.255.0
+ ipv6 address fd00::4 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+ no shutdown
+ no log-link-change
+ exit
+!
+interface loopback3
+ no description
+ vrf forwarding c3
+ ipv4 address 4.4.4.4 255.255.255.255
+ ipv6 address 4443::4 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+ no shutdown
+ no log-link-change
+ exit
+!
+interface bvi1
+ no description
+ vrf forwarding c7
+ ipv4 address 2.2.2.24 255.255.255.0
+ no shutdown
+ no log-link-change
+ exit
+!
+interface bvi2
+ no description
+ vrf forwarding c7
+ ipv4 address 2.3.4.24 255.255.255.0
+ no shutdown
+ no log-link-change
+ exit
+!
+interface ethernet0
+ no description
+ macaddr 0000.0a00.0404
+ vrf forwarding v1
+ ipv4 address 10.0.4.4 255.255.255.0
+ ipv6 address fd00:0:0:4::4 ffff:ffff:ffff:ffff::
+ ipv6 enable
+ mpls enable
+ router ospf4 1 enable
+ router ospf4 1 area 0
+ router ospf6 1 enable
+ router ospf6 1 area 0
+ no shutdown
+ no log-link-change
+ exit
+!
+interface ethernet0.333
+ no description
+ vrf forwarding c8
+ ipv4 address 2.2.2.14 255.255.255.0
+ no shutdown
+ no log-link-change
+ exit
+!
+interface ethernet0.444
+ no description
+ vrf forwarding c8
+ ipv4 address 2.3.4.14 255.255.255.0
+ no shutdown
+ no log-link-change
+ exit
+!
+interface tunnel1
+ no description
+ tunnel vrf v1
+ tunnel source ethernet0
+ tunnel destination 4444:5::
+ tunnel mode srv6
+ vrf forwarding v1
+ ipv6 address 4444:5:: ffff:ffff::
+ router ospf6 1 enable
+ router ospf6 1 area 0
+ no shutdown
+ no log-link-change
+ exit
+!
+router bgp4 1
+ vrf v1
+ local-as 1
+ router-id 10.4.4.4
+ address-family vpnuni ovpnuni vpls evpn
+ neighbor 10.3.3.3 remote-as 1
+ neighbor 10.3.3.3 description lo0@core1 <--> lo0@r3
+ neighbor 10.3.3.3 local-as 1
+ neighbor 10.3.3.3 address-family vpnuni ovpnuni vpls evpn
+ neighbor 10.3.3.3 distance 200
+ neighbor 10.3.3.3 update-source loopback0
+ neighbor 10.3.3.3 pmsitun
+ neighbor 10.3.3.3 segrout
+ neighbor 10.3.3.3 send-community standard extended
+ afi-vrf c1 enable
+ afi-vrf c1 redistribute connected
+ afi-vrf c1 redistribute static
+ afi-vrf c3 enable
+ afi-vrf c3 srv6 tunnel1
+ afi-vrf c3 redistribute connected
+ afi-vrf c3 redistribute static
+ afi-ovrf c1 enable
+ afi-ovrf c1 redistribute connected
+ afi-ovrf c1 redistribute static
+ afi-ovrf c3 enable
+ afi-ovrf c3 srv6 tunnel1
+ afi-ovrf c3 redistribute connected
+ afi-ovrf c3 redistribute static
+ afi-vpls 1:1 bridge-group 1
+ afi-vpls 1:1 update-source loopback0
+ afi-evpn 444 bridge-group 2
+ afi-evpn 444 bmac 0006.2500.235a
+ afi-evpn 444 encapsulation cmac
+ afi-evpn 444 update-source loopback0
+ exit
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+alias test bash description 
+alias test bash parameter optional
+!
+server telnet tel
+ security protocol telnet
+ exec width 130
+ exec height 25
+ no exec authorization
+ no login authentication
+ vrf v1
+ exit
+!
+client name-server 8.8.8.8
+client config-save
+client time-zone CET
+!
+end

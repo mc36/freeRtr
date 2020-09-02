@@ -1,0 +1,9 @@
+*.py[oc]
+._*
+.DS_Store
+*.log*
+*~
+bf_drivers.log*
+model_0.log*
+zlog-cfg-cur
+pcap_output
