@@ -28,12 +28,8 @@
 #define NEED_PKTLEN
 #endif
 
-#ifdef HAVE_VXLAN
-#define NEED_PKTLEN
-#endif
-
 
 
 #ifdef NEED_PKTLEN
-    bit<16> pktlen;
+bit<16> pktlen;
 #endif
