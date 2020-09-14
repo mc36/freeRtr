@@ -22,6 +22,8 @@ from threading import Thread
 import argparse, grpc, os, sys, socket, logging, mib, re, linecache, shutil
 from time import sleep
 
+import requests
+
 SDE = os.environ.get("SDE", "~/bf-sde-9.2.0")
 SDE_INSTALL = os.environ.get("SDE_INSTALL", SDE + "/install")
 BF_RUNTIME_LIB = SDE_INSTALL + "/lib/python2.7/site-packages/tofino/"
@@ -31,8 +33,23 @@ BSP_FILE_PATH = SDE_INSTALL + "/lib/libpltfm_mgr.so"
 sys.path.append(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "./", BF_RUNTIME_LIB)
 )
-
 import bfrt_grpc.client as gc
+from sal_services_pb2 import (
+    UNDEFINED_SPEED,
+    SPEED_NONE,
+    SPEED_1G,
+    SPEED_2P5G,
+    SPEED_5G,
+    SPEED_10G,
+    SPEED_25G,
+    SPEED_40G,
+    SPEED_50G,
+    SPEED_100G,
+)
+from sal_services_pb2 import UNDEFINED_FEC, FEC_NONE, FEC_FC, FEC_RS
+from sal_services_pb2 import UNDEFINED_FC, FC_NONE, FC_PAUSE, FC_PFC
+from sal_services_pb2 import UNDEFINED_AN, AN_OFF, AN_ON
+from salgrpcclient import SalGrpcClient, SAL_PORT_ID
 
 MODEL = 0
 WEDGEBF10032X = 1
@@ -54,6 +71,11 @@ logger = logging.getLogger(PROGRAM_NAME)
 if not len(logger.handlers):
     logger.addHandler(logging.StreamHandler())
     logger.setLevel(log_level)
+
+for idx, path in enumerate(sys.path, 1):
+    logger.debug("%s - %s" % (idx,path))
+
+logger.debug("\nrequests module location - %s" % (requests.__file__))
 
 op_type = None
 
@@ -517,11 +539,13 @@ class BfIfSnmpClient(Thread):
         self.die=True
 
 class BfForwarder(Thread):
-    def __init__(self, threadID, name, bfgc, sck_file, brdg, mpls, srv6, nat, tun, poe):
+    def __init__(self, threadID, name,platform, bfgc, salgc, sck_file, brdg, mpls, srv6, nat, tun, poe):
         Thread.__init__(self)
         self.threadID = threadID
         self.name = name
+        self.platform = platform
         self.bfgc = bfgc
+        self.salgc = salgc
         self.brdg = brdg
         self.mpls = mpls
         self.srv6 = srv6
@@ -662,6 +686,18 @@ class BfForwarder(Thread):
             self.bfgc.port_table.entry_mod(self.bfgc.target,key,data)
             logger.debug("Port[%s] MTU set to %s" % (port_id,mtu_size))
 
+    def _setPortAdmStatusBF2556X1T(self, port_id, adm_status, port_speed):
+        logger.warn("_setPortAdmStatusBF2556X1T")
+        new_speed = self.salgc.speedTnaToSal(port_speed)
+        sal_port = SAL_PORT_ID[port_id]
+        if adm_status == 1:
+            self.salgc.AddPort(sal_port, lane=0, speed=new_speed, fec=1, an=1, fc=0, enable=adm_status, up=adm_status)
+            ACTIVE_PORTS[port_id]=port_speed
+        else:
+            self.salgc.DelPort(port_num=sal_port, lane=0)
+            ACTIVE_PORTS.pop(port_id)
+
+
     def _setPortAdmStatus(self, port_id, adm_status, port_speed):
         # set port_id to adm_status
 
@@ -698,6 +734,9 @@ class BfForwarder(Thread):
                     )
                 ],
             )
+
+            ACTIVE_PORTS.pop(port_id)
+
             logger.debug("Port[%s] administratively disabled", port_id)
 
 
@@ -4761,7 +4800,12 @@ class BfForwarder(Thread):
                 self.setPortMTU(int(splt[1]), int(splt[2]))
                 continue
             if splt[0] == "state":
-                self._setPortAdmStatus(int(splt[1]), int(splt[2]), int(splt[3]))
+                if (self.platform == "wedge100bf32x"):
+                    self._setPortAdmStatus(int(splt[1]), int(splt[2]), int(splt[3]))
+                elif SAL_PORT_ID.has_key(int(splt[1])):
+                    self._setPortAdmStatusBF2556X1T(int(splt[1]), int(splt[2]), int(splt[3]))
+                else:
+                    self._setPortAdmStatus(int(splt[1]), int(splt[2]), int(splt[3]))
                 continue
             if splt[0] == "bundlelist_add":
                 self.setBundleAdmStatus(1, int(splt[1]), list(splt[2:]))
@@ -4926,6 +4970,22 @@ if __name__ == "__main__":
         required=False,
         default="/root/rare/snmp/ifindex",
     )
+    parser.add_argument(
+        "--platform",
+        help="Platform used: wedge100bf32x, bf2556x1t ",
+        type=str,
+        action="store",
+        required=False,
+        default="wedge100bf32x",
+    )
+    parser.add_argument(
+        "--sal-grpc-server-address",
+        help="SAL GRPC server address",
+        type=str,
+        action="store",
+        required=False,
+        default="127.0.0.1:50053",
+    )
     args = parser.parse_args()
 
     try:
@@ -4935,6 +4995,15 @@ if __name__ == "__main__":
         SUBIF_COUNTERS = {}
         SUBIF_COUNTERS_IN = {}
         SUBIF_COUNTERS_OUT = {}
+
+        if (args.platform=="bf2556x1t"):
+            # start TOFINO via SAL GRPC client
+            logger.warn('Starting TOFINO via SAL') 
+            sal_client = SalGrpcClient(args.sal_grpc_server_address)
+            sal_client.TestConnection()
+            sal_client.GetSwitchModel()
+            sal_client.StartTofino()
+            sal_client.StartGearBox()
 
         sck = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sck.connect((args.freerouter_address,
@@ -4958,7 +5027,9 @@ if __name__ == "__main__":
 
         bf_forwarder = BfForwarder(2,
                                "bf_forwarder",
+                               args.platform,
                                bf_client,
+                               sal_client,
                                sck_file,
                                args.brdg,
                                args.mpls,
