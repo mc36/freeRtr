@@ -22,8 +22,6 @@ from threading import Thread
 import argparse, grpc, os, sys, socket, logging, mib, re, linecache, shutil
 from time import sleep
 
-import requests
-
 SDE = os.environ.get("SDE", "~/bf-sde-9.2.0")
 SDE_INSTALL = os.environ.get("SDE_INSTALL", SDE + "/install")
 BF_RUNTIME_LIB = SDE_INSTALL + "/lib/python2.7/site-packages/tofino/"
@@ -71,11 +69,6 @@ logger = logging.getLogger(PROGRAM_NAME)
 if not len(logger.handlers):
     logger.addHandler(logging.StreamHandler())
     logger.setLevel(log_level)
-
-for idx, path in enumerate(sys.path, 1):
-    logger.debug("%s - %s" % (idx,path))
-
-logger.debug("\nrequests module location - %s" % (requests.__file__))
 
 op_type = None
 
@@ -262,12 +255,21 @@ class BfIfStatus(Thread):
         self.die=False
         self.oper_status_interval=oper_status_interval
 
+    def getAllActivePorts(self):
+        resp = self.bfgc.port_table.entry_get(self.bfgc.target, [], {"from_hw": False})
+        for d, k in resp:
+            key_fields = k.to_dict()
+            data_fields = d.to_dict()
+            return (key_fields[b'$DEV_PORT']['value'], data_fields[b'$PORT_NAME'])
+
     def run(self):
         try:
 
             logger.warn("%s - main" % (self.class_name))
             while not self.die:
                 logger.debug("%s - loop" % (self.class_name))
+                logger.debug("%s - %s" % (self.class_name,self.getAllActivePorts()))
+                self.getAllActivePorts()
                 if len(ACTIVE_PORTS.keys())==0:
                     logger.warn("%s - No active ports" %(self.class_name))
                 else:
@@ -5014,6 +5016,8 @@ if __name__ == "__main__":
             sal_client.GetSwitchModel()
             sal_client.StartTofino()
             sal_client.StartGearBox()
+        else:
+            sal_client = None
 
         logger.warn("%s running on: %s" % (PROGRAM_NAME,args.platform.upper()))
 
