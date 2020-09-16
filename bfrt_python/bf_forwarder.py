@@ -32,6 +32,7 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "./", BF_RUNTIME_LIB)
 )
 import bfrt_grpc.client as gc
+
 try:
     from sal_services_pb2 import (
         UNDEFINED_SPEED,
@@ -51,6 +52,7 @@ try:
     from salgrpcclient import SalGrpcClient, SAL_PORT_ID
 except ImportError:
     print "sal import failed"
+
 
 MODEL = 0
 WEDGEBF10032X = 1
@@ -72,9 +74,6 @@ logger = logging.getLogger(PROGRAM_NAME)
 if not len(logger.handlers):
     logger.addHandler(logging.StreamHandler())
     logger.setLevel(log_level)
-
-for idx, path in enumerate(sys.path, 1):
-    logger.debug("%s - %s" % (idx,path))
 
 op_type = None
 
@@ -261,12 +260,21 @@ class BfIfStatus(Thread):
         self.die=False
         self.oper_status_interval=oper_status_interval
 
+    def getAllActivePorts(self):
+        resp = self.bfgc.port_table.entry_get(self.bfgc.target, [], {"from_hw": False})
+        for d, k in resp:
+            key_fields = k.to_dict()
+            data_fields = d.to_dict()
+            return (key_fields[b'$DEV_PORT']['value'], data_fields[b'$PORT_NAME'])
+
     def run(self):
         try:
 
             logger.warn("%s - main" % (self.class_name))
             while not self.die:
                 logger.debug("%s - loop" % (self.class_name))
+                logger.debug("%s - %s" % (self.class_name,self.getAllActivePorts()))
+                self.getAllActivePorts()
                 if len(ACTIVE_PORTS.keys())==0:
                     logger.warn("%s - No active ports" %(self.class_name))
                 else:
@@ -4998,8 +5006,6 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
-    sal_client = ""
-
     try:
         ACTIVE_PORTS = {}
         PORTS_OPER_STATUS = {}
@@ -5015,6 +5021,8 @@ if __name__ == "__main__":
             sal_client.GetSwitchModel()
             sal_client.StartTofino()
             sal_client.StartGearBox()
+        else:
+            sal_client = None
 
         logger.warn("%s running on: %s" % (PROGRAM_NAME,args.platform.upper()))
 

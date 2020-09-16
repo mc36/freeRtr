@@ -88,9 +88,6 @@ control ig_ctl(inout headers hdr, inout ingress_metadata_t ig_md,
         if (hdr.mpls1.isValid()) ig_md.pktlen = ig_md.pktlen + 8;
         else if (hdr.mpls0.isValid()) ig_md.pktlen = ig_md.pktlen + 4;
 #endif
-#ifdef HAVE_TAP
-        if (hdr.eth4.isValid()) ig_md.pktlen = ig_md.pktlen + 14;
-#endif
 #endif
 
         ig_ctl_vlan_in.apply(hdr, ig_md, ig_intr_md);
