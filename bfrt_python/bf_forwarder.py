@@ -32,22 +32,27 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "./", BF_RUNTIME_LIB)
 )
 import bfrt_grpc.client as gc
-from sal_services_pb2 import (
-    UNDEFINED_SPEED,
-    SPEED_NONE,
-    SPEED_1G,
-    SPEED_2P5G,
-    SPEED_5G,
-    SPEED_10G,
-    SPEED_25G,
-    SPEED_40G,
-    SPEED_50G,
-    SPEED_100G,
-)
-from sal_services_pb2 import UNDEFINED_FEC, FEC_NONE, FEC_FC, FEC_RS
-from sal_services_pb2 import UNDEFINED_FC, FC_NONE, FC_PAUSE, FC_PFC
-from sal_services_pb2 import UNDEFINED_AN, AN_OFF, AN_ON
-from salgrpcclient import SalGrpcClient, SAL_PORT_ID
+
+try:
+    from sal_services_pb2 import (
+        UNDEFINED_SPEED,
+        SPEED_NONE,
+        SPEED_1G,
+        SPEED_2P5G,
+        SPEED_5G,
+        SPEED_10G,
+        SPEED_25G,
+        SPEED_40G,
+        SPEED_50G,
+        SPEED_100G,
+    )
+    from sal_services_pb2 import UNDEFINED_FEC, FEC_NONE, FEC_FC, FEC_RS
+    from sal_services_pb2 import UNDEFINED_FC, FC_NONE, FC_PAUSE, FC_PFC
+    from sal_services_pb2 import UNDEFINED_AN, AN_OFF, AN_ON
+    from salgrpcclient import SalGrpcClient, SAL_PORT_ID
+except ImportError:
+    print "sal import failed"
+
 
 MODEL = 0
 WEDGEBF10032X = 1
