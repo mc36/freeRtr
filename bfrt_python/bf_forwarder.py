@@ -22,8 +22,6 @@ from threading import Thread
 import argparse, grpc, os, sys, socket, logging, mib, re, linecache, shutil
 from time import sleep
 
-import requests
-
 SDE = os.environ.get("SDE", "~/bf-sde-9.2.0")
 SDE_INSTALL = os.environ.get("SDE_INSTALL", SDE + "/install")
 BF_RUNTIME_LIB = SDE_INSTALL + "/lib/python2.7/site-packages/tofino/"
@@ -34,22 +32,25 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "./", BF_RUNTIME_LIB)
 )
 import bfrt_grpc.client as gc
-from sal_services_pb2 import (
-    UNDEFINED_SPEED,
-    SPEED_NONE,
-    SPEED_1G,
-    SPEED_2P5G,
-    SPEED_5G,
-    SPEED_10G,
-    SPEED_25G,
-    SPEED_40G,
-    SPEED_50G,
-    SPEED_100G,
-)
-from sal_services_pb2 import UNDEFINED_FEC, FEC_NONE, FEC_FC, FEC_RS
-from sal_services_pb2 import UNDEFINED_FC, FC_NONE, FC_PAUSE, FC_PFC
-from sal_services_pb2 import UNDEFINED_AN, AN_OFF, AN_ON
-from salgrpcclient import SalGrpcClient, SAL_PORT_ID
+try:
+    from sal_services_pb2 import (
+        UNDEFINED_SPEED,
+        SPEED_NONE,
+        SPEED_1G,
+        SPEED_2P5G,
+        SPEED_5G,
+        SPEED_10G,
+        SPEED_25G,
+        SPEED_40G,
+        SPEED_50G,
+        SPEED_100G,
+    )
+    from sal_services_pb2 import UNDEFINED_FEC, FEC_NONE, FEC_FC, FEC_RS
+    from sal_services_pb2 import UNDEFINED_FC, FC_NONE, FC_PAUSE, FC_PFC
+    from sal_services_pb2 import UNDEFINED_AN, AN_OFF, AN_ON
+    from salgrpcclient import SalGrpcClient, SAL_PORT_ID
+except ImportError:
+    print "sal import failed"
 
 MODEL = 0
 WEDGEBF10032X = 1
@@ -74,8 +75,6 @@ if not len(logger.handlers):
 
 for idx, path in enumerate(sys.path, 1):
     logger.debug("%s - %s" % (idx,path))
-
-logger.debug("\nrequests module location - %s" % (requests.__file__))
 
 op_type = None
 
@@ -4998,6 +4997,8 @@ if __name__ == "__main__":
         default="127.0.0.1:50053",
     )
     args = parser.parse_args()
+
+    sal_client = ""
 
     try:
         ACTIVE_PORTS = {}
