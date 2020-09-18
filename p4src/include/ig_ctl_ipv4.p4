@@ -118,6 +118,9 @@ ig_md.vrf:
         if (!tbl_ipv4_fib_host.apply().hit) {
             tbl_ipv4_fib_lpm.apply();
         }
+        if (hdr.ipv4.protocol==IP_PROTOCOL_RSVP) {
+            act_ipv4_cpl_set_nexthop();
+        }
     }
 }
 

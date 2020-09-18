@@ -143,6 +143,9 @@ ig_md.vrf:
         if (!tbl_ipv6_fib_host.apply().hit) {
             tbl_ipv6_fib_lpm.apply();
         }
+        if (hdr.ipv6.next_hdr==IP_PROTOCOL_RSVP) {
+            act_ipv6_cpl_set_nexthop();
+        }
     }
 }
 
