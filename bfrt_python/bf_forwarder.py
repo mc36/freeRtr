@@ -567,6 +567,9 @@ class BfForwarder(Thread):
         self.file = sck_file
         self._clearTable()
 
+    def tearDown(self):
+        self.bfgc.interface._tear_down_stream()
+
     def _clearTable(self):
         table_dict = {}
         for (
@@ -610,6 +613,7 @@ class BfForwarder(Thread):
                 for (d, k) in table_dict[table_name_key].entry_get(self.bfgc.target):
                     if k is not None:
                         keys.append(k)
+                print ("   Keys to delete: %s" % (keys))
                 table_dict[table_name_key].entry_del(self.bfgc.target, keys)
 
         except Exception as e:
@@ -670,7 +674,7 @@ class BfForwarder(Thread):
                     data_list,
                 )
             else:
-                print("in ELSE")
+                print("Error op_type unknown")
 
         except gc.BfruntimeRpcException as e:
             print("Error processing entry from control plane: {}".format(e))
@@ -780,10 +784,14 @@ class BfForwarder(Thread):
                         "ig_ctl.ig_ctl_bundle.act_send_to_member",
                     )
                 ]
-
-                tbl_apr_bundle.entry_add(
-                    self.bfgc.target, tbl_apr_bundle_key, tbl_apr_bundle_data
-                )
+                try:
+                   tbl_apr_bundle.entry_add(
+                       self.bfgc.target, tbl_apr_bundle_key, tbl_apr_bundle_data
+                   )
+                except gc.BfruntimeRpcException as e:
+                    logger.warn("bundle_add - %s" %  e.__str__())
+                    logger.warn("bundle_add - GRPC error code: %s" % e.grpc_error.code())
+                     
 
             tbl_ase_bundle_key = [
                 tbl_ase_bundle.make_key([gc.KeyTuple("$SELECTOR_GROUP_ID", bundle_id)])
@@ -1166,7 +1174,7 @@ class BfForwarder(Thread):
         tbl_global_path_1 = "ig_ctl.ig_ctl_mpls"
         tbl_name_1 = "%s.tbl_mpls_fib" % (tbl_global_path_1)
         tbl_action_name_1 = "%s.act_mpls_decap_l2vpn" % (tbl_global_path_1)
-        key_field_list_1 = [gc.KeyTuple("hdr.mpls0.label", lab_loc)]
+        key_field_list_1 = [gc.KeyTuple("ig_md.mpls_label", lab_loc)]
         data_field_list_1 = [gc.DataTuple("port", port)]
         key_annotation_fields_1 = {}
         data_annotation_fields_1 = {}
@@ -1183,7 +1191,7 @@ class BfForwarder(Thread):
         tbl_global_path_2 = "ig_ctl.ig_ctl_mpls"
         tbl_name_2 = "%s.tbl_mpls_fib_decap" % (tbl_global_path_2)
         tbl_action_name_2 = "%s.act_mpls_decap_l2vpn" % (tbl_global_path_2)
-        key_field_list_2 = [gc.KeyTuple("hdr.mpls1.label", lab_loc)]
+        key_field_list_2 = [gc.KeyTuple("ig_md.mpls_label", lab_loc)]
         data_field_list_2 = [gc.DataTuple("port", port)]
         key_annotation_fields_2 = {}
         data_annotation_fields_2 = {}
@@ -1250,7 +1258,7 @@ class BfForwarder(Thread):
         tbl_global_path_1 = "ig_ctl.ig_ctl_mpls"
         tbl_name_1 = "%s.tbl_mpls_fib" % (tbl_global_path_1)
         tbl_action_name_1 = "%s.act_mpls_decap_vpls" % (tbl_global_path_1)
-        key_field_list_1 = [gc.KeyTuple("hdr.mpls0.label", label)]
+        key_field_list_1 = [gc.KeyTuple("ig_md.mpls_label", label)]
         data_field_list_1 = [gc.DataTuple("bridge", bridge)]
         key_annotation_fields_1 = {}
         data_annotation_fields_1 = {}
@@ -1267,7 +1275,7 @@ class BfForwarder(Thread):
         tbl_global_path_2 = "ig_ctl.ig_ctl_mpls"
         tbl_name_2 = "%s.tbl_mpls_fib_decap" % (tbl_global_path_2)
         tbl_action_name_2 = "%s.act_mpls_decap_vpls" % (tbl_global_path_2)
-        key_field_list_2 = [gc.KeyTuple("hdr.mpls1.label", label)]
+        key_field_list_2 = [gc.KeyTuple("ig_md.mpls_label", label)]
         data_field_list_2 = [gc.DataTuple("bridge", bridge)]
         key_annotation_fields_2 = {}
         data_annotation_fields_2 = {}
@@ -1939,7 +1947,7 @@ class BfForwarder(Thread):
         tbl_global_path_1 = "ig_ctl.ig_ctl_mpls"
         tbl_name_1 = "%s.tbl_mpls_fib" % (tbl_global_path_1)
         tbl_action_name_1 = "%s.act_mpls_swap0_set_nexthop" % (tbl_global_path_1)
-        key_field_list_1 = [gc.KeyTuple("hdr.mpls0.label", (dst_label))]
+        key_field_list_1 = [gc.KeyTuple("ig_md.mpls_label", (dst_label))]
         data_field_list_1 = [
             gc.DataTuple("egress_label", new_label),
             gc.DataTuple("nexthop_id", port),
@@ -1959,7 +1967,7 @@ class BfForwarder(Thread):
         tbl_global_path_2 = "ig_ctl.ig_ctl_mpls"
         tbl_name_2 = "%s.tbl_mpls_fib_decap" % (tbl_global_path_2)
         tbl_action_name_2 = "%s.act_mpls_swap1_set_nexthop" % (tbl_global_path_2)
-        key_field_list_2 = [gc.KeyTuple("hdr.mpls1.label", (dst_label))]
+        key_field_list_2 = [gc.KeyTuple("ig_md.mpls_label", (dst_label))]
         data_field_list_2 = [
             gc.DataTuple("egress_label", new_label),
             gc.DataTuple("nexthop_id", port),
@@ -1987,7 +1995,7 @@ class BfForwarder(Thread):
         tbl_global_path_1 = "ig_ctl.ig_ctl_mpls"
         tbl_name_1 = "%s.tbl_mpls_fib" % (tbl_global_path_1)
         tbl_action_name_1 = "%s.act_mpls_decap_set_nexthop" % (tbl_global_path_1)
-        key_field_list_1 = [gc.KeyTuple("hdr.mpls0.label", (dst_label))]
+        key_field_list_1 = [gc.KeyTuple("ig_md.mpls_label", (dst_label))]
         data_field_list_1 = [
             gc.DataTuple("nexthop_id", port),
         ]
@@ -2006,7 +2014,7 @@ class BfForwarder(Thread):
         tbl_global_path_2 = "ig_ctl.ig_ctl_mpls"
         tbl_name_2 = "%s.tbl_mpls_fib_decap" % (tbl_global_path_2)
         tbl_action_name_2 = "%s.act_mpls_decap_set_nexthop" % (tbl_global_path_2)
-        key_field_list_2 = [gc.KeyTuple("hdr.mpls1.label", (dst_label))]
+        key_field_list_2 = [gc.KeyTuple("ig_md.mpls_label", (dst_label))]
         data_field_list_2 = [
             gc.DataTuple("nexthop_id", port),
         ]
@@ -2028,7 +2036,7 @@ class BfForwarder(Thread):
         tbl_global_path_1 = "ig_ctl.ig_ctl_mpls"
         tbl_name_1 = "%s.tbl_mpls_fib" % (tbl_global_path_1)
         tbl_action_name_1 = "%s.act_mpls_decap_ipv4" % (tbl_global_path_1)
-        key_field_list_1 = [gc.KeyTuple("hdr.mpls0.label", (dst_label))]
+        key_field_list_1 = [gc.KeyTuple("ig_md.mpls_label", (dst_label))]
         data_field_list_1 = [gc.DataTuple("vrf", vrf)]
         key_annotation_fields_1 = {}
         data_annotation_fields_1 = {}
@@ -2045,7 +2053,7 @@ class BfForwarder(Thread):
         tbl_global_path_2 = "ig_ctl.ig_ctl_mpls"
         tbl_name_2 = "%s.tbl_mpls_fib_decap" % (tbl_global_path_2)
         tbl_action_name_2 = "%s.act_mpls_decap_l3vpn" % (tbl_global_path_2)
-        key_field_list_2 = [gc.KeyTuple("hdr.mpls1.label", (dst_label))]
+        key_field_list_2 = [gc.KeyTuple("ig_md.mpls_label", (dst_label))]
         data_field_list_2 = [gc.DataTuple("vrf", vrf)]
         key_annotation_fields_2 = {}
         data_annotation_fields_2 = {}
