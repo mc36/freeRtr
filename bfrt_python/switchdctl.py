@@ -25,6 +25,7 @@ SDE = os.environ.get("SDE", "/opt/bf-sde-9.3.0")
 SDE_INSTALL = os.environ.get("SDE_INSTALL", SDE + "/install")
 BF_RUNTIME_LIB = SDE_INSTALL + "/lib/python2.7/site-packages/tofino/"
 BSP_FILE_PATH = SDE_INSTALL + "/lib/libpltfm_mgr.so"
+P4_BASE="%s/share/tofinopd/" % SDE_INSTALL 
 
 # set our lib path
 sys.path.append(
@@ -42,6 +43,8 @@ logger = logging.getLogger(PROGRAM_NAME)
 if not len(logger.handlers):
     logger.addHandler(logging.StreamHandler())
     logger.setLevel(log_level)
+
+logger.warn("SDE=%s" % SDE)
 
 SINGLE = 1
 DUAL = 2
@@ -263,14 +266,6 @@ if __name__ == "__main__":
         default="",
     )
     parser.add_argument(
-        "--p4-base",
-        help="P4 program base directory",
-        type=str,
-        action="store",
-        required=False,
-        default="/opt/bf-sde-9.3.0/install/share/tofinopd/",
-    )
-    parser.add_argument(
         "--device-id",
         help="p4 switch device-id",
         type=int,
@@ -339,7 +334,7 @@ if __name__ == "__main__":
             raise Exception("More than 4 pipes !!!!")
 
         bf_client = BfRuntimeGrpcClient(args.bfruntime_address,
-                                    args.p4_base,
+                                    P4_BASE,
                                     p4_program_list,
                                     args.device_id,
                                     args.client_id,
