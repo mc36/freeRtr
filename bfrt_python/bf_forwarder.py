@@ -598,6 +598,9 @@ class BfForwarder(Thread):
                     continue
                 if "ig_ctl_bundle" in table_name_key:
                     continue
+                # IN/OUT meters cannot be cleared
+                if "policer" in table_name_key:
+                    continue
                 # IN/OUT counters cannot be cleared
                 if "stats" in table_name_key:
                     continue
@@ -631,6 +634,51 @@ class BfForwarder(Thread):
 
         except Exception as e:
             logger.warn("Error cleaning up: {}".format(e))
+
+    def _processMeterFromControlPlane(
+        self,
+        op_type,
+        tbl_name,
+        index,
+        bytes,
+        interval,
+    ):
+        kbps = bytes * 8 / interval
+        try:
+            tbl = self.bfgc.bfrt_info.table_get(tbl_name)
+            key_field_list = [
+                gc.KeyTuple("$METER_INDEX", index),
+            ]
+            data_field_list = [
+                gc.DataTuple("$METER_SPEC_CIR_KBPS", kbps),
+                gc.DataTuple("$METER_SPEC_PIR_KBPS", kbps),
+                gc.DataTuple("$METER_SPEC_CBS_KBITS", 1),
+                gc.DataTuple("$METER_SPEC_PBS_KBITS", 1),
+            ]
+            key_list = [tbl.make_key(key_field_list)]
+            data_list = [tbl.make_data(data_field_list)]
+        except KeyError as e:
+            print("Error preparing entry to control plane: {}".format(e))
+            return
+
+        try:
+
+            tbl.entry_mod(self.bfgc.target, key_list, data_list)
+            logger.debug(
+                "Updating entry in table:%s keys:%s act_param:%s",
+                tbl_name,
+                key_list,
+                data_list,
+            )
+
+        except gc.BfruntimeRpcException as e:
+            print("Error processing entry from control plane: {}".format(e))
+
+        except grpc.RpcError as e:
+            print(
+                "Grpc channel error "
+                "while processing entry from control plane: {}".format(e)
+            )
 
     def _processEntryFromControlPlane(
         self,
@@ -3693,6 +3741,167 @@ class BfForwarder(Thread):
 
 
 
+    def writeInQos4Rules(
+        self, op_type, port, meter, pri, act, pr, prm, sa, sam, da, dam, sp, spm, dp, dpm
+    ):
+        tbl_global_path = "ig_ctl.ig_ctl_qos_in"
+        tbl_name = "%s.tbl_ipv4_qos" % (tbl_global_path)
+        tbl_action_name = "%s.act_%s" % (tbl_global_path, act)
+        key_field_list = [
+            gc.KeyTuple("ig_md.source_id", port),
+            gc.KeyTuple("$MATCH_PRIORITY", 65535-pri),
+            gc.KeyTuple("hdr.ipv4.protocol", pr, prm),
+            gc.KeyTuple("hdr.ipv4.src_addr", sa, sam),
+            gc.KeyTuple("hdr.ipv4.dst_addr", da, dam),
+            gc.KeyTuple("ig_md.layer4_srcprt", sp, spm),
+            gc.KeyTuple("ig_md.layer4_dstprt", dp, dpm),
+        ]
+        data_field_list = [
+             gc.DataTuple("metid", meter),
+        ]
+        key_annotation_fields = {
+            "hdr.ipv4.src_addr": "ipv4",
+            "hdr.ipv4.dst_addr": "ipv4",
+        }
+        data_annotation_fields = {}
+        self._processEntryFromControlPlane(
+            op_type,
+            tbl_name,
+            key_field_list,
+            data_field_list,
+            tbl_action_name,
+            key_annotation_fields,
+            data_annotation_fields,
+        )
+
+    def writeOutQos4Rules(
+        self, op_type, port, meter, pri, act, pr, prm, sa, sam, da, dam, sp, spm, dp, dpm
+    ):
+        tbl_global_path = "ig_ctl.ig_ctl_qos_out"
+        tbl_name = "%s.tbl_ipv4_qos" % (tbl_global_path)
+        tbl_action_name = "%s.act_%s" % (tbl_global_path, act)
+        key_field_list = [
+            gc.KeyTuple("ig_md.aclport_id", port),
+            gc.KeyTuple("$MATCH_PRIORITY", 65535-pri),
+            gc.KeyTuple("hdr.ipv4.protocol", pr, prm),
+            gc.KeyTuple("hdr.ipv4.src_addr", sa, sam),
+            gc.KeyTuple("hdr.ipv4.dst_addr", da, dam),
+            gc.KeyTuple("ig_md.layer4_srcprt", sp, spm),
+            gc.KeyTuple("ig_md.layer4_dstprt", dp, dpm),
+        ]
+        data_field_list = [
+             gc.DataTuple("metid", meter),
+        ]
+        key_annotation_fields = {
+            "hdr.ipv4.src_addr": "ipv4",
+            "hdr.ipv4.dst_addr": "ipv4",
+        }
+        data_annotation_fields = {}
+        self._processEntryFromControlPlane(
+            op_type,
+            tbl_name,
+            key_field_list,
+            data_field_list,
+            tbl_action_name,
+            key_annotation_fields,
+            data_annotation_fields,
+        )
+
+    def writeInQos6Rules(
+        self, op_type, port, meter, pri, act, pr, prm, sa, sam, da, dam, sp, spm, dp, dpm
+    ):
+        tbl_global_path = "ig_ctl.ig_ctl_qos_in"
+        tbl_name = "%s.tbl_ipv6_qos" % (tbl_global_path)
+        tbl_action_name = "%s.act_%s" % (tbl_global_path, act)
+        key_field_list = [
+            gc.KeyTuple("ig_md.source_id", port),
+            gc.KeyTuple("$MATCH_PRIORITY", 65535-pri),
+            gc.KeyTuple("hdr.ipv6.next_hdr", pr, prm),
+            gc.KeyTuple("hdr.ipv6.src_addr", sa, sam),
+            gc.KeyTuple("hdr.ipv6.dst_addr", da, dam),
+            gc.KeyTuple("ig_md.layer4_srcprt", sp, spm),
+            gc.KeyTuple("ig_md.layer4_dstprt", dp, dpm),
+        ]
+        data_field_list = [
+             gc.DataTuple("metid", meter),
+        ]
+        key_annotation_fields = {
+            "hdr.ipv6.src_addr": "ipv6",
+            "hdr.ipv6.dst_addr": "ipv6",
+        }
+        data_annotation_fields = {}
+        self._processEntryFromControlPlane(
+            op_type,
+            tbl_name,
+            key_field_list,
+            data_field_list,
+            tbl_action_name,
+            key_annotation_fields,
+            data_annotation_fields,
+        )
+
+    def writeOutQos6Rules(
+        self, op_type, port, meter, pri, act, pr, prm, sa, sam, da, dam, sp, spm, dp, dpm
+    ):
+        tbl_global_path = "ig_ctl.ig_ctl_qos_out"
+        tbl_name = "%s.tbl_ipv6_qos" % (tbl_global_path)
+        tbl_action_name = "%s.act_%s" % (tbl_global_path, act)
+        key_field_list = [
+            gc.KeyTuple("ig_md.aclport_id", port),
+            gc.KeyTuple("$MATCH_PRIORITY", 65535-pri),
+            gc.KeyTuple("hdr.ipv6.next_hdr", pr, prm),
+            gc.KeyTuple("hdr.ipv6.src_addr", sa, sam),
+            gc.KeyTuple("hdr.ipv6.dst_addr", da, dam),
+            gc.KeyTuple("ig_md.layer4_srcprt", sp, spm),
+            gc.KeyTuple("ig_md.layer4_dstprt", dp, dpm),
+        ]
+        data_field_list = [
+             gc.DataTuple("metid", meter),
+        ]
+        key_annotation_fields = {
+            "hdr.ipv6.src_addr": "ipv6",
+            "hdr.ipv6.dst_addr": "ipv6",
+        }
+        data_annotation_fields = {}
+        self._processEntryFromControlPlane(
+            op_type,
+            tbl_name,
+            key_field_list,
+            data_field_list,
+            tbl_action_name,
+            key_annotation_fields,
+            data_annotation_fields,
+        )
+
+
+    def writeInQosRules(
+        self, op_type, meter, bytes, interval
+    ):
+        tbl_global_path = "ig_ctl.ig_ctl_qos_in"
+        tbl_name = "%s.policer" % (tbl_global_path)
+        self._processMeterFromControlPlane(
+            op_type,
+            tbl_name,
+            meter,
+            bytes,
+            interval
+        )
+
+    def writeOutQosRules(
+        self, op_type, meter, bytes, interval
+    ):
+        tbl_global_path = "ig_ctl.ig_ctl_qos_out"
+        tbl_name = "%s.policer" % (tbl_global_path)
+        self._processMeterFromControlPlane(
+            op_type,
+            tbl_name,
+            meter,
+            bytes,
+            interval
+        )
+
+
+
 
     def run(self):
         logger.warn("BfForwarder - Main")
@@ -5302,6 +5511,288 @@ class BfForwarder(Thread):
                 )
                 continue
 
+
+
+            if splt[0] == "inqos_add":
+                self.writeInQosRules(
+                    1,
+                    int(splt[1]),
+                    long(splt[2]),
+                    int(splt[3]),
+                )
+                continue
+            if splt[0] == "inqos_mod":
+                self.writeInQosRules(
+                    2,
+                    int(splt[1]),
+                    long(splt[2]),
+                    int(splt[3]),
+                )
+                continue
+            if splt[0] == "inqos_del":
+                self.writeInQosRules(
+                    3,
+                    int(splt[1]),
+                    long(splt[2]),
+                    int(splt[3]),
+                )
+                continue
+            if splt[0] == "outqos_add":
+                self.writeOutQosRules(
+                    1,
+                    int(splt[1]),
+                    long(splt[2]),
+                    int(splt[3]),
+                )
+                continue
+            if splt[0] == "outqos_mod":
+                self.writeOutQosRules(
+                    2,
+                    int(splt[1]),
+                    long(splt[2]),
+                    int(splt[3]),
+                )
+                continue
+            if splt[0] == "outqos_del":
+                self.writeOutQosRules(
+                    3,
+                    int(splt[1]),
+                    long(splt[2]),
+                    int(splt[3]),
+                )
+                continue
+
+
+
+
+            if splt[0] == "inqos4_add":
+                self.writeInQos4Rules(
+                    1,
+                    int(splt[1]),
+                    int(splt[2]),
+                    int(splt[3]),
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    splt[7],
+                    splt[8],
+                    splt[9],
+                    splt[10],
+                    int(splt[11]),
+                    int(splt[12]),
+                    int(splt[13]),
+                    int(splt[14]),
+                )
+                continue
+            if splt[0] == "inqos4_mod":
+                self.writeInQos4Rules(
+                    2,
+                    int(splt[1]),
+                    int(splt[2]),
+                    int(splt[3]),
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    splt[7],
+                    splt[8],
+                    splt[9],
+                    splt[10],
+                    int(splt[11]),
+                    int(splt[12]),
+                    int(splt[13]),
+                    int(splt[14]),
+                )
+                continue
+            if splt[0] == "inqos4_del":
+                self.writeInQos4Rules(
+                    3,
+                    int(splt[1]),
+                    int(splt[2]),
+                    int(splt[3]),
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    splt[7],
+                    splt[8],
+                    splt[9],
+                    splt[10],
+                    int(splt[11]),
+                    int(splt[12]),
+                    int(splt[13]),
+                    int(splt[14]),
+                )
+                continue
+            if splt[0] == "outqos4_add":
+                self.writeOutQos4Rules(
+                    1,
+                    int(splt[1]),
+                    int(splt[2]),
+                    int(splt[3]),
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    splt[7],
+                    splt[8],
+                    splt[9],
+                    splt[10],
+                    int(splt[11]),
+                    int(splt[12]),
+                    int(splt[13]),
+                    int(splt[14]),
+                )
+                continue
+            if splt[0] == "outqos4_mod":
+                self.writeOutQos4Rules(
+                    2,
+                    int(splt[1]),
+                    int(splt[2]),
+                    int(splt[3]),
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    splt[7],
+                    splt[8],
+                    splt[9],
+                    splt[10],
+                    int(splt[11]),
+                    int(splt[12]),
+                    int(splt[13]),
+                    int(splt[14]),
+                )
+                continue
+            if splt[0] == "outqos4_del":
+                self.writeOutQos4Rules(
+                    3,
+                    int(splt[1]),
+                    int(splt[2]),
+                    int(splt[3]),
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    splt[7],
+                    splt[8],
+                    splt[9],
+                    splt[10],
+                    int(splt[11]),
+                    int(splt[12]),
+                    int(splt[13]),
+                    int(splt[14]),
+                )
+                continue
+            if splt[0] == "inqos6_add":
+                self.writeInQos6Rules(
+                    1,
+                    int(splt[1]),
+                    int(splt[2]),
+                    int(splt[3]),
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    splt[7],
+                    splt[8],
+                    splt[9],
+                    splt[10],
+                    int(splt[11]),
+                    int(splt[12]),
+                    int(splt[13]),
+                    int(splt[14]),
+                )
+                continue
+            if splt[0] == "inqos6_mod":
+                self.writeInQos6Rules(
+                    2,
+                    int(splt[1]),
+                    int(splt[2]),
+                    int(splt[3]),
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    splt[7],
+                    splt[8],
+                    splt[9],
+                    splt[10],
+                    int(splt[11]),
+                    int(splt[12]),
+                    int(splt[13]),
+                    int(splt[14]),
+                )
+                continue
+            if splt[0] == "inqos6_del":
+                self.writeInQos6Rules(
+                    3,
+                    int(splt[1]),
+                    int(splt[2]),
+                    int(splt[3]),
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    splt[7],
+                    splt[8],
+                    splt[9],
+                    splt[10],
+                    int(splt[11]),
+                    int(splt[12]),
+                    int(splt[13]),
+                    int(splt[14]),
+                )
+                continue
+            if splt[0] == "outqos6_add":
+                self.writeOutQos6Rules(
+                    1,
+                    int(splt[1]),
+                    int(splt[2]),
+                    int(splt[3]),
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    splt[7],
+                    splt[8],
+                    splt[9],
+                    splt[10],
+                    int(splt[11]),
+                    int(splt[12]),
+                    int(splt[13]),
+                    int(splt[14]),
+                )
+                continue
+            if splt[0] == "outqos6_mod":
+                self.writeOutQos6Rules(
+                    2,
+                    int(splt[1]),
+                    int(splt[2]),
+                    int(splt[3]),
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    splt[7],
+                    splt[8],
+                    splt[9],
+                    splt[10],
+                    int(splt[11]),
+                    int(splt[12]),
+                    int(splt[13]),
+                    int(splt[14]),
+                )
+                continue
+            if splt[0] == "outqos6_del":
+                self.writeOutQos6Rules(
+                    3,
+                    int(splt[1]),
+                    int(splt[2]),
+                    int(splt[3]),
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    splt[7],
+                    splt[8],
+                    splt[9],
+                    splt[10],
+                    int(splt[11]),
+                    int(splt[12]),
+                    int(splt[13]),
+                    int(splt[14]),
+                )
+                continue
 
 
 
