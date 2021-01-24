@@ -17,10 +17,8 @@
 #ifndef _INGRESS_DEPARSER_P4_
 #define _INGRESS_DEPARSER_P4_
 
-/*------------------ I N G R E S S  D E P A R S E R ------------------------- */
 
-control ig_ctl_dprs(packet_out pkt, inout headers hdr,
-                    in ingress_metadata_t ig_md,
+control ig_ctl_dprs(packet_out pkt, inout ingress_headers hdr, in ingress_metadata_t ig_md,
                     in ingress_intrinsic_metadata_for_deparser_t ig_dprsr_md)
 {
 
@@ -80,7 +78,7 @@ control ig_ctl_dprs(packet_out pkt, inout headers hdr,
                 ig_md.checksum_udp_tmp
             }, zeros_as_ones = true);
         }
-
+        //else
         if (ig_md.ipv6_valid==1) {
             hdr.tcp.checksum = tcp_checksum.update(data = {
                 hdr.ipv6.src_addr,

@@ -17,8 +17,18 @@
 #ifndef _EGRESS_METADATA_P4_
 #define _EGRESS_METADATA_P4_
 
-/*------------------ E G R E S S  G L O B A L  M E T A D A T A -------------- */
 struct egress_metadata_t {
+
+    SubIntId_t target_id;
+    SubIntId_t output_id;
+    ethertype_t ethertype;
+#ifdef HAVE_MPLS
+    bit <1> mpls0_valid;
+    bit <1> mpls1_valid;
+#endif
+    bit <1> ipv4_valid;
+    bit <1> ipv6_valid;
+
 }
 
 #endif	// _EGRESS_METADATA_P4_

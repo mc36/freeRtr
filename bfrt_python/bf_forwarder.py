@@ -32,6 +32,7 @@ sys.path.append(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "./", BF_RUNTIME_LIB)
 )
 import bfrt_grpc.client as gc
+import bfrt_grpc.bfruntime_pb2 as bfrt_pb2
 
 PROGRAM_NAME = os.path.basename(sys.argv[0])
 
@@ -560,7 +561,7 @@ class BfIfSnmpClient(Thread):
         self.die=True
 
 class BfForwarder(Thread):
-    def __init__(self, threadID, name,platform, bfgc, salgc, sck_file, brdg, mpls, srv6, nat, pbr, tun, poe):
+    def __init__(self, threadID, name,platform, bfgc, salgc, sck_file, brdg, mpls, srv6, nat, pbr, tun, poe, mcast):
         self.class_name = type(self).__name__
         Thread.__init__(self)
         self.threadID = threadID
@@ -575,13 +576,29 @@ class BfForwarder(Thread):
         self.pbr = pbr
         self.tun = tun
         self.poe = poe
+        self.mcast = mcast
         self.die=False
+        self.mcast_nid = []
+        self.mcast_xid = []
         self.file = sck_file
         self._clearTable()
 
     def tearDown(self):
         os._exit(0);
         self.bfgc.interface._tear_down_stream()
+
+    def _clearOneTable(self, table_name_key, table_dict):
+        try:
+            print("  Clearing Table {}".format(table_name_key))
+            keys = []
+            for (d, k) in table_dict[table_name_key].entry_get(self.bfgc.target):
+                if k is not None:
+                    keys.append(k)
+            print ("   Keys to delete: %s" % (keys))
+            table_dict[table_name_key].entry_del(self.bfgc.target, keys)
+        except Exception as e:
+            logger.warn("Error cleaning up: {}".format(e))
+
 
     def _clearTable(self):
         table_dict = {}
@@ -592,48 +609,173 @@ class BfForwarder(Thread):
             table_dict[table_info.name_get()] = gc._Table(
                 table_info, self.bfgc.interface.reader_writer_interface
             )
+
+        logger.warn("Generic table clearing: (Order not matters)")
+
+        for table_name_key in table_dict.keys():
+            if "ig_ctl_pkt_pre_emit" in table_name_key:
+                continue
+            if "ig_ctl_bundle" in table_name_key:
+                continue
+            # IN/OUT meters cannot be cleared
+            if "policer" in table_name_key:
+                continue
+            # IN/OUT counters cannot be cleared
+            if "stats" in table_name_key:
+                continue
+            if "ig_ctl" in table_name_key:
+                self._clearOneTable(table_name_key, table_dict)
+            if "eg_ctl" in table_name_key:
+                self._clearOneTable(table_name_key, table_dict)
+
+        logger.warn("Bundle specific clearing: (Order matters)")
+
+        tbl_nexthop_bundle_name = (
+            "%s.ig_ctl.ig_ctl_bundle.tbl_nexthop_bundle" % self.bfgc.pipe_name
+        )
+        ase_bundle_name = "%s.ig_ctl.ig_ctl_bundle.ase_bundle" % self.bfgc.pipe_name
+        apr_bundle_name = "%s.ig_ctl.ig_ctl_bundle.apr_bundle" % self.bfgc.pipe_name
+        for table_name_key in [
+            tbl_nexthop_bundle_name,
+            ase_bundle_name,
+            apr_bundle_name,
+        ]:
+            self._clearOneTable(table_name_key, table_dict)
+
+        logger.warn("Multicast specific clearing: (Order matters)")
+
+        for table_name_key in [
+            "$pre.mgid",
+            "$pre.node",
+        ]:
+            self._clearOneTable(table_name_key, table_dict)
+
+
+
+    def _processMcastMgidFromControlPlane(
+        self,
+        op_type,
+        mgid,
+        nodes,
+        exclud,
+    ):
         try:
-            for table_name_key in table_dict.keys():
-                if "ig_ctl_pkt_pre_emit" in table_name_key:
-                    continue
-                if "ig_ctl_bundle" in table_name_key:
-                    continue
-                # IN/OUT meters cannot be cleared
-                if "policer" in table_name_key:
-                    continue
-                # IN/OUT counters cannot be cleared
-                if "stats" in table_name_key:
-                    continue
-                if "ig_ctl" in table_name_key:
-                    print("  Clearing Table {}".format(table_name_key))
-                    keys = []
-                    for (d, k) in table_dict[table_name_key].entry_get(self.bfgc.target):
-                        if k is not None:
-                            keys.append(k)
-                    table_dict[table_name_key].entry_del(self.bfgc.target, keys)
+            tbl_name = "$pre.mgid"
+            tbl = self.bfgc.bfrt_info.table_get(tbl_name)
+            key_field_list = [
+                gc.KeyTuple('$MGID', mgid)
+            ]
+            data_field_list = [
+                gc.DataTuple("$MULTICAST_NODE_ID", int_arr_val=nodes),
+                gc.DataTuple("$MULTICAST_NODE_L1_XID_VALID", bool_arr_val=exclud),
+                gc.DataTuple("$MULTICAST_NODE_L1_XID", int_arr_val=exclud),
+            ]
+            key_list = [tbl.make_key(key_field_list)]
+            data_list = [tbl.make_data(data_field_list)]
+        except KeyError as e:
+            print("Error preparing entry to control plane: {}".format(e))
+            return
 
-            logger.warn("Bundle specific clearing: (Order matters)")
+        try:
+            if op_type == WRITE:
+                tbl.entry_add(self.bfgc.target, key_list, data_list)
+                #### tbl.entry_mod_inc(self.bfgc.target, key_list, data_list, bfrt_pb2.TableModIncFlag.MOD_INC_ADD)
+                logger.debug(
+                    "Writing entry in table:%s keys:%s act_param:%s",
+                    tbl_name,
+                    key_list,
+                    data_list,
+                )
+            elif op_type == UPDATE:
+                tbl.entry_mod(self.bfgc.target, key_list, data_list)
+                logger.debug(
+                    "Updating entry in table:%s keys:%s act_param:%s",
+                    tbl_name,
+                    key_list,
+                    data_list,
+                )
+            elif op_type == DELETE:
+                tbl.entry_del(self.bfgc.target, key_list)
+                logger.debug(
+                    "Deleting entry in table:%s keys:%s act_param:%s",
+                    tbl_name,
+                    key_list,
+                    data_list,
+                )
+            else:
+                print("Error op_type unknown")
 
-            tbl_nexthop_bundle_name = (
-                "%s.ig_ctl.ig_ctl_bundle.tbl_nexthop_bundle" % self.bfgc.pipe_name
+        except gc.BfruntimeRpcException as e:
+            print("Error processing entry from control plane: {}".format(e))
+
+        except grpc.RpcError as e:
+            print(
+                "Grpc channel error "
+                "while processing entry from control plane: {}".format(e)
             )
-            ase_bundle_name = "%s.ig_ctl.ig_ctl_bundle.ase_bundle" % self.bfgc.pipe_name
-            apr_bundle_name = "%s.ig_ctl.ig_ctl_bundle.apr_bundle" % self.bfgc.pipe_name
-            for table_name_key in [
-                tbl_nexthop_bundle_name,
-                ase_bundle_name,
-                apr_bundle_name,
-            ]:
-                print("  Clearing Bundle Table {}".format(table_name_key))
-                keys = []
-                for (d, k) in table_dict[table_name_key].entry_get(self.bfgc.target):
-                    if k is not None:
-                        keys.append(k)
-                print ("   Keys to delete: %s" % (keys))
-                table_dict[table_name_key].entry_del(self.bfgc.target, keys)
 
-        except Exception as e:
-            logger.warn("Error cleaning up: {}".format(e))
+
+    def _processMcastNodeFromControlPlane(
+        self,
+        op_type,
+        nodeid,
+        rid,
+        port,
+    ):
+        try:
+            tbl_name = "$pre.node"
+            tbl = self.bfgc.bfrt_info.table_get(tbl_name)
+            key_field_list = [
+                gc.KeyTuple('$MULTICAST_NODE_ID', nodeid)
+            ]
+            data_field_list = [
+                gc.DataTuple("$MULTICAST_RID", rid),
+                gc.DataTuple("$DEV_PORT", int_arr_val=[port]),
+            ]
+            key_list = [tbl.make_key(key_field_list)]
+            data_list = [tbl.make_data(data_field_list)]
+        except KeyError as e:
+            print("Error preparing entry to control plane: {}".format(e))
+            return
+
+        try:
+            if op_type == WRITE:
+                tbl.entry_add(self.bfgc.target, key_list, data_list)
+                logger.debug(
+                    "Writing entry in table:%s keys:%s act_param:%s",
+                    tbl_name,
+                    key_list,
+                    data_list,
+                )
+            elif op_type == UPDATE:
+                tbl.entry_mod(self.bfgc.target, key_list, data_list)
+                logger.debug(
+                    "Updating entry in table:%s keys:%s act_param:%s",
+                    tbl_name,
+                    key_list,
+                    data_list,
+                )
+            elif op_type == DELETE:
+                tbl.entry_del(self.bfgc.target, key_list)
+                logger.debug(
+                    "Deleting entry in table:%s keys:%s act_param:%s",
+                    tbl_name,
+                    key_list,
+                    data_list,
+                )
+            else:
+                print("Error op_type unknown")
+
+        except gc.BfruntimeRpcException as e:
+            print("Error processing entry from control plane: {}".format(e))
+
+        except grpc.RpcError as e:
+            print(
+                "Grpc channel error "
+                "while processing entry from control plane: {}".format(e)
+            )
+
+
 
     def _processMeterFromControlPlane(
         self,
@@ -1262,6 +1404,24 @@ class BfForwarder(Thread):
             tbl_action_name_2,
             key_annotation_fields_2,
             data_annotation_fields_2,
+        )
+
+        tbl_global_path_3 = "eg_ctl.eg_ctl_vlan_out"
+        tbl_name_3 = "%s.tbl_vlan_out" % (tbl_global_path_3)
+        tbl_action_name_3 = "%s.act_set_vlan_port" % (tbl_global_path_3)
+        key_field_list_3 = [gc.KeyTuple("ig_md.target_id", port)]
+        data_field_list_3 = [gc.DataTuple("port", main), gc.DataTuple("vlan", vlan)]
+        key_annotation_fields_3 = {}
+        data_annotation_fields_3 = {}
+
+        self._processEntryFromControlPlane(
+            op_type,
+            tbl_name_3,
+            key_field_list_3,
+            data_field_list_3,
+            tbl_action_name_3,
+            key_annotation_fields_3,
+            data_annotation_fields_3,
         )
 
     def writeBunVlanRules(self, op_type, main, vlan, port):
@@ -3990,6 +4150,189 @@ class BfForwarder(Thread):
 
 
 
+    def writeMlocal4rules(
+        self, op_type, vrf, sess, dip, sip, ingr, delete2
+    ):
+        if self.mcast == False:
+            return
+        if op_type == 1:
+            act = "act_local"
+        else:
+            act = "act_flood"
+        tbl_global_path = "ig_ctl.ig_ctl_mcast"
+        tbl_name = "%s.tbl_mcast4" % (tbl_global_path)
+        tbl_action_name = "%s.%s" % (tbl_global_path, act)
+        key_field_list = [
+            gc.KeyTuple("ig_md.vrf", vrf),
+            gc.KeyTuple("hdr.ipv4.src_addr", sip),
+            gc.KeyTuple("hdr.ipv4.dst_addr", dip),
+        ]
+        data_field_list = [
+             gc.DataTuple("ingr", ingr),
+             gc.DataTuple("sess", sess),
+        ]
+        key_annotation_fields = {
+            "hdr.ipv4.src_addr": "ipv4",
+            "hdr.ipv4.dst_addr": "ipv4",
+        }
+        data_annotation_fields = {}
+        if delete2 == "add":
+            op_type2 = 1
+        elif delete2 == "mod":
+            op_type2 = 2
+        else:
+            op_type2 = 3
+        self._processEntryFromControlPlane(
+            op_type2,
+            tbl_name,
+            key_field_list,
+            data_field_list,
+            tbl_action_name,
+            key_annotation_fields,
+            data_annotation_fields,
+        )
+        self._processMcastMgidFromControlPlane(
+            op_type2,
+            sess,
+            self.mcast_nid,
+            self.mcast_xid,
+        )
+        self.mcast_nid = []
+        self.mcast_xid = []
+
+
+    def writeMlocal6rules(
+        self, op_type, vrf, sess, dip, sip, ingr, delete2
+    ):
+        if self.mcast == False:
+            return
+        if op_type == 1:
+            act = "act_local"
+        else:
+            act = "act_flood"
+        tbl_global_path = "ig_ctl.ig_ctl_mcast"
+        tbl_name = "%s.tbl_mcast6" % (tbl_global_path)
+        tbl_action_name = "%s.%s" % (tbl_global_path, act)
+        key_field_list = [
+            gc.KeyTuple("ig_md.vrf", vrf),
+            gc.KeyTuple("hdr.ipv6.src_addr", sip),
+            gc.KeyTuple("hdr.ipv6.dst_addr", dip),
+        ]
+        data_field_list = [
+             gc.DataTuple("ingr", ingr),
+             gc.DataTuple("sess", sess),
+        ]
+        key_annotation_fields = {
+            "hdr.ipv6.src_addr": "ipv6",
+            "hdr.ipv6.dst_addr": "ipv6",
+        }
+        data_annotation_fields = {}
+        if delete2 == "add":
+            op_type2 = 1
+        elif delete2 == "mod":
+            op_type2 = 2
+        else:
+            op_type2 = 3
+        self._processEntryFromControlPlane(
+            op_type2,
+            tbl_name,
+            key_field_list,
+            data_field_list,
+            tbl_action_name,
+            key_annotation_fields,
+            data_annotation_fields,
+        )
+        self._processMcastMgidFromControlPlane(
+            op_type2,
+            sess,
+            self.mcast_nid,
+            self.mcast_xid,
+        )
+        self.mcast_nid = []
+        self.mcast_xid = []
+
+
+    def writeMroute4rules(
+        self, op_type, vrf, sess, dip, sip, ingr, port, subif, smac, dmac
+    ):
+        if self.mcast == False:
+            return
+        nodid = (sess << 16 ) | subif;
+        if op_type != 3:
+            self.mcast_nid.append(nodid)
+            self.mcast_xid.append(0)
+        tbl_global_path = "eg_ctl.eg_ctl_mcast"
+        tbl_name = "%s.tbl_mcast" % (tbl_global_path)
+        tbl_action_name = "%s.act_rawip" % (tbl_global_path)
+        key_field_list = [
+            gc.KeyTuple("hdr.internal.session", sess),
+            gc.KeyTuple("eg_intr_md.egress_rid", subif),
+        ]
+        data_field_list = [
+             gc.DataTuple("src_mac_addr", smac),
+             gc.DataTuple("dst_mac_addr", dmac),
+        ]
+        key_annotation_fields = {}
+        data_annotation_fields = {"dst_mac_addr": "mac", "src_mac_addr": "mac"}
+        self._processEntryFromControlPlane(
+            op_type,
+            tbl_name,
+            key_field_list,
+            data_field_list,
+            tbl_action_name,
+            key_annotation_fields,
+            data_annotation_fields,
+        )
+        self._processMcastNodeFromControlPlane(
+            op_type,
+            nodid,
+            subif,
+            port,
+        )
+
+
+
+    def writeMroute6rules(
+        self, op_type, vrf, sess, dip, sip, ingr, port, subif, smac, dmac
+    ):
+        if self.mcast == False:
+            return
+        nodid = (sess << 16 ) | subif;
+        if op_type != 3:
+            self.mcast_nid.append(nodid)
+            self.mcast_xid.append(0)
+        tbl_global_path = "eg_ctl.eg_ctl_mcast"
+        tbl_name = "%s.tbl_mcast" % (tbl_global_path)
+        tbl_action_name = "%s.act_rawip" % (tbl_global_path)
+        key_field_list = [
+            gc.KeyTuple("hdr.internal.session", sess),
+            gc.KeyTuple("eg_intr_md.egress_rid", subif),
+        ]
+        data_field_list = [
+             gc.DataTuple("src_mac_addr", smac),
+             gc.DataTuple("dst_mac_addr", dmac),
+        ]
+        key_annotation_fields = {}
+        data_annotation_fields = {"dst_mac_addr": "mac", "src_mac_addr": "mac"}
+        self._processEntryFromControlPlane(
+            op_type,
+            tbl_name,
+            key_field_list,
+            data_field_list,
+            tbl_action_name,
+            key_annotation_fields,
+            data_annotation_fields,
+        )
+        self._processMcastNodeFromControlPlane(
+            op_type,
+            nodid,
+            subif,
+            port,
+        )
+
+
+
+
     def run(self):
         logger.warn("BfForwarder - Main")
         logger.warn("BfForwarder - Entering message loop")
@@ -6227,6 +6570,160 @@ class BfForwarder(Thread):
                     int(splt[13]),
                 )
                 continue
+
+
+            if splt[0] == "mlocal4_add":
+                self.writeMlocal4rules(
+                    1,
+                    int(splt[1]),
+                    int(splt[2]),
+                    splt[3],
+                    splt[4],
+                    int(splt[5]),
+                    splt[6],
+                )
+                continue
+            if splt[0] == "mlocal4_mod":
+                self.writeMlocal4rules(
+                    2,
+                    int(splt[1]),
+                    int(splt[2]),
+                    splt[3],
+                    splt[4],
+                    int(splt[5]),
+                    splt[6],
+                )
+                continue
+            if splt[0] == "mlocal4_del":
+                self.writeMlocal4rules(
+                    3,
+                    int(splt[1]),
+                    int(splt[2]),
+                    splt[3],
+                    splt[4],
+                    int(splt[5]),
+                    splt[6],
+                )
+                continue
+            if splt[0] == "mlocal6_add":
+                self.writeMlocal6rules(
+                    1,
+                    int(splt[1]),
+                    int(splt[2]),
+                    splt[3],
+                    splt[4],
+                    int(splt[5]),
+                    splt[6],
+                )
+                continue
+            if splt[0] == "mlocal6_mod":
+                self.writeMlocal6rules(
+                    2,
+                    int(splt[1]),
+                    int(splt[2]),
+                    splt[3],
+                    splt[4],
+                    int(splt[5]),
+                    splt[6],
+                )
+                continue
+            if splt[0] == "mlocal6_del":
+                self.writeMlocal6rules(
+                    3,
+                    int(splt[1]),
+                    int(splt[2]),
+                    splt[3],
+                    splt[4],
+                    int(splt[5]),
+                    splt[6],
+                )
+                continue
+            if splt[0] == "mroute4_add":
+                self.writeMroute4rules(
+                    1,
+                    int(splt[1]),
+                    int(splt[2]),
+                    splt[3],
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    int(splt[7]),
+                    splt[8],
+                    splt[9],
+                )
+                continue
+            if splt[0] == "mroute4_mod":
+                self.writeMroute4rules(
+                    2,
+                    int(splt[1]),
+                    int(splt[2]),
+                    splt[3],
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    int(splt[7]),
+                    splt[8],
+                    splt[9],
+                )
+                continue
+            if splt[0] == "mroute4_del":
+                self.writeMroute4rules(
+                    3,
+                    int(splt[1]),
+                    int(splt[2]),
+                    splt[3],
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    int(splt[7]),
+                    splt[8],
+                    splt[9],
+                )
+                continue
+            if splt[0] == "mroute6_add":
+                self.writeMroute6rules(
+                    1,
+                    int(splt[1]),
+                    int(splt[2]),
+                    splt[3],
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    int(splt[7]),
+                    splt[8],
+                    splt[9],
+                )
+                continue
+            if splt[0] == "mroute6_mod":
+                self.writeMroute6rules(
+                    2,
+                    int(splt[1]),
+                    int(splt[2]),
+                    splt[3],
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    int(splt[7]),
+                    splt[8],
+                    splt[9],
+                )
+                continue
+            if splt[0] == "mroute6_del":
+                self.writeMroute6rules(
+                    3,
+                    int(splt[1]),
+                    int(splt[2]),
+                    splt[3],
+                    splt[4],
+                    int(splt[5]),
+                    int(splt[6]),
+                    int(splt[7]),
+                    splt[8],
+                    splt[9],
+                )
+                continue
+
+
             if splt[0] == "mtu":
                 self.setPortMTU(int(splt[1]), int(splt[2]))
                 continue
@@ -6392,6 +6889,16 @@ if __name__ == "__main__":
         default=True,
     )
     parser.add_argument(
+        "--mcast",
+        help="enable multicast",
+        type=str2bool,
+        nargs='?',
+        const=True,
+        action="store",
+        required=False,
+        default=True,
+    )
+    parser.add_argument(
         "--snmp",
         help="enable snmp export locally",
         type=str2bool,
@@ -6500,6 +7007,7 @@ if __name__ == "__main__":
                                args.pbr,
                                args.tun,
                                args.poe,
+                               args.mcast,
                                )
 
         bf_forwarder.daemon=True

@@ -17,11 +17,9 @@
 #ifndef _INGRESS_PARSER_P4_
 #define _INGRESS_PARSER_P4_
 
-/*------------------ I N G R E S S   P A R S E R -----------------------------*/
-
 parser ig_prs_main(packet_in pkt,
                    /* User */
-                   out headers hdr, out ingress_metadata_t ig_md,
+                   out ingress_headers hdr, out ingress_metadata_t ig_md,
                    /* Intrinsic */
                    out ingress_intrinsic_metadata_t ig_intr_md)
 {
@@ -35,7 +33,7 @@ parser ig_prs_main(packet_in pkt,
     state start {
         pkt.extract(ig_intr_md);
         pkt.advance(PORT_METADATA_SIZE);
-        ig_md.always_zero = 0;
+        ig_md.always_zero = 0; // hack
 #ifdef HAVE_INQOS
         ig_md.inqos_id = 0;
         ig_md.inqos_res = MeterColor_t.GREEN;
@@ -47,6 +45,10 @@ parser ig_prs_main(packet_in pkt,
 #ifdef HAVE_FLOWSPEC
         ig_md.flowspec_id = 0;
         ig_md.flowspec_res = MeterColor_t.GREEN;
+#endif
+#ifdef HAVE_MCAST
+        ig_md.clone_session = 0;
+        ig_md.rpf_iface = 0;
 #endif
 #ifdef HAVE_PPPOE
         ig_md.pppoe_ctrl_valid = 0;
@@ -92,19 +94,37 @@ parser ig_prs_main(packet_in pkt,
         ig_md.mpls_encap_xconnect_valid = 0;
         ig_md.mpls_encap_decap_sap_type = 0;
         ig_md.l4_lookup = { 0, 0 };
-        transition meta_init;
+        transition meta_init1;
     }
 
-    state meta_init {
+    state meta_init1 {
         transition select(ig_intr_md.ingress_port) {
 CPU_PORT:
             prs_cpu;
 RECIR_PORT:
             prs_recir;
         default:
-            prs_normal;
+            meta_init2;
         }
     }
+
+
+    state meta_init2 {
+        ig_md.ingress_id = (SubIntId_t)ig_intr_md.ingress_port;
+        transition select(ig_intr_md.resubmit_flag) {
+1w1:
+            prs_resub;
+        default:
+            prs_ethernet;
+        }
+    }
+
+
+    state prs_resub {
+        pkt.extract(hdr.internal);
+        transition prs_ethernet;
+    }
+
 
     state prs_cpu {
         ig_md.ingress_id = 0;
@@ -129,10 +149,6 @@ ETHERTYPE_VLAN:
         transition prs_ethernet;
     }
 
-    state prs_normal {
-        ig_md.ingress_id = (SubIntId_t)ig_intr_md.ingress_port;
-        transition prs_ethernet;
-    }
 
     state prs_ethernet {
         pkt.extract(hdr.ethernet);

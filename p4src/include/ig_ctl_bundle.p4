@@ -17,11 +17,9 @@
 #ifndef _IG_CTL_BUNDLE_P4_
 #define _IG_CTL_BUNDLE_P4_
 
-control IngressControlBundle(
-    inout headers hdr,
-    inout ingress_metadata_t ig_md,
-    inout ingress_intrinsic_metadata_for_deparser_t ig_dprsr_md,
-    inout ingress_intrinsic_metadata_for_tm_t ig_tm_md)
+control IngressControlBundle(inout ingress_headers hdr, inout ingress_metadata_t ig_md,
+                             inout ingress_intrinsic_metadata_for_deparser_t ig_dprsr_md,
+                             inout ingress_intrinsic_metadata_for_tm_t ig_tm_md)
 {
 //    bit<8>             ttl_dec = 0;
     selector_hash_t  hash = 0;
@@ -82,9 +80,9 @@ hash:
     }
 
     apply {
-        if (hdr.ipv4.isValid()) {
+        if (ig_md.ipv4_valid==1) {
             calc_ipv4_hashes.apply(hdr, ig_md, hash);
-        } else if (hdr.ipv6.isValid()) {
+        } else if (ig_md.ipv6_valid==1) {
             calc_ipv6_hashes.apply(hdr, ig_md, hash);
         } else {
             calc_default_hashes.apply(hdr, ig_md, hash);

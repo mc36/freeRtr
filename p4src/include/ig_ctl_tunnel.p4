@@ -19,7 +19,7 @@
 
 #ifdef HAVE_TUN
 
-control IngressControlTunnel(inout headers hdr, inout ingress_metadata_t ig_md,
+control IngressControlTunnel(inout ingress_headers hdr, inout ingress_metadata_t ig_md,
                              in ingress_intrinsic_metadata_t ig_intr_md,
                              inout ingress_intrinsic_metadata_for_deparser_t ig_dprsr_md,
                              inout ingress_intrinsic_metadata_for_tm_t ig_tm_md)
@@ -225,10 +225,9 @@ ig_md.layer4_dstprt:
 #ifdef HAVE_L2TP
         l2tp_hit = 0;
 #endif
-        if (hdr.ipv4.isValid()) {
+        if (ig_md.ipv4_valid==1)  {
             tbl_tunnel4.apply();
-        }
-        else if (hdr.ipv6.isValid()) {
+        } else if (ig_md.ipv6_valid==1)  {
             tbl_tunnel6.apply();
         }
 #ifdef HAVE_L2TP
