@@ -2,6 +2,8 @@
 
 
 ig_md.always_zero = 0; // hack
+ig_md._padding1 = 0;
+ig_md._padding2 = 0;
 #ifdef HAVE_INQOS
 ig_md.inqos_id = 0;
 ig_md.inqos_res = MeterColor_t.GREEN;
@@ -14,7 +16,7 @@ ig_md.outqos_res = MeterColor_t.GREEN;
 ig_md.flowspec_id = 0;
 ig_md.flowspec_res = MeterColor_t.GREEN;
 #endif
-#ifdef HAVE_MCAST
+#ifdef NEED_REPLICA
 ig_md.clone_session = 0;
 ig_md.rpf_iface = 0;
 #endif
