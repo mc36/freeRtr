@@ -21,53 +21,9 @@
 
 
 
-#undef NEED_PKTLEN
-
-#ifdef HAVE_TUN
-#define NEED_PKTLEN
-#endif
-
-#ifdef HAVE_PPPOE
-#define NEED_PKTLEN
-#endif
-
-
-
-
-#undef NEED_UDP2
-
-#ifdef HAVE_L2TP
-#define NEED_UDP2
-#endif
-
-#ifdef HAVE_VXLAN
-#define NEED_UDP2
-#endif
-
-#ifdef HAVE_PCKOUDP
-#define NEED_UDP2
-#endif
-
-
-#undef NEED_REPLICA
-
-#ifdef HAVE_MCAST
-#define NEED_REPLICA
-#endif
-
-#ifdef HAVE_DUPLAB
-#define NEED_REPLICA
-#endif
-
-
-
-
-
 typedef bit <16> ethertype_t;
 typedef bit <48> mac_addr_t;
-#ifdef HAVE_MPLS
 typedef bit <20> label_t;
-#endif
 typedef bit <32> ipv4_addr_t;
 typedef bit <128> ipv6_addr_t;
 typedef bit<16> layer4_port_t;
