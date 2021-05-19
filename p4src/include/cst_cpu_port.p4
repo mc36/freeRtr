@@ -20,6 +20,9 @@
 #ifdef _WEDGE100BF32X_
 #define CPU_PORT 192
 #define RECIR_PORT 68
+#elif defined _WEDGE100BF65X_
+#define CPU_PORT 320
+#define RECIR_PORT 68
 #else
 #define CPU_PORT 64
 #define RECIR_PORT 68
