@@ -26,7 +26,7 @@
    the main boards (the others are not connected). Other platforms may
    use different setups. */
 
-#ifdef DUAL_PIPE || defined _WEDGE100BF32X_
+#if defined DUAL_PIPE || defined _WEDGE100BF32X_
 
 #define CPU_PORT 192
 #define RECIR_PORT 68
