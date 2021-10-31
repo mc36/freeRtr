@@ -18,11 +18,13 @@
 #ifndef _POLKA_P4_
 #define _POLKA_P4_
 
+#ifdef HAVE_POLKA
 header polka_t {
     bit<8>          version;
     bit<8>          ttl;
     bit<16>         proto;
     polka_route_t   routeid;
 }
+#endif
 
 #endif // _POLKA_P4_
