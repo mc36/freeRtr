@@ -8581,11 +8581,7 @@ class BfForwarder(Thread):
                 self.setPortMTU(int(splt[1]), int(splt[2]))
                 continue
             if splt[0] == "state":
-                if (self.platform == "wedge100bf32x"):
-                    self._setPortAdmStatus(int(splt[1]),int(splt[2]),int(splt[3]),
-                                           int(splt[4]),int(splt[5]),int(splt[6]))
-                #elif SAL_PORT_ID.has_key(int(splt[1])):
-                elif int(splt[1]) in SAL_PORT_ID:
+                if (self.platform == "stordis_bf2556x_1t" and int(splt[1]) in SAL_PORT_ID):
                     self._setPortAdmStatusBF2556X1T(int(splt[1]), int(splt[2]),int(splt[3]),
                                                     int(splt[4]), int(splt[5]),int(splt[6]))
                 else:
@@ -8808,11 +8804,11 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--platform",
-        help="Platform used: wedge100bf32x, bf2556x1t ",
+        help="Platform used: accton_wedge100bf_32x, accton_wedge100bf_32qs, accton_wedge100bf_65x, stordis_bf2556x_1t, stordis_bf6064x_t",
         type=str,
         action="store",
         required=False,
-        default="wedge100bf32x",
+        default="accton_wedge100bf_32x",
     )
     parser.add_argument(
         "--sal-grpc-server-address",
@@ -8831,7 +8827,7 @@ if __name__ == "__main__":
         SUBIF_COUNTERS = {}
         SUBIF_COUNTERS_IN = {}
         SUBIF_COUNTERS_OUT = {}
-        if (args.platform=="bf2556x1t"):
+        if (args.platform=="stordis_bf2556x_1t"):
             # start TOFINO via SAL GRPC client
             logger.warning('Starting TOFINO via SAL')
             sal_client = SalGrpcClient(args.sal_grpc_server_address)
