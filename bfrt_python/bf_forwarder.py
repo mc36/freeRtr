@@ -566,7 +566,7 @@ class BfIfSnmpClient(Thread):
         self.die=True
 
 class BfForwarder(Thread):
-    def __init__(self, threadID, name,platform, bfgc, salgc, sck_file, brdg, mpls, srv6, nat, pbr, tun, poe, mcast, polka, nsh):
+    def __init__(self, threadID, name,platform, bfgc, salgc, sck_file, brdg, mpls, srv6, nat, pbr, tun, poe, mcast, polka, nsh, no_log_keepalive):
         self.class_name = type(self).__name__
         Thread.__init__(self)
         self.threadID = threadID
@@ -584,6 +584,7 @@ class BfForwarder(Thread):
         self.tun = tun
         self.poe = poe
         self.mcast = mcast
+        self.no_log_keepalive = no_log_keepalive
         self.die=False
         self.hairpins = []
         self.mcast_nid = []
@@ -5085,7 +5086,8 @@ class BfForwarder(Thread):
 
             splt = line.split(" ")
             if not ("portbundle_" in splt[0]):
-                logger.warning("rx: %s", splt)
+                if splt[0] == "keepalive" and not self.no_log_keepalive:
+                    logger.warning("rx: %s", splt)
             else:
                 continue
             if splt[0] == "route4_add":
@@ -8818,6 +8820,13 @@ if __name__ == "__main__":
         required=False,
         default="127.0.0.1:50054",
     )
+    parser.add_argument(
+        "--no-log-keepalive",
+        help="Whether to suppress logging of keepalive messages",
+        action="store_true",
+        required=False,
+        default=False
+    )
     args = parser.parse_args()
 
     try:
@@ -8891,6 +8900,7 @@ if __name__ == "__main__":
                                args.mcast,
                                args.polka,
                                args.nsh,
+                               args.no_log_keepalive
                                )
 
         bf_forwarder.daemon=True
