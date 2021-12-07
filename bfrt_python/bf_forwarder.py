@@ -5096,7 +5096,7 @@ class BfForwarder(Thread):
 
             splt = line.split(" ")
             if not ("portbundle_" in splt[0]):
-                if splt[0] == "keepalive" and not self.no_log_keepalive:
+                if splt[0] != "keepalive" or not self.no_log_keepalive:
                     logger.warning("rx: %s", splt)
             else:
                 continue
