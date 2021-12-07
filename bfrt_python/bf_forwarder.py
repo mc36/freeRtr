@@ -166,7 +166,7 @@ class BfSubIfCounter(Thread):
             while not self.die:
                 logger.debug("%s - loop" % (self.class_name))
                 if len(ACTIVE_PORTS.keys())==0:
-                    logger.warning("%s - No active ports" % (self.class_name))
+                    logger.debug("%s - No active ports" % (self.class_name))
                 else:
                     logger.debug("%s - ACTIVE_PORTS%s" % (self.class_name, ACTIVE_PORTS.keys()))
                     self.getReadSwitchSubIfCounter()
@@ -299,7 +299,7 @@ class BfIfStatus(Thread):
                 logger.debug("%s - %s" % (self.class_name,self.getAllActivePorts()))
                 self.getAllActivePorts()
                 if len(ACTIVE_PORTS.keys())==0:
-                    logger.warning("%s - No active ports" %(self.class_name))
+                    logger.debug("%s - No active ports" %(self.class_name))
                 else:
                     self.getActiveSwitchOperStatus()
 
@@ -377,7 +377,7 @@ class BfIfSnmpClient(Thread):
             shutil.copy("%s.init" % self.ifindex,self.ifindex)
             while not self.die:
                 if len(ACTIVE_PORTS.keys())==0:
-                    logger.warning("%s - No active ports" % (self.class_name))
+                    logger.debug("%s - No active ports" % (self.class_name))
                 else:
                     for port in ACTIVE_PORTS.keys():
                         if port not in self.snmp_ports:
@@ -5077,7 +5077,7 @@ class BfForwarder(Thread):
             if len(ACTIVE_PORTS.keys())==0:
                 logger.debug("BfForwarder - No active ports")
             else:
-                logger.debug("BfForwarder - Actie ports %s" % ACTIVE_PORTS.keys())
+                logger.debug("BfForwarder - Active ports %s" % ACTIVE_PORTS.keys())
 
             # message loop from control plane
 
