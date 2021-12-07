@@ -121,7 +121,17 @@ class BfRuntimeGrpcClient:
                 )
             except Exception as e:
                 logger.error("Failed to connect to grpc server: %s, retrying" % e)
-                sleep(2)
+                ## Note: there appears to be a race condition inside
+                ## gc.ClientInterface that can cause the call to throw
+                ## an exception when in fact the socket was connected
+                ## successfully.  In that case, this loop never
+                ## terminates, because bf_switchd signals to the
+                ## caller that a client is already connected (with
+                ## this client being ourselves). This behaviour was
+                ## seen when using a sleep duration of 2 seconds
+                ## here. 4 seconds appears to be safe. This should be
+                ## reported to Intel as a bug.
+                sleep(4)
                 continue
             else:
                 logger.warning("Connected to grcp server")
