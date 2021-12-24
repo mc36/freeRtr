@@ -67,7 +67,7 @@ class octetstr_t(SMIv2):
         super(octetstr_t, self).__init__(mib, offset)
 
     def set(self, value):
-        assert(isinstance(value, str))
+        assert(isinstance(value, bytes))
         length = min(len(value), self.size-2)
         struct.pack_into("@H", self.mib.map, self.offset, length)
         struct.pack_into("{0:d}s".format(length),
