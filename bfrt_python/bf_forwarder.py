@@ -24,7 +24,11 @@ from rare.bf_ifstatus import BfIfStatus
 from rare.bf_snmp_client import BfIfSnmpClient
 from rare.bf_forwarder import BfForwarder
 from rare.bf_forwarder.opt_parser import get_opt_parser
-from salgrpcclient import SalGrpcClient
+
+try:
+    from salgrpcclient import SalGrpcClient
+except ImportError:
+    logger.warning("SAL import failed")
 
 ALL_THREADS = []
 
