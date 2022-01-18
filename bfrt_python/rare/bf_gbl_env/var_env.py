@@ -1,5 +1,5 @@
 import os, sys, grpc
-import logging, linecache
+import logging, linecache, inspect
 from threading import Thread
 from time import sleep
 
@@ -10,7 +10,8 @@ import mib,shutil,re
 # INTEL SDE client path
 SDE = os.environ.get("SDE", "~/bf-sde-9.7.1")
 SDE_INSTALL = os.environ.get("SDE_INSTALL", SDE + "/install")
-BF_RUNTIME_LIB = SDE_INSTALL + "/lib/python3.9/site-packages/tofino/"
+# ubi20 BF_RUNTIME_LIB = SDE_INSTALL + "/lib/python3.8/site-packages/tofino/"
+BF_RUNTIME_LIB = SDE_INSTALL + "/lib/python3.9/site-packages/tofino/" # debi11
 BSP_FILE_PATH = SDE_INSTALL + "/lib/libpltfm_mgr.so"
 
 # set our lib path 
@@ -53,6 +54,6 @@ def is_any_thread_alive(threads):
 
 def graceful_exit(bf_client,sck):
     os._exit(0)
-    bf_client.interface._tear_down_stream()
+    bf_client.interface.tear_down_stream()
     sck.close()
     sys.exit(0)
