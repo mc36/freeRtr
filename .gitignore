@@ -8,3 +8,5 @@ model_0.log*
 zlog-cfg-cur
 pcap_output
 __pycache__
+*.tgz
+*.tar.gz
