@@ -71,15 +71,14 @@ class BfIfCounter(Thread):
 
 
             stat = next(stat_entry)[0].to_dict()
-            #pprint(stat)
+            
             rx = '$FramesReceivedAll[%s] - $OctetsReceived[%s]' % (stat['$FramesReceivedAll'], stat['$OctetsReceived'])
 
             tx = '$FramesTransmittedAll[%s] - $OctetsTransmittedTotal[%s]' % (stat['$FramesTransmittedAll'], stat['$OctetsTransmittedTotal'])
 
             err = '$FrameswithanyError[%s]' % (stat['$FrameswithanyError'])
 
-            #print('[PORT_ID[%s]->RX[%s] TX[%s] DROP[%s]' % (port_id, rx.strip(),tx.strip(), err.strip()))
-            logger.warning("tx: ['counter','%s','%s','%s', '%s', '%s' ,'%s'\\n']"
+            logger.debug("tx: ['counter','%s','%s','%s', '%s', '%s' ,'%s'\\n']"
                                 % (port_id,
                                 stat['$FramesReceivedAll'],
                                 stat['$OctetsReceived'], 
@@ -94,14 +93,6 @@ class BfIfCounter(Thread):
                                 stat['$FramesTransmittedAll'], 
                                 stat['$OctetsTransmittedTotal'],
                                 stat['$FrameswithanyError'] ))
-
-            #self.file.write("counter %s %s %s %s %s\n"
-            #                    % (counter_id,
-            #                    stats_in["$COUNTER_SPEC_PKTS"] - stats_pkt_out["$COUNTER_SPEC_PKTS"],
-            #                    stats_in["$COUNTER_SPEC_BYTES"] - stats_pkt_out["$COUNTER_SPEC_BYTES"],
-            #                    stats_out["$COUNTER_SPEC_PKTS"] + stats_pkt_out["$COUNTER_SPEC_PKTS"],
-            #                    stats_out["$COUNTER_SPEC_BYTES"] + stats_pkt_out["$COUNTER_SPEC_BYTES"]))
-            #self.file.flush()
 
     def tearDown(self):
         os._exit(0)
