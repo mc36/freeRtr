@@ -40,7 +40,7 @@ public class optimizer {
         try {
             return doRead(new FileInputStream(fn));
         } catch (Exception e) {
-            log("error reading file!");
+            log("error reading file " + fn + "!");
             return null;
         }
     }
@@ -133,11 +133,12 @@ public class optimizer {
         List<String> res = doTransform(orig, num);
         res.add("#include \"bf_router.p4\"");
         doWrite(prof + ".p4", res);
-        doExec(System.getenv("SDE") + "/install/bin/bf-p4c -I../p4src/ " + prof + ".p4");
+        doExec(System.getenv("SDE") + "/install/bin/bf-p4c -I../p4src/ -Xp4c=\"--disable-parse-depth-limit\" " + prof + ".p4");
         boolean succ = new File(prof + ".tofino/pipe/tofino.bin").exists();
         doWrite(tempFile, "rm -rf " + prof + ".tofino");
         doExec("bash " + tempFile);
         doDelete(prof + ".p4");
+        log("returning " + succ + " for " + num);
         return succ;
     }
 
