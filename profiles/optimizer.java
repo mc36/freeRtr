@@ -99,10 +99,13 @@ public class optimizer {
         }
     }
 
+    private static void doDelete(String fn) {
+        new File(fn).delete();
+    }
+
     private final static String tempFile = "optimizer.tmp";
 
-    private static boolean doRound(String prof, List<String> orig, int num) {
-        log("trying with " + num);
+    private static List<String> doTransform(List<String> orig, int num) {
         List<String> res = new ArrayList<String>();
         for (int i = 0; i < orig.size(); i++) {
             String a = orig.get(i);
@@ -119,34 +122,69 @@ public class optimizer {
             b = doExec("bash " + tempFile).get(0);
             res.add(a + b);
         }
-        new File(tempFile).delete();
         res.add("#define _TABLE_SIZE_P4_");
+        doDelete(tempFile);
+        return res;
+    }
+
+    private static boolean doRound(String prof, List<String> orig, int num) {
+        log("trying with " + num);
+        doDelete(tempFile);
+        List<String> res = doTransform(orig, num);
         res.add("#include \"bf_router.p4\"");
         doWrite(prof + ".p4", res);
         doExec(System.getenv("SDE") + "/install/bin/bf-p4c -I../p4src/ " + prof + ".p4");
         boolean succ = new File(prof + ".tofino/pipe/tofino.bin").exists();
         doWrite(tempFile, "rm -rf " + prof + ".tofino");
         doExec("bash " + tempFile);
-        new File(tempFile).delete();
+        doDelete(prof + ".p4");
         return succ;
     }
+
+    private static void doFinal(String prof, List<String> orig, int num) {
+        List<String> res = doTransform(orig, num);
+        res.add(0, "#ifdef " + prof.toUpperCase().replaceAll("-", "_"));
+        res.add("#endif");
+        doWrite(prof + ".p4", res);
+    }
+
+    private final static int stepMin = 1024;
 
     public static void main(String[] args) {
         String prof = args[0];
         List<String> orig = doRead(prof + ".tmpl");
         log("read " + orig.size() + " lines from " + prof);
-        int num = 256 * 1024;
+        int num = 256 * stepMin;
         boolean res = false;
-        for (; num > 1024; num >>>= 1) {
+        for (;;) {
+            if (num < stepMin) {
+                break;
+            }
             res = doRound(prof, orig, num);
             if (res) {
                 break;
             }
+            num >>>= 1;
         }
         if (!res) {
             log("*** unable to find a working value ***");
             return;
         }
+        for (;;) {
+            num += stepMin;
+            res = doRound(prof, orig, num);
+            if (!res) {
+                break;
+            }
+        }
+        num -= stepMin;
+        res = doRound(prof, orig, num);
+        if (!res) {
+            log("*** profile failed at final verification ***");
+            return;
+        }
+        doFinal(prof, orig, num);
+        log("*** working profile generated successfully ***");
     }
 
 }

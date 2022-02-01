@@ -1,3 +1,4 @@
+#ifdef PROFILE_BNG
 #define HAVE_ALPM
 #define HAVE_PPPOE
 ##define HAVE_MPLS
@@ -14,16 +15,16 @@
 
 #define VLAN_TABLE_SIZE                        512
 
-#define IPV4_LPM_TABLE_SIZE            131072
+#define IPV4_LPM_TABLE_SIZE            147456
 
-#define IPV6_LPM_TABLE_SIZE            32768
+#define IPV6_LPM_TABLE_SIZE            36864
 
 #define IPV4_HOST_TABLE_SIZE                   256
 #define IPV6_HOST_TABLE_SIZE                   256
 
 #define NEXTHOP_TABLE_SIZE                     512
 
-#define PPPOE_TABLE_SIZE               21845
+#define PPPOE_TABLE_SIZE               24576
 
 #define _TABLE_SIZE_P4_
-#include "bf_router.p4"
+#endif
