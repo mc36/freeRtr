@@ -123,7 +123,7 @@ class BfForwarder(Thread,RareApi):
         self._delTableKeys(node_name, table_dict, node_keys)
 
         self._getDataplaneCapability()
-        data = 'capability '
+        data = 'capabilities '
         for capability in self.dp_capabilities.keys():
             if self.dp_capabilities[capability] == True:
                 data = data + capability + ' '
@@ -147,7 +147,7 @@ class BfForwarder(Thread,RareApi):
                         'qos_in':'ig_ctl_qos_in.tbl_ipv4_qos',
                         'qos_out':'ig_ctl_qos_out.tbl_ipv4_qos',
                         'tun': 'ig_ctl_tunnel.tbl_tunnel4',
-                        'ipv6': 'tbl_ipv6_fib_host',
+                        'srv6': 'ig_ctl_ipv6b.tbl_ipv6_fib_host',
                         }
         sub_capabilities={
             'bier':{'parent':{'id':'mpls','path':'ig_ctl_mpls.tbl_mpls_fib'},'action':'ig_ctl_mpls.act_mpls_bier_label'},
@@ -158,7 +158,6 @@ class BfForwarder(Thread,RareApi):
             'vxlan':{'parent':{'id':'tun','path':'ig_ctl_tunnel.tbl_tunnel4'},'action':'ig_ctl_tunnel.act_tunnel_vxlan'},
             'l2tp':{'parent':{'id':'tun','path':'ig_ctl_tunnel.tbl_tunnel4'},'action':'ig_ctl_tunnel.act_tunnel_l2tp'},
             'tap':{'parent':{'id':'bridge','path':'ig_ctl_bridge.tbl_bridge_target'},'action':'ig_ctl_bridge.act_set_bridge_routed'},
-            'srv6':{'parent':{'id':'ipv6','path':'ig_ctl_ipv6.tbl_ipv6_fib_host'},'action':'ig_ctl_ipv6.act_ipv6_srv_encap_set_nexthop'},
         }
 
         ig_ctl_path = '%s.ig_ctl' % self.bfgc.pipe_name
@@ -181,7 +180,7 @@ class BfForwarder(Thread,RareApi):
                         tbl_capability = self.bfgc.bfrt_info.table_get(capability_name) 
                     except Exception as e:
                         logger.debug('%s - cannot fetch table %s for %s not supported: %s ' % (self.class_name,capability_name, sub_capability,e))
-                    #logger.warning(tbl_capability.info.action_dict.keys())
+
                     if act_sub_capability_name in tbl_capability.info.action_dict.keys():
                         logger.debug('%s - %s supported' % (self.class_name,sub_capability))
                         self.dp_capabilities[sub_capability] = True
