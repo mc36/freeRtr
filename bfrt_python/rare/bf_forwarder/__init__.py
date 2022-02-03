@@ -123,11 +123,16 @@ class BfForwarder(Thread,RareApi):
         self._delTableKeys(node_name, table_dict, node_keys)
 
         self._getDataplaneCapability()
+
+        pltfm = 'platform tna/%s\n' % self.class_name.lower()
+        self.file_w.write(pltfm)
+        self.file_w.flush()
+
         data = 'capabilities '
         for capability in self.dp_capabilities.keys():
             if self.dp_capabilities[capability] == True:
                 data = data + capability + ' '
-        self.file_w.write(data)
+        self.file_w.write(data +'\n')
         self.file_w.flush()
         logger.debug('tx: %s' % data)
 
