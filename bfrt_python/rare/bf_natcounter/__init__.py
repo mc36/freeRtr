@@ -57,14 +57,14 @@ class BfNatCounter(Thread):
             data_fields = {}
             data = ""
             tbl_ipv4_nat_trns = self.bfgc.bfrt_info.table_get(tbl_ipv4_nat_trns_name)
-            tbl_ipv4_nat_trns.operations_execute(
-                self.bfgc.target, "Sync", p4_name=self.bfgc.p4_name
-            )
-            logger.debug(
-                "%s - %s counters synced !" % (self.class_name, tbl_ipv4_nat_trns_name)
-            )
+            # tbl_ipv4_nat_trns.operations_execute(
+            #    self.bfgc.target, "Sync", p4_name=self.bfgc.p4_name
+            # )
+            # logger.debug(
+            #    "%s - %s counters synced !" % (self.class_name, tbl_ipv4_nat_trns_name)
+            # )
             resp = tbl_ipv4_nat_trns.entry_get(
-                self.bfgc.target, [], {"from_hw": False}, p4_name=self.bfgc.p4_name
+                self.bfgc.target, [], {"from_hw": True}, p4_name=self.bfgc.p4_name
             )
 
             for d, k in resp:
@@ -115,14 +115,14 @@ class BfNatCounter(Thread):
             data_fields = {}
             data = ""
             tbl_ipv6_nat_trns = self.bfgc.bfrt_info.table_get(tbl_ipv6_nat_trns_name)
-            tbl_ipv6_nat_trns.operations_execute(
-                self.bfgc.target, "Sync", p4_name=self.bfgc.p4_name
-            )
-            logger.debug(
-                "%s - %s counters synced !" % (self.class_name, tbl_ipv6_nat_trns_name)
-            )
+            # tbl_ipv6_nat_trns.operations_execute(
+            #    self.bfgc.target, "Sync", p4_name=self.bfgc.p4_name
+            # )
+            # logger.debug(
+            #    "%s - %s counters synced !" % (self.class_name, tbl_ipv6_nat_trns_name)
+            # )
             resp = tbl_ipv6_nat_trns.entry_get(
-                self.bfgc.target, [], {"from_hw": False}, p4_name=self.bfgc.p4_name
+                self.bfgc.target, [], {"from_hw": True}, p4_name=self.bfgc.p4_name
             )
 
             for d, k in resp:
