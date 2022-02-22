@@ -25,11 +25,16 @@
 header internal_header_t {
     bit<16> pktlen;
     bit<16> clone_session;
+#ifdef HAVE_SGT
+    bit<16> sec_grp_id;
+#endif
     NextHopId_t nexthop_id;
     bit<6> _padding1;
     SubIntId_t target_id;
     bit<6> _padding2;
     SubIntId_t source_id;
+    bit<6> _padding3;
+    SubIntId_t aclport_id;
     bit<8> reason;
 }
 
