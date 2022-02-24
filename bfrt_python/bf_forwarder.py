@@ -38,6 +38,7 @@ try:
 except ImportError:
     logger.warning("SAL import failed")
 
+next_thread_id = 0
 ALL_THREADS = []
 
 if __name__ == "__main__":
@@ -79,40 +80,25 @@ if __name__ == "__main__":
         sckr_file = sck.makefile("r")
         sckw_file = sck.makefile("w")
 
-        bf_client = BfRuntimeGrpcClient(
-            args.bfruntime_address,
-            args.p4_program_name,
-            args.client_id,
-            args.pipe_name,
-            True,
-        )
+        def newClient(bind = False):
+            global next_thread_id
+            thread_id = next_thread_id
+            client = BfRuntimeGrpcClient(
+                args.bfruntime_address,
+                args.p4_program_name,
+                args.client_id + thread_id,
+                args.pipe_name,
+                bind,
+            )
+            next_thread_id += 1
+            return client, thread_id
 
-        bf_ifstatus_c = BfRuntimeGrpcClient(
-            args.bfruntime_address,
-            args.p4_program_name,
-            args.client_id + 1,
-            args.pipe_name,
-            False,
-        )
-
-        bf_ifcounter_c = BfRuntimeGrpcClient(
-            args.bfruntime_address,
-            args.p4_program_name,
-            args.client_id + 2,
-            args.pipe_name,
-            False,
-        )
-
-        bf_subifcounter_c = BfRuntimeGrpcClient(
-            args.bfruntime_address,
-            args.p4_program_name,
-            args.client_id + 3,
-            args.pipe_name,
-            False,
-        )
-
+        bf_client, bf_client_id = newClient(bind = True)
+        bf_ifstatus_c, bf_ifstatus_id = newClient()
+        bf_ifcounter_c, bf_ifcounter_id = newClient()
+        bf_subifcounter_c, bf_subifcounter_id = newClient()
         bf_forwarder = BfForwarder(
-            0,
+            bf_client_id,
             "bf_forwarder",
             args.platform,
             bf_client,
@@ -126,14 +112,14 @@ if __name__ == "__main__":
         bf_forwarder.start()
         ALL_THREADS.append(bf_forwarder)
 
-        bf_ifstatus = BfIfStatus(1, "bf_ifstatus", bf_ifstatus_c, sckw_file, 1)
+        bf_ifstatus = BfIfStatus(bf_ifstatus_id, "bf_ifstatus", bf_ifstatus_c, sckw_file, 1)
 
         bf_ifstatus.daemon = True
         bf_ifstatus.start()
         ALL_THREADS.append(bf_ifstatus)
 
         bf_ifcounter = BfIfCounter(
-            2, "bf_ifcounter", bf_ifcounter_c, sckw_file, args.pipe_name, 5
+            bf_ifcounter_id, "bf_ifcounter", bf_ifcounter_c, sckw_file, args.pipe_name, 5
         )
 
         bf_ifcounter.daemon = True
@@ -141,7 +127,7 @@ if __name__ == "__main__":
         ALL_THREADS.append(bf_ifcounter)
 
         bf_subifcounter = BfSubIfCounter(
-            3, "bf_subifcounter", bf_subifcounter_c, sckw_file, args.pipe_name, 5
+            bf_subifcounter_id, "bf_subifcounter", bf_subifcounter_c, sckw_file, args.pipe_name, 5
         )
 
         bf_subifcounter.daemon = True
@@ -150,16 +136,9 @@ if __name__ == "__main__":
 
         if bf_forwarder.dp_capabilities["nat"] == True:
 
-            bf_natcounter_c = BfRuntimeGrpcClient(
-                args.bfruntime_address,
-                args.p4_program_name,
-                args.client_id + 4,
-                args.pipe_name,
-                False,
-            )
-
+            bf_natcounter_c, id = newClient()
             bf_natcounter = BfNatCounter(
-                4, "bf_natcounter", bf_natcounter_c, sckw_file, args.pipe_name, 30
+                id, "bf_natcounter", bf_natcounter_c, sckw_file, args.pipe_name, 30
             )
             bf_natcounter.daemon = True
             bf_natcounter.start()
@@ -169,16 +148,9 @@ if __name__ == "__main__":
 
         if bf_forwarder.dp_capabilities["bridge"] == True:
 
-            bf_bridgecounter_c = BfRuntimeGrpcClient(
-                args.bfruntime_address,
-                args.p4_program_name,
-                args.client_id + 5,
-                args.pipe_name,
-                False,
-            )
-
+            bf_bridgecounter_c, id = newClient()
             bf_bridgecounter = BfBridgeCounter(
-                5, "bf_bridgecounter", bf_bridgecounter_c, sckw_file, args.pipe_name, 30
+                id, "bf_bridgecounter", bf_bridgecounter_c, sckw_file, args.pipe_name, 30
             )
             bf_bridgecounter.daemon = True
             bf_bridgecounter.start()
@@ -191,16 +163,9 @@ if __name__ == "__main__":
             or bf_forwarder.dp_capabilities["inspect_out"] == True
         ):
 
-            bf_inspectcounter_c = BfRuntimeGrpcClient(
-                args.bfruntime_address,
-                args.p4_program_name,
-                args.client_id + 6,
-                args.pipe_name,
-                False,
-            )
-
+            bf_inspectcounter_c, id = newClient()
             bf_inspectcounter = BfInspectCounter(
-                6,
+                id,
                 "bf_inspectcounter",
                 bf_inspectcounter_c,
                 sckw_file,
@@ -215,16 +180,9 @@ if __name__ == "__main__":
 
         if bf_forwarder.dp_capabilities["flowspec"] == True:
 
-            bf_flowspeccounter_c = BfRuntimeGrpcClient(
-                args.bfruntime_address,
-                args.p4_program_name,
-                args.client_id + 7,
-                args.pipe_name,
-                False,
-            )
-
+            bf_flowspeccounter_c, id = newClient()
             bf_flowspeccounter = BfFlowspecCounter(
-                7,
+                id,
                 "bf_flowspeccounter",
                 bf_flowspeccounter_c,
                 sckw_file,
@@ -239,16 +197,9 @@ if __name__ == "__main__":
 
         if bf_forwarder.dp_capabilities["nsh"] == True:
 
-            bf_nshcounter_c = BfRuntimeGrpcClient(
-                args.bfruntime_address,
-                args.p4_program_name,
-                args.client_id + 8,
-                args.pipe_name,
-                False,
-            )
-
+            bf_nshcounter_c, id = newClient()
             bf_nshcounter = BfNshCounter(
-                8, "bf_nshcounter", bf_nshcounter_c, sckw_file, args.pipe_name, 30
+                id, "bf_nshcounter", bf_nshcounter_c, sckw_file, args.pipe_name, 30
             )
             bf_nshcounter.daemon = True
             bf_nshcounter.start()
@@ -261,16 +212,9 @@ if __name__ == "__main__":
             and bf_forwarder.dp_capabilities["outacl"] == True
         ):
 
-            bf_aclcounter_c = BfRuntimeGrpcClient(
-                args.bfruntime_address,
-                args.p4_program_name,
-                args.client_id + 9,
-                args.pipe_name,
-                False,
-            )
-
+            bf_aclcounter_c, id = newClient()
             bf_aclcounter = BfAclCounter(
-                9, "bf_aclcounter", bf_aclcounter_c, sckw_file, args.pipe_name, 30
+                id, "bf_aclcounter", bf_aclcounter_c, sckw_file, args.pipe_name, 30
             )
             bf_aclcounter.daemon = True
             bf_aclcounter.start()
@@ -279,16 +223,9 @@ if __name__ == "__main__":
             logging.warning("%s - acl not supported" % PROGRAM_NAME)
 
         if args.snmp:
-            bf_snmp_c = BfRuntimeGrpcClient(
-                args.bfruntime_address,
-                args.p4_program_name,
-                args.client_id + 10,
-                args.pipe_name,
-                False,
-            )
-
+            bf_snmp_c, id = newClient()
             bf_snmp = BfIfSnmpClient(
-                10,
+                id,
                 "bf_snmp",
                 bf_snmp_c,
                 args.ifmibs_dir,
