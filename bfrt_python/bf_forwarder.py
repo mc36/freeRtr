@@ -93,6 +93,11 @@ if __name__ == "__main__":
             next_thread_id += 1
             return client, thread_id
 
+        def startThread(thread):
+            thread.daemon= True
+            thread.start()
+            ALL_THREADS.append(thread)
+
         bf_client, bf_client_id = newClient(bind = True)
         bf_ifstatus_c, bf_ifstatus_id = newClient()
         bf_ifcounter_c, bf_ifcounter_id = newClient()
@@ -107,135 +112,73 @@ if __name__ == "__main__":
             sckw_file,
             args.no_log_keepalive,
         )
-
-        bf_forwarder.daemon = True
-        bf_forwarder.start()
-        ALL_THREADS.append(bf_forwarder)
-
-        bf_ifstatus = BfIfStatus(bf_ifstatus_id, "bf_ifstatus", bf_ifstatus_c, sckw_file, 1)
-
-        bf_ifstatus.daemon = True
-        bf_ifstatus.start()
-        ALL_THREADS.append(bf_ifstatus)
-
-        bf_ifcounter = BfIfCounter(
-            bf_ifcounter_id, "bf_ifcounter", bf_ifcounter_c, sckw_file, args.pipe_name, 5
-        )
-
-        bf_ifcounter.daemon = True
-        bf_ifcounter.start()
-        ALL_THREADS.append(bf_ifcounter)
-
-        bf_subifcounter = BfSubIfCounter(
-            bf_subifcounter_id, "bf_subifcounter", bf_subifcounter_c, sckw_file, args.pipe_name, 5
-        )
-
-        bf_subifcounter.daemon = True
-        bf_subifcounter.start()
-        ALL_THREADS.append(bf_subifcounter)
+        startThread(bf_forwarder)
+        startThread(BfIfStatus(bf_ifstatus_id, "bf_ifstatus", bf_ifstatus_c,
+                               sckw_file, 1))
+        startThread(BfIfCounter(bf_ifcounter_id, "bf_ifcounter", bf_ifcounter_c,
+                                sckw_file, args.pipe_name, 5))
+        startThread(BfSubIfCounter(bf_subifcounter_id, "bf_subifcounter",
+                                   bf_subifcounter_c, sckw_file, args.pipe_name, 5))
 
         if bf_forwarder.dp_capabilities["nat"] == True:
 
             bf_natcounter_c, id = newClient()
-            bf_natcounter = BfNatCounter(
-                id, "bf_natcounter", bf_natcounter_c, sckw_file, args.pipe_name, 30
-            )
-            bf_natcounter.daemon = True
-            bf_natcounter.start()
-            ALL_THREADS.append(bf_natcounter)
+            startThread(BfNatCounter(id, "bf_natcounter", bf_natcounter_c,
+                                     sckw_file, args.pipe_name, 30))
         else:
             logging.warning("%s - nat not supported" % PROGRAM_NAME)
 
         if bf_forwarder.dp_capabilities["bridge"] == True:
 
             bf_bridgecounter_c, id = newClient()
-            bf_bridgecounter = BfBridgeCounter(
-                id, "bf_bridgecounter", bf_bridgecounter_c, sckw_file, args.pipe_name, 30
-            )
-            bf_bridgecounter.daemon = True
-            bf_bridgecounter.start()
-            ALL_THREADS.append(bf_bridgecounter)
+            startThread(BfBridgeCounter(id, "bf_bridgecounter", bf_bridgecounter_c,
+                                        sckw_file, args.pipe_name, 30))
         else:
             logging.warning("%s - bridge not supported" % PROGRAM_NAME)
 
-        if (
-            bf_forwarder.dp_capabilities["inspect_in"] == True
+        if (bf_forwarder.dp_capabilities["inspect_in"] == True
             or bf_forwarder.dp_capabilities["inspect_out"] == True
-        ):
+            ):
 
             bf_inspectcounter_c, id = newClient()
-            bf_inspectcounter = BfInspectCounter(
-                id,
-                "bf_inspectcounter",
-                bf_inspectcounter_c,
-                sckw_file,
-                args.pipe_name,
-                30,
-            )
-            bf_inspectcounter.daemon = True
-            bf_inspectcounter.start()
-            ALL_THREADS.append(bf_inspectcounter)
+            startThread(BfInspectCounter(id, "bf_inspectcounter",
+                                         bf_inspectcounter_c, sckw_file,
+                                         args.pipe_name, 30))
         else:
             logging.warning("%s - inspect not supported" % PROGRAM_NAME)
 
         if bf_forwarder.dp_capabilities["flowspec"] == True:
 
             bf_flowspeccounter_c, id = newClient()
-            bf_flowspeccounter = BfFlowspecCounter(
-                id,
-                "bf_flowspeccounter",
-                bf_flowspeccounter_c,
-                sckw_file,
-                args.pipe_name,
-                30,
-            )
-            bf_flowspeccounter.daemon = True
-            bf_flowspeccounter.start()
-            ALL_THREADS.append(bf_flowspeccounter)
+            startThread(BfFlowspecCounter(id, "bf_flowspeccounter",
+                                          bf_flowspeccounter_c, sckw_file,
+                                          args.pipe_name, 30))
         else:
             logging.warning("%s - flowspec not supported" % PROGRAM_NAME)
 
         if bf_forwarder.dp_capabilities["nsh"] == True:
 
             bf_nshcounter_c, id = newClient()
-            bf_nshcounter = BfNshCounter(
-                id, "bf_nshcounter", bf_nshcounter_c, sckw_file, args.pipe_name, 30
-            )
-            bf_nshcounter.daemon = True
-            bf_nshcounter.start()
-            ALL_THREADS.append(bf_nshcounter)
+            startThread(BfNshCounter(id, "bf_nshcounter", bf_nshcounter_c,
+                                   sckw_file, args.pipe_name, 30))
         else:
             logging.warning("%s - nsh not supported" % PROGRAM_NAME)
 
-        if (
-            bf_forwarder.dp_capabilities["inacl"] == True
+        if (bf_forwarder.dp_capabilities["inacl"] == True
             and bf_forwarder.dp_capabilities["outacl"] == True
-        ):
+            ):
 
             bf_aclcounter_c, id = newClient()
-            bf_aclcounter = BfAclCounter(
-                id, "bf_aclcounter", bf_aclcounter_c, sckw_file, args.pipe_name, 30
-            )
-            bf_aclcounter.daemon = True
-            bf_aclcounter.start()
-            ALL_THREADS.append(bf_aclcounter)
+            startThread(BfAclCounter(id, "bf_aclcounter", bf_aclcounter_c,
+                                     sckw_file, args.pipe_name, 30))
         else:
             logging.warning("%s - acl not supported" % PROGRAM_NAME)
 
         if args.snmp:
             bf_snmp_c, id = newClient()
-            bf_snmp = BfIfSnmpClient(
-                id,
-                "bf_snmp",
-                bf_snmp_c,
-                args.ifmibs_dir,
-                args.stats_interval,
-                args.ifindex,
-                args.pipe_name,
-            )
-            bf_snmp.daemon = True
-            bf_snmp.start()
-            ALL_THREADS.append(bf_snmp)
+            startThread(BfIfSnmpClient(id, "bf_snmp", bf_snmp_c,
+                                       args.ifmibs_dir, args.stats_interval,
+                                       args.ifindex, args.pipe_name))
             logger.warning("bf_switchd started with SNMP export")
         else:
             logger.warning("bf_switchd started with no SNMP export")
