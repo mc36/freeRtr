@@ -22,14 +22,12 @@ from rare.bf_gbl_env.cst_env import *
 from rare.bf_grpc_client import BfRuntimeGrpcClient
 from rare.bf_ifstatus import BfIfStatus
 from rare.bf_ifcounter import BfIfCounter
-from rare.bf_subifcounter import BfSubIfCounter
 from rare.bf_natcounter import BfNatCounter
 from rare.bf_bridgecounter import BfBridgeCounter
 from rare.bf_inspectcounter import BfInspectCounter
 from rare.bf_flowspeccounter import BfFlowspecCounter
 from rare.bf_nshcounter import BfNshCounter
 from rare.bf_aclcounter import BfAclCounter
-from rare.bf_snmp_client import BfIfSnmpClient
 from rare.bf_forwarder import BfForwarder
 from rare.bf_forwarder.opt_parser import get_opt_parser
 
@@ -101,7 +99,6 @@ if __name__ == "__main__":
         bf_client, bf_client_id = newClient(bind = True)
         bf_ifstatus_c, bf_ifstatus_id = newClient()
         bf_ifcounter_c, bf_ifcounter_id = newClient()
-        bf_subifcounter_c, bf_subifcounter_id = newClient()
         bf_forwarder = BfForwarder(
             bf_client_id,
             "bf_forwarder",
@@ -115,10 +112,9 @@ if __name__ == "__main__":
         startThread(bf_forwarder)
         startThread(BfIfStatus(bf_ifstatus_id, "bf_ifstatus", bf_ifstatus_c,
                                sckw_file, 1))
-        startThread(BfIfCounter(bf_ifcounter_id, "bf_ifcounter", bf_ifcounter_c,
-                                sckw_file, args.pipe_name, 5))
-        startThread(BfSubIfCounter(bf_subifcounter_id, "bf_subifcounter",
-                                   bf_subifcounter_c, sckw_file, args.pipe_name, 5))
+        startThread(BfIfCounter(bf_ifcounter_id, "bf_ifcounter",
+                                bf_ifcounter_c, sckw_file, args.pipe_name, 5,
+                                args.snmp, args.ifmibs_dir, args.ifindex))
 
         if bf_forwarder.dp_capabilities["nat"] == True:
 
@@ -173,15 +169,6 @@ if __name__ == "__main__":
                                      sckw_file, args.pipe_name, 30))
         else:
             logging.warning("%s - acl not supported" % PROGRAM_NAME)
-
-        if args.snmp:
-            bf_snmp_c, id = newClient()
-            startThread(BfIfSnmpClient(id, "bf_snmp", bf_snmp_c,
-                                       args.ifmibs_dir, args.stats_interval,
-                                       args.ifindex, args.pipe_name))
-            logger.warning("bf_switchd started with SNMP export")
-        else:
-            logger.warning("bf_switchd started with no SNMP export")
 
         while is_any_thread_alive(ALL_THREADS):
             [t.join(1) for t in ALL_THREADS if t is not None and t.is_alive()]
