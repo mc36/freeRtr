@@ -302,8 +302,9 @@ class BfIfCounter(Thread):
     def run(self):
         try:
             logger.warning("%s - main" % (self.class_name))
-            ## Reset the ifindex file
-            shutil.copy("%s.init" % self.ifindex_file, self.ifindex_file)
+            if self.snmp_enable:
+                ## Reset the ifindex file
+                shutil.copy("%s.init" % self.ifindex_file, self.ifindex_file)
             while not self.die:
                 self.getIfs()
                 self.getSubIfs()
