@@ -15,5 +15,5 @@ mv a/misc/p4bf/rare bfrt_python/
 mv a/misc/p4bf/snmp/* snmp/
 rm -Rf a
 git add .
-git commit -m "updating p4 source tree"
+git commit -m "updating p4 sources"
 git push
