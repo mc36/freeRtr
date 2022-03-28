@@ -1,3 +1,5 @@
+#!/bin/bash
+git pull
 wget src.freertr.net/rtr.zip
 mkdir a
 unzip -d a/ rtr.zip
@@ -12,3 +14,6 @@ mv a/misc/p4bf/*.py bfrt_python/
 mv a/misc/p4bf/rare bfrt_python/
 mv a/misc/p4bf/snmp/* snmp/
 rm -Rf a
+git add .
+git commit -m "updating p4 source tree"
+git push
