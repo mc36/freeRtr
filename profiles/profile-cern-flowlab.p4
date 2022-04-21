@@ -1,4 +1,4 @@
-#ifdef PROFILE_CERN_FLOWLAB
+#ifdef PROFILE_CERN_FLOWSPEC
 #define HAVE_ALPM
 #define HAVE_PBR
 
