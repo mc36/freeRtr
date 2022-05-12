@@ -10,7 +10,7 @@
 ##define HAVE_OUTQOS
 ##define HAVE_PBR
 
-#define PORT_TABLE_SIZE                        512
+#define PORT_TABLE_SIZE                49152
 
 #define BUNDLE_TABLE_SIZE                      128
 
@@ -23,9 +23,9 @@
 #define IPV4_HOST_TABLE_SIZE                   256
 #define IPV6_HOST_TABLE_SIZE                   256
 
-#define NEXTHOP_TABLE_SIZE                     512
+#define NEXTHOP_TABLE_SIZE             49152
 
 
-#define PPPOE_TABLE_SIZE               319488
+#define PPPOE_TABLE_SIZE               49152
 #define _TABLE_SIZE_P4_
 #endif
