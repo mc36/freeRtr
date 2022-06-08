@@ -41,6 +41,9 @@ control IngressControlAclIn(inout headers hdr, inout ingress_metadata_t ig_md,
 
     action act_permit4() {
         acl4.count();
+#ifdef HAVE_FRAG
+        ig_dprsr_md.drop_ctl = ig_dprsr_md.drop_ctl | ig_md.layer3_frag;
+#endif
     }
 
     action act_deny6() {
@@ -50,6 +53,9 @@ control IngressControlAclIn(inout headers hdr, inout ingress_metadata_t ig_md,
 
     action act_permit6() {
         acl6.count();
+#ifdef HAVE_FRAG
+        ig_dprsr_md.drop_ctl = ig_dprsr_md.drop_ctl | ig_md.layer3_frag;
+#endif
     }
 
 #ifdef HAVE_RACL
@@ -72,10 +78,16 @@ control IngressControlAclIn(inout headers hdr, inout ingress_metadata_t ig_md,
 #ifdef HAVE_INSPECT
     action act_insp4() {
         insp4.count();
+#ifdef HAVE_FRAG
+        ig_dprsr_md.drop_ctl = ig_dprsr_md.drop_ctl | ig_md.layer3_frag;
+#endif
     }
 
     action act_insp6() {
         insp6.count();
+#ifdef HAVE_FRAG
+        ig_dprsr_md.drop_ctl = ig_dprsr_md.drop_ctl | ig_md.layer3_frag;
+#endif
     }
 #endif
 
