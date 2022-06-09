@@ -19,7 +19,7 @@
 #define NEXTHOP_TABLE_SIZE                     512
 
 
-#define MAC_TABLE_SIZE                 34783
+#define MAC_TABLE_SIZE                 32737
 
 #define IPV4_INACL_TABLE_SIZE          7161
 #define IPV6_INACL_TABLE_SIZE          3580
