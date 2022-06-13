@@ -13,9 +13,9 @@
 
 #define VLAN_TABLE_SIZE                        512
 
-#define IPV4_LPM_TABLE_SIZE            474673
+#define IPV4_LPM_TABLE_SIZE            475136
 
-#define IPV6_LPM_TABLE_SIZE            118668
+#define IPV6_LPM_TABLE_SIZE            118784
 
 #define IPV4_HOST_TABLE_SIZE                   256
 #define IPV6_HOST_TABLE_SIZE                   256

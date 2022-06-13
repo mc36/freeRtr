@@ -17,9 +17,9 @@
 
 #define VLAN_TABLE_SIZE                        512
 
-#define IPV4_LPM_TABLE_SIZE            523777
+#define IPV4_LPM_TABLE_SIZE            524288
 
-#define IPV6_LPM_TABLE_SIZE            130944
+#define IPV6_LPM_TABLE_SIZE            131072
 
 #define IPV4_HOST_TABLE_SIZE                   256
 #define IPV6_HOST_TABLE_SIZE                   256
@@ -27,6 +27,6 @@
 #define NEXTHOP_TABLE_SIZE                     512
 
 
-#define NSH_TABLE_SIZE                 16369
+#define NSH_TABLE_SIZE                 16384
 #define _TABLE_SIZE_P4_
 #endif

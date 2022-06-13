@@ -9,25 +9,25 @@
 ##define HAVE_OUTQOS
 ##define HAVE_PBR
 
-#define PORT_TABLE_SIZE                13300
+#define PORT_TABLE_SIZE                13312
 
 #define BUNDLE_TABLE_SIZE                      128
 
 #define VLAN_TABLE_SIZE                        512
 
-#define IPV4_LPM_TABLE_SIZE            53197
+#define IPV4_LPM_TABLE_SIZE            53248
 
-#define IPV6_LPM_TABLE_SIZE            13299
+#define IPV6_LPM_TABLE_SIZE            13312
 
 #define IPV4_HOST_TABLE_SIZE                   256
 #define IPV6_HOST_TABLE_SIZE                   256
 
-#define NEXTHOP_TABLE_SIZE             3325
+#define NEXTHOP_TABLE_SIZE             3328
 
 
-#define IPV4_TUNNEL_TABLE_SIZE         3325
-#define IPV6_TUNNEL_TABLE_SIZE         1662
+#define IPV4_TUNNEL_TABLE_SIZE         3328
+#define IPV6_TUNNEL_TABLE_SIZE         1664
 
-#define MAC_TABLE_SIZE                 13300
+#define MAC_TABLE_SIZE                 13312
 #define _TABLE_SIZE_P4_
 #endif

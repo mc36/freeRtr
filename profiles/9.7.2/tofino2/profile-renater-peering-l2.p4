@@ -9,9 +9,9 @@
 
 #define VLAN_TABLE_SIZE                        512
 
-#define IPV4_LPM_TABLE_SIZE            28645
+#define IPV4_LPM_TABLE_SIZE            28672
 
-#define IPV6_LPM_TABLE_SIZE            7161
+#define IPV6_LPM_TABLE_SIZE            7168
 
 #define IPV4_HOST_TABLE_SIZE                   256
 #define IPV6_HOST_TABLE_SIZE                   256
@@ -19,12 +19,12 @@
 #define NEXTHOP_TABLE_SIZE                     512
 
 
-#define MAC_TABLE_SIZE                 32737
+#define MAC_TABLE_SIZE                 32768
 
-#define IPV4_INACL_TABLE_SIZE          7161
-#define IPV6_INACL_TABLE_SIZE          3580
+#define IPV4_INACL_TABLE_SIZE          7168
+#define IPV6_INACL_TABLE_SIZE          3584
 
-#define IPV4_OUTACL_TABLE_SIZE         7161
-#define IPV6_OUTACL_TABLE_SIZE         3580
+#define IPV4_OUTACL_TABLE_SIZE         7168
+#define IPV6_OUTACL_TABLE_SIZE         3584
 #define _TABLE_SIZE_P4_
 #endif
