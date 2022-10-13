@@ -209,6 +209,20 @@ control ig_ctl(inout headers hdr, inout ingress_metadata_t ig_md,
             } else {
                 ig_ctl_rewrites.apply(hdr, ig_md, ig_dprsr_md, ig_tm_md);
                 ig_ctl_bundle.apply(hdr, ig_md, ig_dprsr_md, ig_tm_md);
+
+// Workaround for an apparent bug on Tofino2. Without this code, the
+// ASIC behaves as if drop_ctl is set for all transit packets, i.e. the
+// packets are dropped by the traffic manager. The code should not have any
+// effect but seems to enforce the correct behavior.
+#if __TARGET_TOFINO__ == 2
+// The workaround causes an "internal compiler error" for the CLEANER
+// profile, skip it.
+#ifndef PROFILE_CLEANER
+                if (ig_dprsr_md.drop_ctl == 0) {
+                    ig_dprsr_md.drop_ctl = 0;
+                }
+#endif
+#endif
             }
         }
     }

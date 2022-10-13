@@ -23,7 +23,7 @@
 #define NEXTHOP_TABLE_SIZE                     512
 
 
-#define IPV4_FLOWSPEC_TABLE_SIZE       12288
-#define IPV6_FLOWSPEC_TABLE_SIZE       12288
+#define IPV4_FLOWSPEC_TABLE_SIZE       4096
+#define IPV6_FLOWSPEC_TABLE_SIZE       4096
 #define _TABLE_SIZE_P4_
 #endif

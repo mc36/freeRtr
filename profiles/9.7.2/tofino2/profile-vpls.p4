@@ -25,6 +25,6 @@
 
 #define MPLS_TABLE_SIZE                4096
 
-#define MAC_TABLE_SIZE                 98304
+#define MAC_TABLE_SIZE                 87040
 #define _TABLE_SIZE_P4_
 #endif
