@@ -10,7 +10,7 @@
 
 #define VLAN_TABLE_SIZE                        512
 
-#define IPV4_LPM_TABLE_SIZE            8192
+#define IPV4_LPM_TABLE_SIZE            4096
 
 #define IPV6_LPM_TABLE_SIZE            2048
 
