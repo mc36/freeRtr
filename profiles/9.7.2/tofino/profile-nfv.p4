@@ -1,6 +1,7 @@
 #ifdef PROFILE_NFV
 #define HAVE_ALPM
 #define HAVE_NSH
+##define HAVE_LOCONN
 ##define HAVE_MCAST
 ##define HAVE_FLOWSPEC
 ##define HAVE_BRIDGE
@@ -27,6 +28,6 @@
 #define NEXTHOP_TABLE_SIZE                     512
 
 
-#define NSH_TABLE_SIZE                 28672
+#define NSH_TABLE_SIZE                 30720
 #define _TABLE_SIZE_P4_
 #endif

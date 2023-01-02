@@ -2,6 +2,7 @@
 #define HAVE_ALPM
 #define HAVE_MPLS
 ##define HAVE_DUPLAB
+##define HAVE_LOCONN
 ##HAVE_COPP
 ##HAVE_INACL
 ##HAVE_INQOS
@@ -15,9 +16,9 @@
 
 #define VLAN_TABLE_SIZE                        512
 
-#define IPV4_LPM_TABLE_SIZE            344064
+#define IPV4_LPM_TABLE_SIZE            376832
 
-#define IPV6_LPM_TABLE_SIZE            86016
+#define IPV6_LPM_TABLE_SIZE            94208
 
 #define IPV4_HOST_TABLE_SIZE                   256
 #define IPV6_HOST_TABLE_SIZE                   256
@@ -25,6 +26,6 @@
 #define NEXTHOP_TABLE_SIZE                     512
 
 
-#define MPLS_TABLE_SIZE                112640
+#define MPLS_TABLE_SIZE                165888
 #define _TABLE_SIZE_P4_
 #endif

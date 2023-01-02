@@ -1,5 +1,6 @@
 #ifdef PROFILE_CLEANER
 #define HAVE_FLOWSPEC
+##define HAVE_LOCONN
 ##define HAVE_COPP
 ##define HAVE_INACL
 ##define HAVE_INQOS

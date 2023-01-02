@@ -2,6 +2,7 @@
 #define HAVE_ALPM
 #define HAVE_GTP
 #define HAVE_TUN
+##define HAVE_LOCONN
 ##define HAVE_MPLS
 ##define HAVE_FLOWSPEC
 ##define HAVE_COPP
@@ -11,7 +12,7 @@
 ##define HAVE_OUTQOS
 ##define HAVE_PBR
 
-#define PORT_TABLE_SIZE                28672
+#define PORT_TABLE_SIZE                32768
 
 #define BUNDLE_TABLE_SIZE                      128
 
@@ -24,10 +25,10 @@
 #define IPV4_HOST_TABLE_SIZE                   256
 #define IPV6_HOST_TABLE_SIZE                   256
 
-#define NEXTHOP_TABLE_SIZE             28672
+#define NEXTHOP_TABLE_SIZE             32768
 
 
-#define IPV4_TUNNEL_TABLE_SIZE         28672
-#define IPV6_TUNNEL_TABLE_SIZE         14336
+#define IPV4_TUNNEL_TABLE_SIZE         32768
+#define IPV6_TUNNEL_TABLE_SIZE         16384
 #define _TABLE_SIZE_P4_
 #endif

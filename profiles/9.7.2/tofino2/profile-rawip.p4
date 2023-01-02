@@ -1,5 +1,6 @@
 #ifdef PROFILE_RAWIP
 #define HAVE_ALPM
+##define HAVE_LOCONN
 ##define HAVE_COPP
 ##define HAVE_INACL
 ##define HAVE_INQOS
@@ -13,9 +14,9 @@
 
 #define VLAN_TABLE_SIZE                        512
 
-#define IPV4_LPM_TABLE_SIZE            442368
+#define IPV4_LPM_TABLE_SIZE            475136
 
-#define IPV6_LPM_TABLE_SIZE            110592
+#define IPV6_LPM_TABLE_SIZE            118784
 
 #define IPV4_HOST_TABLE_SIZE                   256
 #define IPV6_HOST_TABLE_SIZE                   256

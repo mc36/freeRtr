@@ -1,6 +1,7 @@
 #ifdef PROFILE_VPLS
 #define HAVE_MPLS
 #define HAVE_BRIDGE
+##define HAVE_LOCONN
 ##define HAVE_COPP
 ##define HAVE_INACL
 ##define HAVE_INQOS
@@ -25,6 +26,6 @@
 
 #define MPLS_TABLE_SIZE                4096
 
-#define MAC_TABLE_SIZE                 87040
+#define MAC_TABLE_SIZE                 98304
 #define _TABLE_SIZE_P4_
 #endif

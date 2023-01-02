@@ -1,5 +1,6 @@
 #ifdef PROFILE_CGNAT
 #define HAVE_NAT
+##define HAVE_LOCONN
 ##define HAVE_MPLS
 ##define HAVE_FLOWSPEC
 ##define HAVE_COPP
@@ -25,8 +26,8 @@
 #define NEXTHOP_TABLE_SIZE                     512
 
 
-#define IPV4_NATTRNS_TABLE_SIZE        106496
-#define IPV6_NATTRNS_TABLE_SIZE        106496
+#define IPV4_NATTRNS_TABLE_SIZE        115712
+#define IPV6_NATTRNS_TABLE_SIZE        115712
 
 #define IPV4_NATACL_TABLE_SIZE         256
 #define IPV6_NATACL_TABLE_SIZE         256
