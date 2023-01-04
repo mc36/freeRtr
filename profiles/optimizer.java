@@ -21,6 +21,12 @@ public class optimizer {
         System.out.println(msg);
     }
 
+    private static void log(List<String> lst) {
+        for (int i = 0; i < lst.size(); i++) {
+            log(lst.get(i));
+        }
+    }
+
     private static List<String> doRead(InputStream is) {
         List<String> res = new ArrayList<String>();
         try {
@@ -59,7 +65,7 @@ public class optimizer {
             prc.waitFor();
             List<String> res = doRead(prc.getInputStream());
             List<String> err = doRead(prc.getErrorStream());
-            err.forEach(optimizer::log);
+            log(err);
             prc.destroy();
             return res;
         } catch (Exception e) {
