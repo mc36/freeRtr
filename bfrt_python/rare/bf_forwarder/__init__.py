@@ -37,6 +37,14 @@ class BfForwarder(Thread, RareApi):
 
     from .message_loop import run
 
+    def haveSAL(self):
+        if self.platform == "stordis_bf2556x_1t":
+            if self.salgc is not None:
+                return True
+            self.controlPlaneMsg("%s: gearbox ports are not supported in BSP-less mode"
+                                 % self.platform)
+        return False
+
     def tearDown(self):
         os._exit(0)
         self.bfgc.interface.tear_down_stream()

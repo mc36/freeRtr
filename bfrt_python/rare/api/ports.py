@@ -16,7 +16,7 @@ def managePort(self, platform, mode, port_id, port_speed=10,
             return
 
         try:
-            if platform == "stordis_bf2556x_1t" and port_id in SAL_PORT_ID:
+            if self.haveSAL() and port_id in SAL_PORT_ID:
                 new_speed = self.salgc.speedTnaToSal(port_speed)
                 sal_port = SAL_PORT_ID[port_id]
                 self.salgc.AddPort(
@@ -91,7 +91,7 @@ def managePort(self, platform, mode, port_id, port_speed=10,
             return
 
         try:
-            if platform == "stordis_bf2556x_1t" and port_id in SAL_PORT_ID:
+            if self.haveSAL() and port_id in SAL_PORT_ID:
                 sal_port = SAL_PORT_ID[port_id]
                 self.salgc.DelPort(port_num=sal_port, lane=0)
             else:
