@@ -4,9 +4,9 @@ wget src.freertr.org/rtr.zip
 mkdir a
 unzip -d a/ rtr.zip
 rm rtr.zip
-rm -rf p4src/include/
-rm -rf bfrt_python/rare/
-rm profiles/*
+#rm -rf p4src/include/
+#rm -rf bfrt_python/rare/
+#rm profiles/*
 mv a/misc/p4bf/*.p4 p4src/
 mv a/misc/p4bf/include p4src/
 #mv a/misc/p4bf/profiles/* ./profiles/
