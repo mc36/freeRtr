@@ -1,6 +1,6 @@
 #!/bin/bash
 git pull
-wget src.freertr.org/rtr.zip
+wget src.mchome.nop.hu/rtr.zip
 mkdir a
 unzip -d a/ rtr.zip
 rm rtr.zip
