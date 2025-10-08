@@ -2,9 +2,15 @@
 set -e
 set -o pipefail
 
+[ $# -eq 1 ] || {
+    echo "usage: $0 <sde-version>"
+    exit 1
+}
+p4c --version
+exit 0
 PATH=$PATH:$SDE_INSTALL/bin
 ncpus=$(lscpu -J | jq -r '.lscpu[] | select(.field == "CPU(s):") | .data')
-sde_version=$(p4c --version | awk '{print $2}')
+sde_version=$1
 rc=0
 
 cleanup () {

@@ -9,7 +9,7 @@ credentials=$2
 rare_nix_commmit=$(cd rare-nix && git log -1 --format="%h")
 sde_version=$(nix eval --raw --impure --expr '(with import ./rare-nix {}; bf-sde.version)')
 nix-build -j auto -A bf-sde.envCommand rare-nix
-if ! result/bin/sde-env-$sde_version --platform model --command './rp.sh;exit \$?'; then
+if ! result/bin/sde-env-$sde_version --platform model --command './rp.sh '$sde_version';exit \$?'; then
     echo "Optimization failed for at least one profile"
     exit 1
 fi
