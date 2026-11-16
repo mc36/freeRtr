@@ -75,6 +75,11 @@ ig_md.nexthop_id:
 
     apply {
 
+#ifdef HAVE_MPOLKA
+        if (ig_md.mpolka_repl == 1) {
+            // egress picks the nexthop of every copy
+        } else
+#endif
         if (ig_md.nexthop_id != CPU_PORT) {
             if (ig_md.target_id != 0) {
                 tbl_vlan_out.apply();

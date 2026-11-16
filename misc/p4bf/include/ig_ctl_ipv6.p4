@@ -51,6 +51,20 @@ control IngressControlIPv6(inout headers hdr, inout ingress_metadata_t ig_md,
     }
 #endif
 
+#ifdef HAVE_MPOLKA
+    action act_ipv6_mpolka_encap_set_nexthop(polka_route_t routeid,
+                                            NextHopId_t nexthop_id) {
+        hdr.polka.setValid();
+        hdr.polka.version = 1;
+        hdr.polka.ttl = hdr.ipv6.hop_limit;
+        hdr.polka.routeid = routeid;
+        hdr.polka.proto = ETHERTYPE_IPV6;
+        ig_md.ethertype = ETHERTYPE_POLKA;
+        ig_md.nexthop_id = nexthop_id;
+        ig_md.polka_remove = 0;
+    }
+#endif
+
 #ifdef HAVE_MPLS
     action act_ipv6_mpls2_encap_set_nexthop(label_t vpn_label,
                                             label_t egress_label,
@@ -112,6 +126,9 @@ ig_md.vrf:
 #ifdef HAVE_POLKA
             act_ipv6_polka_encap_set_nexthop;
 #endif
+#ifdef HAVE_MPOLKA
+            act_ipv6_mpolka_encap_set_nexthop;
+#endif
 #ifdef HAVE_MPLS
             act_ipv6_mpls2_encap_set_nexthop;
 #endif
@@ -148,6 +165,9 @@ ig_md.vrf:
             act_ipv6_set_nexthop;
 #ifdef HAVE_POLKA
             act_ipv6_polka_encap_set_nexthop;
+#endif
+#ifdef HAVE_MPOLKA
+            act_ipv6_mpolka_encap_set_nexthop;
 #endif
 #ifdef HAVE_MPLS
             act_ipv6_mpls2_encap_set_nexthop;

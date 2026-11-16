@@ -76,6 +76,13 @@
 #define NEED_REPLICA
 #endif
 
+#ifdef HAVE_MPOLKA
+#ifndef HAVE_POLKA
+#error HAVE_MPOLKA requires HAVE_POLKA
+#endif
+#define NEED_REPLICA
+#endif
+
 
 
 #endif // _NEEDS_P4_

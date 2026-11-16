@@ -33,6 +33,9 @@ struct ingress_metadata_t {
 #ifdef HAVE_POLKA
     bit<16> polka_next;
 #endif
+#ifdef HAVE_MPOLKA
+    bit<1> mpolka_repl;
+#endif
 #ifdef HAVE_SRV6
     ipv6_addr_t srv_target;
 #endif

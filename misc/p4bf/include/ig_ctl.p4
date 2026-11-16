@@ -208,6 +208,12 @@ control ig_ctl(inout headers hdr, inout ingress_metadata_t ig_md,
 #endif
             ig_ctl_pkt_pre_emit.apply(hdr, ig_md, ig_intr_md, ig_tm_md);
 
+#ifdef HAVE_MPOLKA
+            if (ig_md.mpolka_repl == 1) {
+                // replicated by the PRE, nexthop is chosen in egress
+                ig_ctl_rewrites.apply(hdr, ig_md, ig_dprsr_md, ig_tm_md);
+            } else
+#endif
             if (ig_md.nexthop_id == CPU_PORT) {
                 ig_md.saw_rsvp = 1;
 #ifdef HAVE_TUN

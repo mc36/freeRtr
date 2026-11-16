@@ -26,6 +26,9 @@ class BfForwarder(Thread, RareApi):
         self.hairpins = []
         self.mcast_nid = []
         self.mcast_xid = []
+        self.mpolka_idx = {}
+        self.mpolka_nhp = {}
+        self.mpolka_inst = {}
         self.file_r = sckr_file
         self.file_w = sckw_file
         self.recirc_port = 68
@@ -200,6 +203,7 @@ class BfForwarder(Thread, RareApi):
             "mcast": "eg_ctl.eg_ctl_mcast.tbl_mcast",
             "nat": "ig_ctl.ig_ctl_nat.tbl_ipv4_nat_trns",
             "polka": "ig_ctl.ig_ctl_polka.tbl_polka",
+            "mpolka": "ig_ctl.ig_ctl_polka.tbl_mpolka",
             "pbr": "ig_ctl.ig_ctl_pbr.tbl_ipv4_pbr",
             "pppoe": "ig_ctl.ig_ctl_pppoe.tbl_pppoe",
             "nsh": "ig_ctl.ig_ctl_nsh.tbl_nsh",

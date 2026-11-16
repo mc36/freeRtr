@@ -115,6 +115,10 @@ class RareApi(BfRtRare):
     from .pbr6norm import writePbrNormRules6
     from .pbr6vrf import writePbrVrfRules6
     from .polkaidx import writePolkaIndexRules
+    from .mpolkaidx import writeMpolkaIndexRules, mpolkaNhopPort, _mpolkaSync
+    from .mpolkaown import writeMpolkaOwnRules
+    from .mpolroute4 import writeMpolkaRules4
+    from .mpolroute6 import writeMpolkaRules6
     from .polkaown import writePolkaOwnRules
     from .polkapoly import writePolkaPolyRules
     from .polroute4 import writePolkaRules4

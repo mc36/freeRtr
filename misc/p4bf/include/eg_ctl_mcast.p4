@@ -31,8 +31,9 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
         eg_md.nexthop_id = 0;
         eg_md.target_id = (SubIntId_t)eg_intr_md.egress_rid;
     }
+#endif
 
-
+#if defined(HAVE_MCAST) || defined(HAVE_MPOLKA)
     action act_neigh(NextHopId_t nhop) {
         eg_md.nexthop_id = nhop;
         eg_md.target_id = 0;
@@ -287,6 +288,8 @@ eg_intr_md.egress_rid:
         actions = {
 #ifdef HAVE_MCAST
             act_rawip;
+#endif
+#if defined(HAVE_MCAST) || defined(HAVE_MPOLKA)
             act_neigh;
 #endif
 #ifdef HAVE_DUPLAB

@@ -89,6 +89,18 @@ def run(self):
             )
             continue
 
+        if cmds[0] == "mpolroute4":
+            addr = splt[1].split("/")
+            self.writeMpolkaRules4(
+                mode,
+                addr[0],
+                int(addr[1]),
+                int(splt[2]),
+                int(splt[4]),
+                splt[5],
+            )
+            continue
+
         if cmds[0] == "polroute4":
             addr = splt[1].split("/")
             self.writePolkaRules4(
@@ -274,6 +286,7 @@ def run(self):
                 int(splt[2]),
                 int(splt[3]),
             )
+            self.mpolkaNhopPort(mode, int(splt[1]), int(splt[3]))
             continue
 
         if cmds[0] == "portvlan":
@@ -435,6 +448,18 @@ def run(self):
         if cmds[0] == "srvroute6":
             addr = splt[1].split("/")
             self.writeSrvRules6(
+                mode,
+                addr[0],
+                int(addr[1]),
+                int(splt[2]),
+                int(splt[4]),
+                splt[5],
+            )
+            continue
+
+        if cmds[0] == "mpolroute6":
+            addr = splt[1].split("/")
+            self.writeMpolkaRules6(
                 mode,
                 addr[0],
                 int(addr[1]),
@@ -1999,10 +2024,27 @@ def run(self):
             )
             continue
 
+        if cmds[0] == "mpolkaidx":
+            self.writeMpolkaIndexRules(
+                mode,
+                int(splt[1]),
+                int(splt[2]),
+                int(splt[3]),
+            )
+            continue
+
+        if cmds[0] == "mpolkapoly":
+            # same node polynomial as polkapoly, already programmed there
+            continue
+
         if cmds[0] == "polkaown":
             self.writePolkaOwnRules(
                 mode,
                 int(splt[1]),
+                int(splt[2]),
+            )
+            self.writeMpolkaOwnRules(
+                mode,
                 int(splt[2]),
             )
             continue

@@ -45,6 +45,9 @@ ig_md.saw_rsvp = 0;
 #ifdef HAVE_POLKA
 ig_md.polka_next = 0;
 #endif
+#ifdef HAVE_MPOLKA
+ig_md.mpolka_repl = 0;
+#endif
 #ifdef HAVE_MPLS
 ig_md.mpls_encap_egress_label = 0;
 ig_md.mpls_encap_svc_label = 0;
