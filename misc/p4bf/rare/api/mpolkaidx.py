@@ -9,7 +9,7 @@ from ..bf_gbl_env.cst_env import *
 # neighbors one multicast group is pre-built:
 #   ingress tbl_mpolka  (vrf, bitmap)       -> act_mpolka_repl(mgid, sess)
 #   pre node            (mgid, position)    -> rid=position, port of neighbor
-#   egress tbl_mcast    (sess, rid)         -> act_neigh(nexthop)
+#   egress tbl_mcast    (sess, rid=index)   -> act_neigh(nexthop), counted
 # Version 1 limits: at most MPOLKA_MAX neighbors per vrf (extra ones are
 # ignored) and bit0 combined with other bits only replicates (the local copy
 # is not delivered), because that would need a recirculated copy.
@@ -50,18 +50,20 @@ def _mpolkaWant(self, vrf):
     mgids = {}
     if vrf < 0 or vrf >= MPOLKA_VRF_MAX:
         return ing, egr, nodes, mgids
-    hops = [h for (_, h) in sorted(self.mpolka_idx.get(vrf, {}).items())]
-    if len(hops) > MPOLKA_MAX:
+    pairs = sorted(self.mpolka_idx.get(vrf, {}).items())
+    if len(pairs) > MPOLKA_MAX:
         logger.warning(
             "mpolka vrf %d: %d neighbors, only first %d used"
-            % (vrf, len(hops), MPOLKA_MAX)
+            % (vrf, len(pairs), MPOLKA_MAX)
         )
-        hops = hops[:MPOLKA_MAX]
+        pairs = pairs[:MPOLKA_MAX]
+    idxs = [i for (i, _) in pairs]
+    hops = [h for (_, h) in pairs]
     base = 0x8000 | (vrf << 8)
     ok = [h in self.mpolka_nhp for h in hops]
     for p, h in enumerate(hops):
         if ok[p]:
-            egr[(base, p)] = h
+            egr[(base, idxs[p])] = h  # rid = polka index, counted per neighbor
     for subset in range(1, 1 << len(hops)):
         pos = [p for p in range(len(hops)) if (subset >> p) & 1]
         if not all(ok[p] for p in pos):
@@ -70,7 +72,7 @@ def _mpolkaWant(self, vrf):
         nlist = []
         for p in pos:
             nid = MPOLKA_NODE_BASE | (mgid << 4) | p
-            nodes[nid] = (p, self.hairpin2recirc(self.mpolka_nhp[hops[p]]))
+            nodes[nid] = (idxs[p], self.hairpin2recirc(self.mpolka_nhp[hops[p]]))
             nlist.append(nid)
         mgids[mgid] = tuple(nlist)
         # with or without the local bit; the local copy is not delivered

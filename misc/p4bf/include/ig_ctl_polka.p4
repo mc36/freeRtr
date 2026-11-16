@@ -37,7 +37,11 @@ control IngressControlPOLKA(
         xor      = 16w0x0000) poly;
     Hash<bit<16>>(HashAlgorithm_t.CUSTOM, poly) hash;
 
+    // per (vrf, index) hit counter, reported to freertr as polka_cnt
+    DirectCounter< bit<64> > (CounterType_t.PACKETS_AND_BYTES) stats;
+
     action act_forward(NextHopId_t nexthop_id) {
+        stats.count();
         ig_md.nexthop_id = nexthop_id;
         ig_md.ipv4_valid = 0;
         ig_md.ipv6_valid = 0;
@@ -66,6 +70,7 @@ ig_md.polka_next:
         }
         size = POLKA_TABLE_SIZE;
         default_action = NoAction();
+        counters = stats;
     }
 
 #ifdef HAVE_MPOLKA

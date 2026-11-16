@@ -26,6 +26,7 @@ from rare.bf_bridgecounter import BfBridgeCounter
 from rare.bf_inspectcounter import BfInspectCounter
 from rare.bf_flowspeccounter import BfFlowspecCounter
 from rare.bf_nshcounter import BfNshCounter
+from rare.bf_polkacounter import BfPolkaCounter
 from rare.bf_aclcounter import BfAclCounter
 from rare.bf_forwarder import BfForwarder
 from rare.bf_forwarder.opt_parser import get_opt_parser
@@ -157,6 +158,17 @@ if __name__ == "__main__":
                                    sckw_file, args.pipe_name, 30))
         else:
             logging.warning("%s - nsh not supported" % PROGRAM_NAME)
+
+        if bf_forwarder.dp_capabilities["polka"] == True:
+
+            bf_polkacounter_c, id = newClient()
+            startThread(BfPolkaCounter(id, "bf_polkacounter", bf_polkacounter_c,
+                                       sckw_file, args.pipe_name,
+                                       True,
+                                       bf_forwarder.dp_capabilities["mpolka"],
+                                       30))
+        else:
+            logging.warning("%s - polka not supported" % PROGRAM_NAME)
 
         if (bf_forwarder.dp_capabilities["inacl"] == True
             and bf_forwarder.dp_capabilities["outacl"] == True

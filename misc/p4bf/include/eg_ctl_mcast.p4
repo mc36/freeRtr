@@ -33,8 +33,16 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
     }
 #endif
 
+#ifdef HAVE_MPOLKA
+    // per replica counter: key (sess, rid); for mpolka rid = polka index
+    DirectCounter< bit<64> > (CounterType_t.PACKETS_AND_BYTES) mpolka_stats;
+#endif
+
 #if defined(HAVE_MCAST) || defined(HAVE_MPOLKA)
     action act_neigh(NextHopId_t nhop) {
+#ifdef HAVE_MPOLKA
+        mpolka_stats.count();
+#endif
         eg_md.nexthop_id = nhop;
         eg_md.target_id = 0;
     }
@@ -324,6 +332,9 @@ eg_intr_md.egress_rid:
         }
         size = IPV4_MCAST_TABLE_SIZE + IPV6_MCAST_TABLE_SIZE;
         const default_action = act_drop();
+#ifdef HAVE_MPOLKA
+        counters = mpolka_stats;
+#endif
     }
 
 
