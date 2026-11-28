@@ -19009,3 +19009,6 @@ qc pass: verify source with null routing
 ---------------------------------- 2026-11-28 11:37:26 26.11.28
 no qc pass: wireguard over wireguard
 failed: wireguard over wireguard
+---------------------------------- 2026-11-28 13:36:22 26.11.28
+no failed: wireguard over wireguard
+qc pass: wireguard over wireguard
