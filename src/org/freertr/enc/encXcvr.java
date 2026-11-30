@@ -117,35 +117,35 @@ public class encXcvr {
         res.add("indicators|" + a);
         a = "";
         i = pck.getByte(6);
-        a += hiloew(a, "temp", i >>> 4);
+        a += hiloew("temp", i >>> 4);
         a += bits.bit2str(i, 0x02, "", " ready");
         a += bits.bit2str(i, 0x01, "", " inited");
         i = pck.getByte(7);
-        a += hiloew(a, "vcc", i >>> 4);
+        a += hiloew("vcc", i >>> 4);
         res.add("environment|" + a);
         a = "";
         i = pck.getByte(9);
-        a += hiloew(a, "rx1", i >>> 4);
-        a += hiloew(a, "rx2", i & 0xf);
+        a += hiloew("rx1", i >>> 4);
+        a += hiloew("rx2", i & 0xf);
         i = pck.getByte(10);
-        a += hiloew(a, "rx3", i >>> 4);
-        a += hiloew(a, "rx4", i & 0xf);
+        a += hiloew("rx3", i >>> 4);
+        a += hiloew("rx4", i & 0xf);
         res.add("rxpower|" + a);
         a = "";
         i = pck.getByte(11);
-        a += hiloew(a, "tx1", i >>> 4);
-        a += hiloew(a, "tx2", i & 0xf);
+        a += hiloew("tx1", i >>> 4);
+        a += hiloew("tx2", i & 0xf);
         i = pck.getByte(12);
-        a += hiloew(a, "tx3", i >>> 4);
-        a += hiloew(a, "tx4", i & 0xf);
+        a += hiloew("tx3", i >>> 4);
+        a += hiloew("tx4", i & 0xf);
         res.add("txbias|" + a);
         a = "";
         i = pck.getByte(13);
-        a += hiloew(a, "tx1", i >>> 4);
-        a += hiloew(a, "tx2", i & 0xf);
+        a += hiloew("tx1", i >>> 4);
+        a += hiloew("tx2", i & 0xf);
         i = pck.getByte(14);
-        a += hiloew(a, "tx3", i >>> 4);
-        a += hiloew(a, "tx4", i & 0xf);
+        a += hiloew("tx3", i >>> 4);
+        a += hiloew("tx4", i & 0xf);
         res.add("txpower|" + a);
         res.add("temperature|" + temp(pck.msbGetW(22)));
         res.add("voltage|" + volt(pck.msbGetW(26)));
@@ -257,13 +257,13 @@ public class encXcvr {
         a = "";
         i = pck.getByte(112);
         int o = pck.getByte(116);
-        a += hiloew(a, "temp", i >>> 6, o >>> 6);
-        a += hiloew(a, "vcc", i >>> 4, o >>> 4);
-        a += hiloew(a, "txbias", i >>> 2, o >>> 2);
-        a += hiloew(a, "txpower", i & 0xf, o & 0xf);
+        a += hiloew("temp", i >>> 6, o >>> 6);
+        a += hiloew("vcc", i >>> 4, o >>> 4);
+        a += hiloew("txbias", i >>> 2, o >>> 2);
+        a += hiloew("txpower", i & 0xf, o & 0xf);
         i = pck.getByte(113);
         o = pck.getByte(117);
-        a += hiloew(a, "rxpower", i >>> 6, o >>> 6);
+        a += hiloew("rxpower", i >>> 6, o >>> 6);
         res.add("alarms|" + a);
         res.add("temperature|" + temp(pck.msbGetW(256 + 96)));
         res.add("voltage|" + volt(pck.msbGetW(256 + 98)));
@@ -429,7 +429,8 @@ public class encXcvr {
         }
     }
 
-    private static String hiloew(String a, String s, int i) {
+    private static String hiloew(String s, int i) {
+        String a = "";
         a += bits.bit2str(i, 8, "", " " + s + "-hi-err");
         a += bits.bit2str(i, 4, "", " " + s + "-lo-err");
         a += bits.bit2str(i, 2, "", " " + s + "-hi-wrn");
@@ -437,7 +438,8 @@ public class encXcvr {
         return a;
     }
 
-    private static String hiloew(String a, String s, int e, int w) {
+    private static String hiloew(String s, int e, int w) {
+        String a = "";
         a += bits.bit2str(e, 2, "", " " + s + "-hi-err");
         a += bits.bit2str(e, 1, "", " " + s + "-lo-err");
         a += bits.bit2str(w, 2, "", " " + s + "-hi-wrn");
