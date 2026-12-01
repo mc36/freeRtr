@@ -989,6 +989,7 @@ public class userFormat {
             } else {
                 a = "";
             }
+            boolean lst = (i + 1) >= size.size();
             switch (sep) {
                 case html:
                     s += "<td>";
@@ -996,14 +997,23 @@ public class userFormat {
                 case json:
                     s += "\"col" + i + "\":\"";
                     break;
+                case raw:
+                    break;
+                case fancy:
+                    a = bits.padEnd(a, size.get(i), " ");
+                    break;
+                case normal:
+                case table:
+                case csv:
+                    if (lst) {
+                        break;
+                    }
+                    a = bits.padEnd(a, size.get(i), " ");
+                    break;
                 default:
                     break;
             }
-            if (sep == tableMode.raw) {
-                s += a;
-            } else {
-                s += bits.padEnd(a, size.get(i), " ");
-            }
+            s += a;
             switch (sep) {
                 case html:
                     s += "</td>";
@@ -1014,7 +1024,7 @@ public class userFormat {
                 default:
                     break;
             }
-            if ((i + 1) >= size.size()) {
+            if (lst) {
                 continue;
             }
             switch (sep) {
