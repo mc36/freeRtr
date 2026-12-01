@@ -88,6 +88,33 @@ public class rtrBgpDump {
     /**
      * update as statistics
      *
+     * @param lst path list
+     * @param nei neighbor to read
+     * @param idx safi to use
+     */
+    public static void updatePathKind(tabGen<rtrBgpFlapLst> lst, rtrBgpNeigh nei, int idx) {
+        if (nei == null) {
+            return;
+        }
+        tabRoute<addrIP> tab = nei.conn.learnt[idx];
+        for (int i = 0; i < tab.size(); i++) {
+            tabRouteEntry<addrIP> prf = tab.get(i);
+            if (prf == null) {
+                continue;
+            }
+            List<Integer> asl = prf.best.asPathInts(-1);
+            rtrBgpFlapLst ntry = new rtrBgpFlapLst(asl);
+            rtrBgpFlapLst old = lst.add(ntry);
+            if (old != null) {
+                ntry = old;
+            }
+            ntry.count++;
+        }
+    }
+
+    /**
+     * update as statistics
+     *
      * @param loc local asn
      * @param asn asn to look
      * @param lst path list

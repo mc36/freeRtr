@@ -1237,6 +1237,7 @@ public class userExec {
         hl.add(null, false, 6, new int[]{7}, "pathsat", "paths around asn");
         hl.add(null, false, 7, new int[]{-1}, "<num>", "asn to look for");
         hl.add(null, false, 6, new int[]{-1}, "pathstat", "path length statistics");
+        hl.add(null, false, 6, new int[]{-1}, "pathkind", "path kind statistics");
         hl.add(null, false, 6, new int[]{7, -1}, "asinconsistent", "inconsistent advertisements of ases");
         hl.add(null, false, 7, new int[]{-1}, "[str]", "int matcher");
         hl.add(null, false, 6, new int[]{7, -1}, "nhinconsistent", "inconsistent advertisements of next hops");

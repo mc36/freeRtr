@@ -4286,6 +4286,27 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
      * @param idx safi to query
      * @return text
      */
+    public userFormat getPathKind(int idx) {
+        tabGen<rtrBgpFlapLst> res = new tabGen<rtrBgpFlapLst>();
+        for (int i = 0; i < neighs.size(); i++) {
+            rtrBgpDump.updatePathKind(res, neighs.get(i), idx);
+        }
+        for (int i = 0; i < lstnNei.size(); i++) {
+            rtrBgpDump.updatePathKind(res, lstnNei.get(i), idx);
+        }
+        userFormat lst = new userFormat("|", "count|path");
+        for (int i = 0; i < res.size(); i++) {
+            lst.add(res.get(i).dumpContain());
+        }
+        return lst;
+    }
+
+    /**
+     * as path statistics
+     *
+     * @param idx safi to query
+     * @return text
+     */
     public userFormat getPathStat(int idx) {
         List<Integer> res = new ArrayList<Integer>();
         for (int i = 0; i < computd[idx].size(); i++) {

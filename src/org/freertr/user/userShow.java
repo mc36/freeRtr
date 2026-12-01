@@ -5186,6 +5186,10 @@ public class userShow {
             rdr.putStrTab(r.bgp.getPathAround(idx, bits.str2num(a)));
             return;
         }
+        if (a.equals("pathkind")) {
+            rdr.putStrTab(r.bgp.getPathKind(idx));
+            return;
+        }
         if (a.equals("pathstat")) {
             rdr.putStrTab(r.bgp.getPathStat(idx));
             return;
