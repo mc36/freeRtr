@@ -19015,3 +19015,6 @@ qc pass: wireguard over wireguard
 ---------------------------------- 2026-12-01 22:56:51 26.12.1
 no qc pass: ingress label filtering with integrated pvrp
 failed: ingress label filtering with integrated pvrp
+---------------------------------- 2026-12-01 23:33:32 26.12.1
+no failed: ingress label filtering with integrated pvrp
+qc pass: ingress label filtering with integrated pvrp
