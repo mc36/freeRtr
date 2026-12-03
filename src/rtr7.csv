@@ -1,6 +1,6 @@
 url;file;result;test
--;-;-;freeRouter v26.11.26-cur, done by sprscc13@mrn0b0dy.
--;-;-;2026-11-26 15:30:24, took 00:50:15, with 10 workers, on 911 cases, 4 failed, 0 traces, 39 retries
+-;-;-;freeRouter v26.12.3-cur, done by sprscc13@mrn0b0dy.
+-;-;-;2026-12-03 16:05:48, took 00:44:20, with 10 workers, on 912 cases, 4 failed, 0 traces, 32 retries
 -;-;-;java -Xmx256m -jar rtr.jar, xdp
 http://sources.freertr.org/cfg/p4lang-acl001.tst;p4lang-acl001.tst;not applicable;p4lang: copp
 http://sources.freertr.org/cfg/p4lang-acl002.tst;p4lang-acl002.tst;not applicable;p4lang: ingress access list
@@ -913,3 +913,4 @@ http://sources.freertr.org/cfg/p4lang-rout549.tst;p4lang-rout549.tst;success;p4l
 http://sources.freertr.org/cfg/p4lang-rout550.tst;p4lang-rout550.tst;success;p4lang: route leaking
 http://sources.freertr.org/cfg/p4lang-rout551.tst;p4lang-rout551.tst;#6-run-r6 tping -100 10 2.2.2.103 vrf v1 sou lo0 siz 1401 error;p4lang: pmtud out
 http://sources.freertr.org/cfg/p4lang-rout552.tst;p4lang-rout552.tst;#6-run-r6 tping -100 10 2.2.2.103 vrf v1 sou lo0 siz 1401 error;p4lang: vlan pmtud out
+http://sources.freertr.org/cfg/p4lang-rout553.tst;p4lang-rout553.tst;success;p4lang: verify source with null routing

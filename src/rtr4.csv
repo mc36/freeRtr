@@ -1,6 +1,6 @@
 url;file;result;test
--;-;-;freeRouter v26.11.26-cur, done by sprscc13@mrn0b0dy.
--;-;-;2026-11-26 09:53:22, took 01:25:24, with 10 workers, on 911 cases, 2 failed, 0 traces, 24 retries
+-;-;-;freeRouter v26.12.3-cur, done by sprscc13@mrn0b0dy.
+-;-;-;2026-12-03 10:32:22, took 01:27:03, with 10 workers, on 912 cases, 2 failed, 0 traces, 31 retries
 -;-;-;java -Xmx256m -jar rtr.jar, bmv2
 http://sources.freertr.org/cfg/p4lang-acl001.tst;p4lang-acl001.tst;success;p4lang: copp
 http://sources.freertr.org/cfg/p4lang-acl002.tst;p4lang-acl002.tst;success;p4lang: ingress access list
@@ -913,3 +913,4 @@ http://sources.freertr.org/cfg/p4lang-rout549.tst;p4lang-rout549.tst;success;p4l
 http://sources.freertr.org/cfg/p4lang-rout550.tst;p4lang-rout550.tst;success;p4lang: route leaking
 http://sources.freertr.org/cfg/p4lang-rout551.tst;p4lang-rout551.tst;not applicable;p4lang: pmtud out
 http://sources.freertr.org/cfg/p4lang-rout552.tst;p4lang-rout552.tst;not applicable;p4lang: vlan pmtud out
+http://sources.freertr.org/cfg/p4lang-rout553.tst;p4lang-rout553.tst;not applicable;p4lang: verify source with null routing
