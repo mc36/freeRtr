@@ -1192,7 +1192,7 @@ public class rtrIsis extends ipRtr implements prtRedunClnt {
             fwdCore.routerChg(this, false);
         }
         tab2.setProto(routerProtoTyp, routerProcNum);
-        if (!tab2.preserveTime(getDiffMode(), other.routerComputedU)) {
+        if (!tab2.preserveTime(other.getDiffMode(), other.routerComputedU)) {
             other.routerComputedU = tab2;
             other.routerComputedM = tab2;
             other.fwd.routerChg(other, false);

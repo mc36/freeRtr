@@ -1036,7 +1036,7 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
         tab3.setProto(routerProtoTyp, routerProcNum);
         boolean same = tab2.preserveTime(getDiffMode(), routerComputedU);
         same &= !tabIndex.compareTables(routerComputedI, segrouUsd);
-        same &= tab3.preserveTime(getDiffMode(), other.routerComputedU);
+        same &= tab3.preserveTime(other.getDiffMode(), other.routerComputedU);
         if (same) {
             return;
         }

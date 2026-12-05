@@ -584,7 +584,7 @@ public class rtrPvrp extends ipRtr implements Runnable {
         tab2.setProto(routerProtoTyp, routerProcNum);
         tab4.setProto(routerProtoTyp, routerProcNum);
         boolean same = tab2.preserveTime(getDiffMode(), routerComputedU);
-        same &= tab4.preserveTime(getDiffMode(), other.routerComputedU);
+        same &= tab4.preserveTime(other.getDiffMode(), other.routerComputedU);
         if (same) {
             return;
         }
