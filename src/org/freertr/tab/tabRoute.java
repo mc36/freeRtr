@@ -605,6 +605,7 @@ public class tabRoute<T extends addrType> {
             }
             tabRouteEntry<T> old = src.find(prf);
             if (old == null) {
+                res = false;
                 continue;
             }
             if (prf.differs(mod, old) != 0) {
