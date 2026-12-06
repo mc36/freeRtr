@@ -1243,6 +1243,19 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
         return false;
     }
 
+    /**
+     * host watch change
+     *
+     * @param adr address
+     * @param tmp template
+     * @param on reachable
+     */
+    public void hostWatchChange(addrIP adr, String tmp, boolean on) {
+    
+
+    /////
+    }
+
     private int countClones(tabGen<rtrBgpNeigh> lst, rtrBgpTemp tmp) {
         int o = 0;
         for (int i = lst.size() - 1; i >= 0; i--) {

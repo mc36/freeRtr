@@ -1065,7 +1065,7 @@ public class ipFwdTab {
                     lab = ipMpls.labelImp;
                     break;
                 case 2:
-                    if (lower.ipVersion == 4) {
+                    if (lower.ipVersion == ipCor4.protocolVersion) {
                         lab = ipMpls.labelExp4;
                     } else {
                         lab = ipMpls.labelExp6;

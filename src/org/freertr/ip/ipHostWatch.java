@@ -3,8 +3,11 @@ package org.freertr.ip;
 import org.freertr.addr.addrIP;
 import org.freertr.addr.addrMac;
 import org.freertr.cfg.cfgAll;
+import org.freertr.cfg.cfgRtr;
 import org.freertr.cfg.cfgScrpt;
+import org.freertr.rtr.rtrBgp;
 import org.freertr.tab.tabGen;
+import org.freertr.tab.tabRouteAttr;
 import org.freertr.user.userFormat;
 import org.freertr.util.bits;
 import org.freertr.util.logger;
@@ -38,6 +41,21 @@ public class ipHostWatch implements Runnable {
     public cfgScrpt nodeOff;
 
     /**
+     * bgp type
+     */
+    protected tabRouteAttr.routeType bgpTyp;
+
+    /**
+     * bgp number
+     */
+    public int bgpNum;
+
+    /**
+     * bgp template
+     */
+    public String bgpTmp;
+
+    /**
      * create new interface
      *
      * @param iface interface to work on
@@ -57,6 +75,9 @@ public class ipHostWatch implements Runnable {
         }
         if (nodeOff != null) {
             a += " disappear " + nodeOff.name;
+        }
+        if (bgpNum != 0) {
+            a += " bgp " + bgpNum + " " + bgpTmp;
         }
         return a.trim();
     }
@@ -82,6 +103,19 @@ public class ipHostWatch implements Runnable {
         }
     }
 
+    private void doBgp(addrIP adr, boolean on) {
+        cfgRtr rtr = cfgAll.rtrFind(bgpTyp, bgpNum, false);
+        if (rtr == null) {
+            return;
+        }
+        ipRtr ipr = rtr.getRouter(0);
+        if (ipr == null) {
+            return;
+        }
+        rtrBgp bgp = (rtrBgp) ipr;
+        bgp.hostWatchChange(adr, bgpTmp, on);
+    }
+
     private void doWork() {
         tabGen<ipHostWatchEntry> fresh = new tabGen<ipHostWatchEntry>();
         for (int i = 0;; i++) {
@@ -96,6 +130,9 @@ public class ipHostWatch implements Runnable {
             ipHostWatchEntry old = hosts.find(cur);
             if (old == null) {
                 cur.time = bits.getTime();
+                if (bgpNum != 0) {
+                    doBgp(cur.ip, true);
+                }
                 logger.info("new host appeared " + cur + " on " + ifc);
                 if (nodeOn == null) {
                     continue;
@@ -115,14 +152,17 @@ public class ipHostWatch implements Runnable {
         }
         for (int i = 0; i < hosts.size(); i++) {
             ipHostWatchEntry old = hosts.get(i);
-            if (fresh.find(old) == null) {
-                logger.info("host disappeared " + old + " on " + ifc);
-                if (nodeOff == null) {
-                    continue;
-                }
-                nodeOff.doRound(bits.str2lst("set remote " + old.ip));
+            if (fresh.find(old) != null) {
                 continue;
             }
+            if (bgpNum != 0) {
+                doBgp(old.ip, false);
+            }
+            logger.info("host disappeared " + old + " on " + ifc);
+            if (nodeOff == null) {
+                continue;
+            }
+            nodeOff.doRound(bits.str2lst("set remote " + old.ip));
         }
         hosts = fresh;
     }

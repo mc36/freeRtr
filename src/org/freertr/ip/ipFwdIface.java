@@ -758,6 +758,9 @@ public class ipFwdIface extends tabRouteIface {
         l.add(null, false, 4, new int[]{3, -1}, "<name:scr>", "name of script");
         l.add(null, false, 3, new int[]{4}, "disappear", "script on disappearance");
         l.add(null, false, 4, new int[]{3, -1}, "<name:scr>", "name of script");
+        l.add(null, false, 3, new int[]{4}, "bgp", "process to configure");
+        l.add(null, false, 4, new int[]{5}, "<num:rtr>", "process id");
+        l.add(null, false, 5, new int[]{3, -1}, "<str>", "name of template");
         l.add(null, false, 2, new int[]{3}, "multicast", "multicast configuration options");
         l.add(null, false, 3, new int[]{-1}, "broadcast", "broadcast the packets");
         l.add(null, false, 3, new int[]{-1}, "unicast", "unicast the packets");
@@ -1236,6 +1239,12 @@ public class ipFwdIface extends tabRouteIface {
                 }
                 if (a.equals("disappear")) {
                     hostWatch.nodeOff = cfgAll.scrptFind(cmd.word(), false);
+                    continue;
+                }
+                if (a.equals("bgp")) {
+                    hostWatch.bgpTyp = fwd.ipVersion == ipCor4.protocolVersion ? tabRouteAttr.routeType.bgp4 : tabRouteAttr.routeType.bgp6;
+                    hostWatch.bgpNum = bits.str2num(cmd.word());
+                    hostWatch.bgpTmp = cmd.word();
                     continue;
                 }
             }

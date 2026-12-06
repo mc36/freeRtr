@@ -1446,11 +1446,11 @@ public class rtrIsis extends ipRtr implements prtRedunClnt {
                 cmd.error("no such vrf");
                 return false;
             }
-            rtrAlgo alg = new rtrAlgo(i, fwdCore.ipVersion == 4 ? vrf.fwd4 : vrf.fwd6, routerProtoTyp, routerProcNum);
+            rtrAlgo alg = new rtrAlgo(i, fwdCore.ipVersion == ipCor4.protocolVersion ? vrf.fwd4 : vrf.fwd6, routerProtoTyp, routerProcNum);
             algos.add(alg);
             alg.vrf.register2ip();
             if (other.enabled) {
-                alg = new rtrAlgo(i, fwdCore.ipVersion == 4 ? vrf.fwd6 : vrf.fwd4, routerProtoTyp, routerProcNum);
+                alg = new rtrAlgo(i, fwdCore.ipVersion == ipCor4.protocolVersion ? vrf.fwd6 : vrf.fwd4, routerProtoTyp, routerProcNum);
                 oalgos.add(alg);
                 alg.vrf.register2ip();
             }
@@ -1579,14 +1579,14 @@ public class rtrIsis extends ipRtr implements prtRedunClnt {
                 cmd.error("no such vrf");
                 return false;
             }
-            rtrAlgo alg = new rtrAlgo(i, fwdCore.ipVersion == 4 ? vrf.fwd4 : vrf.fwd6, routerProtoTyp, routerProcNum);
+            rtrAlgo alg = new rtrAlgo(i, fwdCore.ipVersion == ipCor4.protocolVersion ? vrf.fwd4 : vrf.fwd6, routerProtoTyp, routerProcNum);
             alg = algos.del(alg);
             if (alg == null) {
                 return false;
             }
             alg.vrf.unregister2ip();
             if (other.enabled) {
-                alg = new rtrAlgo(i, fwdCore.ipVersion == 4 ? vrf.fwd6 : vrf.fwd4, routerProtoTyp, routerProcNum);
+                alg = new rtrAlgo(i, fwdCore.ipVersion == ipCor4.protocolVersion ? vrf.fwd6 : vrf.fwd4, routerProtoTyp, routerProcNum);
                 alg = oalgos.del(alg);
             }
             genLsps(3);
