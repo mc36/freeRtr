@@ -3889,6 +3889,7 @@ qc pass: bgp routepolicy filtering with large community length
 qc pass: bgp routemap filtering with large community length with soft-reconfig
 qc pass: bgp routepolicy filtering with large community length with soft-reconfig
 qc pass: dynamic ibgp rr
+qc pass: dynamic bgp route server
 qc pass: eigrp point2point connection
 qc pass: eigrp point2multipoint connection
 qc pass: eigrp point2point chain
