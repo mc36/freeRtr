@@ -1247,13 +1247,39 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
      * host watch change
      *
      * @param adr address
-     * @param tmp template
-     * @param on reachable
      */
-    public void hostWatchChange(addrIP adr, String tmp, boolean on) {
-    
+    public void hostWatchDel(addrIP adr) {
+        rtrBgpNeigh ntry = new rtrBgpNeigh(this, adr);
+        ntry = neighs.find(ntry);
+        if (ntry == null) {
+            return;
+        }
+        if (!ntry.hidden) {
+            return;
+        }
+        ntry.stopNow();
+        neighs.del(ntry);
+    }
 
-    /////
+    /**
+     * host watch change
+     *
+     * @param adr address
+     * @param tmp template
+     */
+    public void hostWatchNew(addrIP adr, String tmp) {
+        rtrBgpTemp t = findTemp(tmp);
+        if (t == null) {
+            return;
+        }
+        rtrBgpNeigh ntry = new rtrBgpNeigh(this, adr);
+        if (neighs.add(ntry) != null) {
+            return;
+        }
+        ntry.hidden = true;
+        ntry.copyFrom(t);
+        ntry.template = t;
+        ntry.startNow();
     }
 
     private int countClones(tabGen<rtrBgpNeigh> lst, rtrBgpTemp tmp) {
@@ -2371,6 +2397,9 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
         for (int i = 0; i < neighs.size(); i++) {
             rtrBgpNeigh nei = neighs.get(i);
             if (nei == null) {
+                continue;
+            }
+            if (nei.hidden) {
                 continue;
             }
             nei.getConfig(l, beg, filter);

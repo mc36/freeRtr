@@ -104,6 +104,9 @@ public class ipHostWatch implements Runnable {
     }
 
     private void doBgp(addrIP adr, boolean on) {
+        if (!ifc.checkConnected(adr)) {
+            return;
+        }
         cfgRtr rtr = cfgAll.rtrFind(bgpTyp, bgpNum, false);
         if (rtr == null) {
             return;
@@ -113,7 +116,11 @@ public class ipHostWatch implements Runnable {
             return;
         }
         rtrBgp bgp = (rtrBgp) ipr;
-        bgp.hostWatchChange(adr, bgpTmp, on);
+        if (on) {
+            bgp.hostWatchNew(adr, bgpTmp);
+        } else {
+            bgp.hostWatchDel(adr);
+        }
     }
 
     private void doWork() {

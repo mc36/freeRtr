@@ -49,6 +49,11 @@ public class rtrBgpNeigh extends rtrBgpParam implements Comparable<rtrBgpNeigh>,
     public final addrIP peerAddr;
 
     /**
+     * hidden peer
+     */
+    public boolean hidden = false;
+
+    /**
      * local interface
      */
     public ipFwdIface localIfc = null;
