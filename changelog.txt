@@ -19030,3 +19030,5 @@ failed: dhcp with excluded address
 ---------------------------------- 2026-12-06 14:07:11 26.12.6
 no failed: dhcp with excluded address
 qc pass: dhcp with excluded address
+---------------------------------- 2026-12-06 14:46:16 26.12.6
+qc pass: dynamic ibgp rr

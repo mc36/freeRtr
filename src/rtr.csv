@@ -1,6 +1,6 @@
 url;file;result;test
 -;-;-;freeRouter v26.12.6-cur, done by sprscc13@mrn0b0dy.
--;-;-;2026-12-06 14:25:39, took 00:18:28, with 50 workers, on 4504 cases, 0 failed, 0 traces, 13 retries
+-;-;-;2026-12-06 15:04:46, took 00:18:30, with 50 workers, on 4505 cases, 0 failed, 0 traces, 9 retries
 -;-;-;./rtr.bin, null
 http://sources.freertr.org/cfg/basic01.tst;basic01.tst;success;dummy test
 http://sources.freertr.org/cfg/basic02.tst;basic02.tst;success;interface with slot
@@ -3892,6 +3892,7 @@ http://sources.freertr.org/cfg/rout-bgp1032.tst;rout-bgp1032.tst;success;bgp rou
 http://sources.freertr.org/cfg/rout-bgp1033.tst;rout-bgp1033.tst;success;bgp routepolicy filtering with large community length
 http://sources.freertr.org/cfg/rout-bgp1034.tst;rout-bgp1034.tst;success;bgp routemap filtering with large community length with soft-reconfig
 http://sources.freertr.org/cfg/rout-bgp1035.tst;rout-bgp1035.tst;success;bgp routepolicy filtering with large community length with soft-reconfig
+http://sources.freertr.org/cfg/rout-bgp1036.tst;rout-bgp1036.tst;success;dynamic ibgp rr
 http://sources.freertr.org/cfg/rout-eigrp01.tst;rout-eigrp01.tst;success;eigrp point2point connection
 http://sources.freertr.org/cfg/rout-eigrp02.tst;rout-eigrp02.tst;success;eigrp point2multipoint connection
 http://sources.freertr.org/cfg/rout-eigrp03.tst;rout-eigrp03.tst;success;eigrp point2point chain
