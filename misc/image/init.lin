@@ -1,0 +1,5 @@
+#!/bin/sh
+sh /init.sys
+sh /init.dev
+sh /init.det
+exec sh /init.run

@@ -1,0 +1,14 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <endian.h>
+#include <math.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <sys/ioctl.h>
+#include <netinet/in.h>
+#include <sys/time.h>
+#include <samplerate.h>
+#include <sndfile.h>
+#include <opus/opus.h>
+#include <alsa/asoundlib.h>
