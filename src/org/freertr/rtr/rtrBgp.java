@@ -1279,6 +1279,7 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
         ntry.hidden = true;
         ntry.copyFrom(t);
         ntry.template = t;
+        ntry.updatePeer();
         ntry.startNow();
     }
 

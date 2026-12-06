@@ -107,6 +107,9 @@ public class ipHostWatch implements Runnable {
         if (!ifc.checkConnected(adr)) {
             return;
         }
+        if (adr.isLinkLocal()) {
+            return;
+        }
         cfgRtr rtr = cfgAll.rtrFind(bgpTyp, bgpNum, false);
         if (rtr == null) {
             return;
