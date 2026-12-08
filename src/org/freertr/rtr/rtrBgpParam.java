@@ -2224,7 +2224,7 @@ public abstract class rtrBgpParam {
         l.add(null, false, 4, new int[]{-1}, "fix-valid", "fixed rewrite");
         l.add(null, false, 4, new int[]{-1}, "fix-invalid", "fixed rewrite");
         l.add(null, false, 4, new int[]{-1}, "fix-unknown", "fixed rewrite");
-        l.add(null, false, 3, new int[]{4}, "leak-role", "remote leak prevention role");
+        l.add(null, false, 3, new int[]{4}, "leak-role", "local leak prevention role");
         l.add(null, false, 4, new int[]{5, -1}, "disabled", "disable processing");
         l.add(null, false, 5, new int[]{-1}, "enforce", "enforce negotiation");
         l.add(null, false, 4, new int[]{5, -1}, "attrib", "only send otc attribute");
