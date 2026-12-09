@@ -28,7 +28,7 @@ public class bits {
     private bits() {
     }
 
-    private static SecureRandom randomSeed = null;
+    private static Random randomSeed = null;
 
     private static int randomLeft = 0;
 
@@ -37,7 +37,11 @@ public class bits {
         if (randomLeft > 0) {
             return;
         }
-        randomSeed = new SecureRandom();
+        try {
+            randomSeed = new SecureRandom();
+        } catch (Exception e) {
+            randomSeed = new Random();
+        }
         randomLeft = 10240000;
     }
 
