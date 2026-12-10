@@ -720,7 +720,8 @@ public class tabRpkiUtil {
         int minDn = len;
         int cur = 0;
         if (resP == null) {
-            resP = lookupAspa(tab, attr.pathSeq.get(0));
+            numP = attr.pathSeq.get(0);
+            resP = lookupAspa(tab, numP);
             cur = 1;
         }
         for (; cur < len; cur++) {
