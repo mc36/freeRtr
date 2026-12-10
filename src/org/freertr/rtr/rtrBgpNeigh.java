@@ -974,14 +974,14 @@ public class rtrBgpNeigh extends rtrBgpParam implements Comparable<rtrBgpNeigh>,
         }
         acceptd = rtrBgpParam.freshTables();
         if (lower.rpkiR != null) {
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxUni], lower.rpkiA, lower.rpkiP, rpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxMlt], lower.rpkiA, lower.rpkiP, rpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxOuni], lower.rpkiO, lower.rpkiP, rpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxOmlt], lower.rpkiO, lower.rpkiP, rpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxVpnU], lower.rpkiA, lower.rpkiP, vpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxVpnM], lower.rpkiA, lower.rpkiP, vpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxVpoU], lower.rpkiO, lower.rpkiP, vpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxVpoM], lower.rpkiO, lower.rpkiP, vpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxUni], lower.rpkiA, lower.rpkiP, rpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxMlt], lower.rpkiA, lower.rpkiP, rpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxOuni], lower.rpkiO, lower.rpkiP, rpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxOmlt], lower.rpkiO, lower.rpkiP, rpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxVpnU], lower.rpkiA, lower.rpkiP, vpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxVpnM], lower.rpkiA, lower.rpkiP, vpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxVpoU], lower.rpkiO, lower.rpkiP, vpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxVpoM], lower.rpkiO, lower.rpkiP, vpkiIn);
         }
         for (int idx = 0; idx < addrFams.length; idx++) {
             if (!conn.peerAfis[idx]) {

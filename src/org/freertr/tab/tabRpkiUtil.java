@@ -7,6 +7,7 @@ import org.freertr.addr.addrIPv4;
 import org.freertr.addr.addrPrefix;
 import org.freertr.cfg.cfgAll;
 import org.freertr.clnt.clntWhois;
+import org.freertr.rtr.rtrBgpUtil;
 import org.freertr.spf.spfLayout;
 import org.freertr.user.userFormat;
 import org.freertr.util.cmds;
@@ -701,10 +702,14 @@ public class tabRpkiUtil {
      * @param attr attribute to set
      * @param tab provider authorization
      * @param numP local asn
+     * @param role peer role
      * @return calculated value
      */
-    public final static int calcValidityAspa(tabRouteAttr<addrIP> attr, tabGen<tabRpkiAspa> tab, int numP) {
+    public final static int calcValidityAspa(tabRouteAttr<addrIP> attr, tabGen<tabRpkiAspa> tab, int numP, int role) {
         if (attr.pathSeq == null) {
+            return 2;
+        }
+        if (attr.pathSeq.size() < 1) {
             return 2;
         }
         tabRpkiAspa resP = lookupAspa(tab, numP);
@@ -743,6 +748,18 @@ public class tabRpkiUtil {
             }
             numP = numC;
             resP = resC;
+        }
+        switch (role) {
+            case rtrBgpUtil.roleCust:
+            case rtrBgpUtil.roleServ:
+            case rtrBgpUtil.roleRsc:
+                if (maxUp < len) {
+                    return 3;
+                }
+                if (minUp < len) {
+                    return 2;
+                }
+                return 1;
         }
         if ((maxUp + maxDn) < len) {
             return 3;
@@ -797,12 +814,13 @@ public class tabRpkiUtil {
      * set validity
      *
      * @param asn local asn
+     * @param role peer role
      * @param ntry entry to update
      * @param roas route authorizations
      * @param aspas provider authorizations
      * @param mod mode to use
      */
-    public static void setValidityRoute(int asn, tabRouteEntry<addrIP> ntry, tabGen<tabRpkiRoa> roas, tabGen<tabRpkiAspa> aspas, int mod) {
+    public static void setValidityRoute(int asn, int role, tabRouteEntry<addrIP> ntry, tabGen<tabRpkiRoa> roas, tabGen<tabRpkiAspa> aspas, int mod) {
         switch (mod) {
             case 0:
                 return;
@@ -839,7 +857,7 @@ public class tabRpkiUtil {
             switch (mod) {
                 case 2:
                     int o = calcValidityRoa(ntry.prefix, attr, res);
-                    int p = calcValidityAspa(attr, aspas, asn);
+                    int p = calcValidityAspa(attr, aspas, asn, role);
                     setValidityFixed(attr, o, p);
                     break;
                 case 3:
@@ -849,7 +867,7 @@ public class tabRpkiUtil {
                         o = calcValidityRoa(ntry.prefix, attr, res);
                     }
                     if (p < 1) {
-                        p = calcValidityAspa(attr, aspas, asn);
+                        p = calcValidityAspa(attr, aspas, asn, role);
                     }
                     setValidityFixed(attr, o, p);
                     break;
@@ -864,12 +882,13 @@ public class tabRpkiUtil {
      * set validity
      *
      * @param asn local asn
+     * @param role peer role
      * @param tab table to update
      * @param roas route authorizations
      * @param aspas provider authorizations
      * @param mod rpki mode to use
      */
-    public static void setValidityTable(int asn, tabRoute<addrIP> tab, tabGen<tabRpkiRoa> roas, tabGen<tabRpkiAspa> aspas, int mod) {
+    public static void setValidityTable(int asn, int role, tabRoute<addrIP> tab, tabGen<tabRpkiRoa> roas, tabGen<tabRpkiAspa> aspas, int mod) {
         switch (mod) {
             case 0:
                 return;
@@ -897,7 +916,7 @@ public class tabRpkiUtil {
             if (ntry == null) {
                 continue;
             }
-            setValidityRoute(asn, ntry, roas, aspas, mod);
+            setValidityRoute(asn, role, ntry, roas, aspas, mod);
         }
     }
 

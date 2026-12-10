@@ -264,7 +264,7 @@ public abstract class rtrBgpParam {
     public int egressEng;
 
     /**
-     * leak prevention local role
+     * leak prevention remote role
      */
     public int leakRole;
 
@@ -3401,7 +3401,7 @@ public abstract class rtrBgpParam {
                 leakRole = rtrBgpUtil.roleProv;
             }
             if (s.equals("ix-server")) {
-                leakRole = rtrBgpUtil.roleRs;
+                leakRole = rtrBgpUtil.roleServ;
             }
             if (s.equals("ix-client")) {
                 leakRole = rtrBgpUtil.roleRsc;

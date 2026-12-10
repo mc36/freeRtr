@@ -249,19 +249,19 @@ public class rtrBgpGroup extends rtrBgpParam {
         switch (idx) {
             case rtrBgpParam.idxUni:
             case rtrBgpParam.idxMlt:
-                tabRpkiUtil.setValidityRoute(localAs, ntry, lower.rpkiA, lower.rpkiP, rpkiOut);
+                tabRpkiUtil.setValidityRoute(localAs, leakRole, ntry, lower.rpkiA, lower.rpkiP, rpkiOut);
                 break;
             case rtrBgpParam.idxOuni:
             case rtrBgpParam.idxOmlt:
-                tabRpkiUtil.setValidityRoute(localAs, ntry, lower.rpkiO, lower.rpkiP, rpkiOut);
+                tabRpkiUtil.setValidityRoute(localAs, leakRole, ntry, lower.rpkiO, lower.rpkiP, rpkiOut);
                 break;
             case rtrBgpParam.idxVpnU:
             case rtrBgpParam.idxVpnM:
-                tabRpkiUtil.setValidityRoute(localAs, ntry, lower.rpkiA, lower.rpkiP, vpkiOut);
+                tabRpkiUtil.setValidityRoute(localAs, leakRole, ntry, lower.rpkiA, lower.rpkiP, vpkiOut);
                 break;
             case rtrBgpParam.idxVpoU:
             case rtrBgpParam.idxVpoM:
-                tabRpkiUtil.setValidityRoute(localAs, ntry, lower.rpkiO, lower.rpkiP, vpkiOut);
+                tabRpkiUtil.setValidityRoute(localAs, leakRole, ntry, lower.rpkiO, lower.rpkiP, vpkiOut);
                 break;
         }
     }
@@ -402,7 +402,7 @@ public class rtrBgpGroup extends rtrBgpParam {
             }
         }
         switch (leakRole) {
-            case rtrBgpUtil.roleRs:
+            case rtrBgpUtil.roleServ:
             case rtrBgpUtil.roleProv:
                 if (ntry.best.onlyCust != 0) {
                     return null;
@@ -495,7 +495,7 @@ public class rtrBgpGroup extends rtrBgpParam {
         switch (leakRole) {
             case rtrBgpUtil.rolePeer:
             case rtrBgpUtil.roleProv:
-            case rtrBgpUtil.roleRs:
+            case rtrBgpUtil.roleServ:
                 if (ntry.best.onlyCust != 0) {
                     return null;
                 }

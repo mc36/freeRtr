@@ -4489,7 +4489,7 @@ public class userShow {
             tabGen<tabRpkiAspa> aspas = r.rpki.getFinalTabAspa();
             tabRpkiRoa rv = tabRpkiUtil.lookupRoa(roas, pfx);
             int o = tabRpkiUtil.calcValidityRoa(pfx, ntry, rv);
-            int p = tabRpkiUtil.calcValidityAspa(ntry, aspas, loc);
+            int p = tabRpkiUtil.calcValidityAspa(ntry, aspas, loc, -1);
             cmd.error("asn=" + clntWhois.asn2mixed(loc, true) + " pfx=" + addrPrefix.ip2str(pfx));
             cmd.error("path=" + ntry.asMixedStr());
             cmd.error("roa=" + tabRpkiUtil.validity2string(o) + " aspa=" + tabRpkiUtil.validity2string(p));
@@ -5632,7 +5632,7 @@ public class userShow {
                 ntry = ntry.copyBytes(tabRoute.addType.better);
                 tabRpkiRoa rv = tabRpkiUtil.lookupRoa(ro, ntry.prefix);
                 int o = tabRpkiUtil.calcValidityRoa(ntry.prefix, ntry.best, rv);
-                int p = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs);
+                int p = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs, -1);
                 tabRpkiUtil.updateJustValidity(ntry, o, p);
                 res.add(tabRoute.addType.better, ntry, false, false);
             }
@@ -5663,7 +5663,7 @@ public class userShow {
                 o = tabRouteUtil.getValidExtCommRoa(ntry.best.extComm);
                 roaE[o]++;
                 roaV[ntry.best.validRoa]++;
-                o = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs);
+                o = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs, -1);
                 aspaC[o]++;
                 o = tabRouteUtil.getValidExtCommAspa(ntry.best.extComm);
                 aspaE[o]++;
@@ -5692,7 +5692,7 @@ public class userShow {
                 ntry = ntry.copyBytes(tabRoute.addType.better);
                 tabRpkiRoa rv = tabRpkiUtil.lookupRoa(ro, ntry.prefix);
                 int o = tabRpkiUtil.calcValidityRoa(ntry.prefix, ntry.best, rv);
-                int p = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs);
+                int p = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs, -1);
                 tabRpkiUtil.updateJustValidity(ntry, o, p);
                 res.add(tabRoute.addType.better, ntry, false, false);
             }
@@ -5719,7 +5719,7 @@ public class userShow {
                     res.add(tabRoute.addType.better, ntry, false, false);
                     continue;
                 }
-                o = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs);
+                o = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs, -1);
                 p = tabRouteUtil.getValidExtCommAspa(ntry.best.extComm);
                 if (o != p) {
                     res.add(tabRoute.addType.better, ntry, false, false);

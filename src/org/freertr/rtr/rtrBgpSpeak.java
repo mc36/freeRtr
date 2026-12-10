@@ -1804,19 +1804,19 @@ public class rtrBgpSpeak implements rtrBfdClnt, Runnable {
                 switch (idx) {
                     case rtrBgpParam.idxUni:
                     case rtrBgpParam.idxMlt:
-                        tabRpkiUtil.setValidityRoute(neigh.localAs, res, neigh.lower.rpkiA, neigh.lower.rpkiP, neigh.rpkiIn);
+                        tabRpkiUtil.setValidityRoute(neigh.localAs, neigh.leakRole, res, neigh.lower.rpkiA, neigh.lower.rpkiP, neigh.rpkiIn);
                         break;
                     case rtrBgpParam.idxOuni:
                     case rtrBgpParam.idxOmlt:
-                        tabRpkiUtil.setValidityRoute(neigh.localAs, res, neigh.lower.rpkiO, neigh.lower.rpkiP, neigh.rpkiIn);
+                        tabRpkiUtil.setValidityRoute(neigh.localAs, neigh.leakRole, res, neigh.lower.rpkiO, neigh.lower.rpkiP, neigh.rpkiIn);
                         break;
                     case rtrBgpParam.idxVpnU:
                     case rtrBgpParam.idxVpnM:
-                        tabRpkiUtil.setValidityRoute(neigh.localAs, res, neigh.lower.rpkiA, neigh.lower.rpkiP, neigh.vpkiIn);
+                        tabRpkiUtil.setValidityRoute(neigh.localAs, neigh.leakRole, res, neigh.lower.rpkiA, neigh.lower.rpkiP, neigh.vpkiIn);
                         break;
                     case rtrBgpParam.idxVpoU:
                     case rtrBgpParam.idxVpoM:
-                        tabRpkiUtil.setValidityRoute(neigh.localAs, res, neigh.lower.rpkiO, neigh.lower.rpkiP, neigh.vpkiIn);
+                        tabRpkiUtil.setValidityRoute(neigh.localAs, neigh.leakRole, res, neigh.lower.rpkiO, neigh.lower.rpkiP, neigh.vpkiIn);
                         break;
                 }
             }
@@ -1965,7 +1965,7 @@ public class rtrBgpSpeak implements rtrBfdClnt, Runnable {
                     ntry.best.onlyCust = neigh.remoteAs;
                 }
                 break;
-            case rtrBgpUtil.roleRs:
+            case rtrBgpUtil.roleServ:
                 if (ntry.best.onlyCust == 0) {
                     ntry.best.onlyCust = neigh.remoteAs;
                 }
