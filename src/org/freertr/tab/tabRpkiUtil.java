@@ -709,11 +709,11 @@ public class tabRpkiUtil {
         if (attr.pathSeq == null) {
             return 2;
         }
-        if (attr.pathSeq.size() < 1) {
+        int len = attr.pathSeq.size();
+        if (len < 1) {
             return 2;
         }
         tabRpkiAspa resP = lookupAspa(tab, numP);
-        int len = attr.pathSeq.size();
         int maxUp = len;
         int minUp = len;
         int maxDn = len;
@@ -761,6 +761,10 @@ public class tabRpkiUtil {
                     return 2;
                 }
                 return 1;
+            case rtrBgpUtil.roleProv:
+                break;
+            default:
+                break;
         }
         if ((maxUp + maxDn) < len) {
             return 3;
