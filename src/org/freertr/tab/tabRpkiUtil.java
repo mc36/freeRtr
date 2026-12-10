@@ -718,31 +718,36 @@ public class tabRpkiUtil {
         int minUp = len;
         int maxDn = len;
         int minDn = len;
-        for (int i = 0; i < len; i++) {
-            int numC = attr.pathSeq.get(i);
+        int cur = 0;
+        if (resP == null) {
+            resP = lookupAspa(tab, attr.pathSeq.get(0));
+            cur = 1;
+        }
+        for (; cur < len; cur++) {
+            int numC = attr.pathSeq.get(cur);
             if (numC == numP) {
                 continue;
             }
             tabRpkiAspa resC = lookupAspa(tab, numC);
             if (resC == null) {
-                minUp = len - i;
+                minUp = len - cur;
             } else {
                 if (resC.provs.binarySearch(numP) < 0) {
-                    minUp = len - i;
-                    maxUp = len - i;
+                    minUp = len - cur;
+                    maxUp = len - cur;
                 }
             }
             if (resP == null) {
                 if (minDn == len) {
-                    minDn = i;
+                    minDn = cur;
                 }
             } else {
                 if (resP.provs.binarySearch(numC) < 0) {
                     if (minDn == len) {
-                        minDn = i;
+                        minDn = cur;
                     }
                     if (maxDn == len) {
-                        maxDn = i;
+                        maxDn = cur;
                     }
                 }
             }
