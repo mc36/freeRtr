@@ -1965,7 +1965,7 @@ public class rtrBgpSpeak implements rtrBfdClnt, Runnable {
                     ntry.best.onlyCust = neigh.remoteAs;
                 }
                 break;
-            case rtrBgpUtil.roleServ:
+            case rtrBgpUtil.roleSrv:
                 if (ntry.best.onlyCust == 0) {
                     ntry.best.onlyCust = neigh.remoteAs;
                 }

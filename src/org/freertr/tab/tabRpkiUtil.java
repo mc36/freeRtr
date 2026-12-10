@@ -751,8 +751,9 @@ public class tabRpkiUtil {
         }
         switch (role) {
             case rtrBgpUtil.roleCust:
-            case rtrBgpUtil.roleServ:
+            case rtrBgpUtil.roleSrv:
             case rtrBgpUtil.roleRsc:
+            case rtrBgpUtil.rolePeer:
                 if (maxUp < len) {
                     return 3;
                 }

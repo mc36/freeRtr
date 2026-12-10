@@ -402,7 +402,7 @@ public class rtrBgpGroup extends rtrBgpParam {
             }
         }
         switch (leakRole) {
-            case rtrBgpUtil.roleServ:
+            case rtrBgpUtil.roleSrv:
             case rtrBgpUtil.roleProv:
                 if (ntry.best.onlyCust != 0) {
                     return null;
@@ -495,7 +495,7 @@ public class rtrBgpGroup extends rtrBgpParam {
         switch (leakRole) {
             case rtrBgpUtil.rolePeer:
             case rtrBgpUtil.roleProv:
-            case rtrBgpUtil.roleServ:
+            case rtrBgpUtil.roleSrv:
                 if (ntry.best.onlyCust != 0) {
                     return null;
                 }

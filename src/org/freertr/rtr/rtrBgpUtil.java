@@ -631,7 +631,7 @@ public class rtrBgpUtil {
     /**
      * route server
      */
-    public final static int roleServ = 1;
+    public final static int roleSrv = 1;
 
     /**
      * route server client
@@ -1326,10 +1326,10 @@ public class rtrBgpUtil {
         switch (old) {
             case roleProv:
                 return roleCust;
-            case roleServ:
+            case roleSrv:
                 return roleRsc;
             case roleRsc:
-                return roleServ;
+                return roleSrv;
             case roleCust:
                 return roleProv;
             case rolePeer:
@@ -1413,7 +1413,7 @@ public class rtrBgpUtil {
         switch (role) {
             case roleProv:
                 return "provider";
-            case roleServ:
+            case roleSrv:
                 return "ix-server";
             case roleRsc:
                 return "ix-client";

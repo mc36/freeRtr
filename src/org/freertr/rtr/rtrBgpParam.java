@@ -3401,7 +3401,7 @@ public abstract class rtrBgpParam {
                 leakRole = rtrBgpUtil.roleProv;
             }
             if (s.equals("ix-server")) {
-                leakRole = rtrBgpUtil.roleServ;
+                leakRole = rtrBgpUtil.roleSrv;
             }
             if (s.equals("ix-client")) {
                 leakRole = rtrBgpUtil.roleRsc;
