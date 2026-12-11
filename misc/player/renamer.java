@@ -336,7 +336,7 @@ public class renamer {
             }
             String q = unidecoder.get(o);
             if (q == null) {
-                return a;
+                continue;
             }
             b += q;
         }
