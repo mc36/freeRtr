@@ -98,11 +98,17 @@ public class renamer {
             s = l2.get(i);
             String a = s;
             if (full && (a.length() > 10)) {
+                if (a.startsWith("[") || a.startsWith("(")) {
+                    a = a.substring(1, a.length());
+                }
                 if (playerUtil.str2int(a.substring(0, 4) + a.substring(5, 7) + a.substring(8, 10)) > 0) {
                     a = a.substring(0, 4) + " " + a.substring(10, a.length());
                 }
             }
             if (seq && (a.length() > 2)) {
+                if (a.startsWith("[") || a.startsWith("(")) {
+                    a = a.substring(1, a.length());
+                }
                 if (playerUtil.str2int(a.substring(0, 2)) > 0) {
                     a = a.substring(2, a.length());
                 }
