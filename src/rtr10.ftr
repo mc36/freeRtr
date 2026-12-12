@@ -64,8 +64,8 @@ qc pass: interop2: ldp p2mp lsp
 qc pass: interop2: ldp mp2mp lsp
 qc pass: interop2: ldp php lsp
 qc pass: interop2: ldp over point2point ethernet
-qc pass: interop2: igmp3/mld2
-qc pass: interop2: pim
+failed: interop2: igmp3/mld2
+failed: interop2: pim
 qc pass: interop2: mgre
 qc pass: interop2: mvpn
 qc pass: interop2: point2point ospf
