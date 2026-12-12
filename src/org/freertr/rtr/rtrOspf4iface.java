@@ -434,6 +434,9 @@ public class rtrOspf4iface implements Comparable<rtrOspf4iface>, ipPrt {
             case 3:
                 a = "twamp";
                 break;
+            case 4:
+                a = "reference";
+                break;
             default:
                 a = "unknown=" + dynamicMetric;
         }
@@ -723,6 +726,9 @@ public class rtrOspf4iface implements Comparable<rtrOspf4iface>, ipPrt {
                 if (a.equals("twamp")) {
                     dynamicMetric = 3;
                 }
+                if (a.equals("reference")) {
+                    dynamicMetric = 4;
+                }
                 schedWork(3);
                 return;
             }
@@ -952,6 +958,7 @@ public class rtrOspf4iface implements Comparable<rtrOspf4iface>, ipPrt {
         l.add(null, false, 6, new int[]{-1}, "icmpecho", "icmp echo requests");
         l.add(null, false, 6, new int[]{-1}, "udpecho", "udp echo requests");
         l.add(null, false, 6, new int[]{-1}, "twamp", "twamp echo requests");
+        l.add(null, false, 6, new int[]{-1}, "reference", "reference bandwidth");
         averager.getHelp(l);
     }
 

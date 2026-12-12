@@ -73,6 +73,11 @@ public class rtrOspf6 extends ipRtr implements prtRedunClnt {
     public addrIPv6 traffEngID;
 
     /**
+     * reference bandwidth
+     */
+    public long referenceBw;
+
+    /**
      * ha mode
      */
     public boolean haMode;
@@ -304,6 +309,8 @@ public class rtrOspf6 extends ipRtr implements prtRedunClnt {
         l.add(null, false, 2, new int[]{-1}, "<addr>", "router id");
         l.add(null, false, 1, new int[]{2}, "traffeng-id", "specify traffic engineering id");
         l.add(null, false, 2, new int[]{-1}, "<addr>", "te id");
+        l.add(null, false, 1, new int[]{2}, "reference-bw", "reference bandiwdth");
+        l.add(null, false, 2, new int[]{-1}, "<num>", "megabits per second");
         l.add(null, false, 1, new int[]{2}, "srv6", "advertise srv6 locator");
         l.add(null, false, 2, new int[]{-1}, "<name:ifc>", "name of interface");
         l.add(null, false, 1, new int[]{2}, "segrout", "segment routing parameters");
@@ -371,6 +378,7 @@ public class rtrOspf6 extends ipRtr implements prtRedunClnt {
     public void routerGetConfig(List<String> l, String beg, int filter) {
         l.add(beg + "router-id " + routerID);
         l.add(beg + "traffeng-id " + traffEngID);
+        l.add(beg + "reference-bw " + referenceBw / 1000000);
         String a = "";
         if (segrouBase != 0) {
             a += " base " + segrouBase;
@@ -450,6 +458,10 @@ public class rtrOspf6 extends ipRtr implements prtRedunClnt {
         if (s.equals("traffeng-id")) {
             traffEngID.fromString(cmd.word());
             genLsas(3);
+            return false;
+        }
+        if (s.equals("reference-bw")) {
+            referenceBw = bits.str2long(cmd.word()) * 1000000;
             return false;
         }
         if (s.equals("ha-mode")) {
@@ -676,6 +688,10 @@ public class rtrOspf6 extends ipRtr implements prtRedunClnt {
             }
             alg.vrf.unregister2ip();
             genLsas(3);
+            return false;
+        }
+        if (s.equals("reference-bw")) {
+            referenceBw = 0;
             return false;
         }
         if (s.equals("ha-mode")) {

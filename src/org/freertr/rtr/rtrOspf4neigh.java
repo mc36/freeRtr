@@ -839,6 +839,9 @@ public class rtrOspf4neigh implements Runnable, rtrBfdClnt, Comparable<rtrOspf4n
                     twm.trg.fromIPv4addr(peer);
                     twm.doWork();
                     break;
+                case 4:
+                    echoCalc.addValue((int) (lower.referenceBw / iface.iface.lower.getBandwidth()));
+                    break;
             }
             echoTime = tim - 1;
         }

@@ -284,6 +284,7 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         new userFilter("router rip[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "suppress-prefix", null),
         // router ospf
         new userFilter("router ospf[46] .*", cmds.tabulator + "distance 110 110 110", null),
+        new userFilter("router ospf[46] .*", cmds.tabulator + "reference-bw 0", null),
         new userFilter("router ospf[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "ha-mode", null),
         new userFilter("router ospf[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "segrout", null),
         new userFilter("router ospf[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "bier", null),
