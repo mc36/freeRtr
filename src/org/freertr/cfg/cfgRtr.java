@@ -240,6 +240,7 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         new userFilter("router pvrp[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "afi-other segrout", null),
         new userFilter("router pvrp[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "afi-other bier", null),
         // router lsrp
+        new userFilter("router lsrp[46] .*", cmds.tabulator + "reference-bw 0", null),
         new userFilter("router lsrp[46] .*", cmds.tabulator + "spf-log 0", null),
         new userFilter("router lsrp[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "spf-topolog", null),
         new userFilter("router lsrp[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "spf-bidir", null),
