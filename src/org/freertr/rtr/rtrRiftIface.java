@@ -313,6 +313,9 @@ public class rtrRiftIface implements Comparable<rtrRiftIface>, Runnable, rtrBfdC
             case 3:
                 a = "twamp";
                 break;
+            case 4:
+                a = "reference";
+                break;
             default:
                 a = "unknown=" + dynamicMetric;
         }
@@ -348,6 +351,7 @@ public class rtrRiftIface implements Comparable<rtrRiftIface>, Runnable, rtrBfdC
         l.add(null, false, 6, new int[]{-1}, "icmpecho", "icmp echo requests");
         l.add(null, false, 6, new int[]{-1}, "udpecho", "udp echo requests");
         l.add(null, false, 6, new int[]{-1}, "twamp", "twamp echo requests");
+        l.add(null, false, 6, new int[]{-1}, "reference", "reference bandwidth");
         averager.getHelp(l);
     }
 
@@ -383,6 +387,9 @@ public class rtrRiftIface implements Comparable<rtrRiftIface>, Runnable, rtrBfdC
                 }
                 if (a.equals("twamp")) {
                     dynamicMetric = 3;
+                }
+                if (a.equals("reference")) {
+                    dynamicMetric = 4;
                 }
                 lower.notif.wakeup();
                 return;
@@ -1003,6 +1010,9 @@ public class rtrRiftIface implements Comparable<rtrRiftIface>, Runnable, rtrBfdC
                             twm.trg = new addrIP();
                             twm.trg = peer;
                             twm.doWork();
+                            break;
+                        case 4:
+                            echoParam.addValue((int) (lower.referenceBw / iface.lower.getBandwidth()));
                             break;
                     }
                     echoTime = bits.getTime() - 1;

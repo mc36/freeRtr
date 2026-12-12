@@ -214,6 +214,7 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         new userFilter("router .*", cmds.tabulator + cmds.negated + cmds.tabulator + "description", null),
         // router rift
         new userFilter("router rift[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "suppress-prefix", null),
+        new userFilter("router rift[46] .*", cmds.tabulator + "reference-bw 0", null),
         new userFilter("router rift[46] .*", cmds.tabulator + "level 24", null),
         new userFilter("router rift[46] .*", cmds.tabulator + "distance 100", null),
         new userFilter("router rift[46] .*", cmds.tabulator + "lifetime 604800000", null),
