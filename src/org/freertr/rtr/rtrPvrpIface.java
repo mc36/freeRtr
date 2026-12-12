@@ -591,6 +591,9 @@ public class rtrPvrpIface implements Comparable<rtrPvrpIface>, Runnable, prtServ
             case 4:
                 a = "twamp";
                 break;
+            case 5:
+                a = "reference";
+                break;
             default:
                 a = "unknown=" + dynamicMetric;
         }
@@ -709,6 +712,7 @@ public class rtrPvrpIface implements Comparable<rtrPvrpIface>, Runnable, prtServ
         l.add(null, false, 6, new int[]{-1}, "icmpecho", "icmp echo requests");
         l.add(null, false, 6, new int[]{-1}, "udpecho", "udp echo requests");
         l.add(null, false, 6, new int[]{-1}, "twamp", "twamp echo requests");
+        l.add(null, false, 6, new int[]{-1}, "reference", "reference bandwidth");
         averager.getHelp(l);
         l.add(null, false, 4, new int[]{-1}, "other-enable", "enable other protocol processing");
         l.add(null, false, 4, new int[]{-1}, "other-foreign", "use foreign nexthop for routes");
@@ -888,6 +892,9 @@ public class rtrPvrpIface implements Comparable<rtrPvrpIface>, Runnable, prtServ
                 }
                 if (a.equals("twamp")) {
                     dynamicMetric = 4;
+                }
+                if (a.equals("reference")) {
+                    dynamicMetric = 5;
                 }
                 lower.notif.wakeup();
                 return;
