@@ -1,4 +1,4 @@
-description ospf ldp sync
+description ospf with pmtud
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -29,8 +29,8 @@ int eth1
  ipv6 addr 1234::1 ffff::
  router ospf4 1 ena
  router ospf6 1 ena
- router ospf4 1 ldp-sync
- router ospf6 1 ldp-sync
+ router ospf4 1 ipinfo pmtud 512 1024 666
+ router ospf6 1 ipinfo pmtud 512 1024 666
  exit
 !
 
@@ -63,8 +63,8 @@ int eth1
  ipv6 addr 1234::2 ffff::
  router ospf4 1 ena
  router ospf6 1 ena
- router ospf4 1 ldp-sync
- router ospf6 1 ldp-sync
+ router ospf4 1 ipinfo pmtud 512 1024 666
+ router ospf6 1 ipinfo pmtud 512 1024 666
  exit
 !
 

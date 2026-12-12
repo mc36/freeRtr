@@ -1,4 +1,4 @@
-description ospf with pmtud
+description ospf flexalgo
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -6,16 +6,25 @@ int eth1 eth 0000.0000.1111 $1a$ $1b$
 vrf def v1
  rd 1:1
  exit
+vrf def v2
+ rd 1:1
+ exit
 router ospf4 1
  vrf v1
  router 4.4.4.1
+ flexalgo 128 v2
  area 0 ena
+ segrout 10
+ area 0 segrout
  red conn
  exit
 router ospf6 1
  vrf v1
  router 6.6.6.1
+ flexalgo 128 v2
  area 0 ena
+ segrout 10
+ area 0 segrout
  red conn
  exit
 int lo1
@@ -29,8 +38,6 @@ int eth1
  ipv6 addr 1234::1 ffff::
  router ospf4 1 ena
  router ospf6 1 ena
- router ospf4 1 ipinfo pmtud 512 1024 666
- router ospf6 1 ipinfo pmtud 512 1024 666
  exit
 !
 
@@ -40,16 +47,25 @@ int eth1 eth 0000.0000.2222 $1b$ $1a$
 vrf def v1
  rd 1:1
  exit
+vrf def v2
+ rd 1:1
+ exit
 router ospf4 1
  vrf v1
  router 4.4.4.2
+ flexalgo 128 v2
  area 0 ena
+ segrout 10
+ area 0 segrout
  red conn
  exit
 router ospf6 1
  vrf v1
  router 6.6.6.2
+ flexalgo 128 v2
  area 0 ena
+ segrout 10
+ area 0 segrout
  red conn
  exit
 int lo1
@@ -63,8 +79,6 @@ int eth1
  ipv6 addr 1234::2 ffff::
  router ospf4 1 ena
  router ospf6 1 ena
- router ospf4 1 ipinfo pmtud 512 1024 666
- router ospf6 1 ipinfo pmtud 512 1024 666
  exit
 !
 
@@ -82,3 +96,5 @@ r2 output show ipv4 ospf 1 tre 0
 r2 output show ipv6 ospf 1 tre 0
 r2 output show ipv4 route v1
 r2 output show ipv6 route v1
+r2 output show ipv4 route v2
+r2 output show ipv6 route v2

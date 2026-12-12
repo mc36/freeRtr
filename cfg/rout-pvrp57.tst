@@ -1,4 +1,4 @@
-description integrated pvrp over ipv4
+description pvrp ldp sync
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -10,8 +10,11 @@ router pvrp4 1
  vrf v1
  router 4.4.4.1
  red conn
- afi-other enable
- afi-other red conn
+ exit
+router pvrp6 1
+ vrf v1
+ router 6.6.6.1
+ red conn
  exit
 int lo1
  vrf for v1
@@ -23,7 +26,9 @@ int eth1
  ipv4 addr 1.1.1.1 255.255.255.0
  ipv6 addr 1234::1 ffff::
  router pvrp4 1 ena
- router pvrp4 1 other-ena
+ router pvrp6 1 ena
+ router pvrp4 1 ldp-sync
+ router pvrp6 1 ldp-sync
  exit
 !
 
@@ -36,8 +41,11 @@ vrf def v1
 router pvrp4 1
  vrf v1
  router 4.4.4.2
- afi-other enable
- afi-other red conn
+ red conn
+ exit
+router pvrp6 1
+ vrf v1
+ router 6.6.6.2
  red conn
  exit
 int lo1
@@ -50,7 +58,9 @@ int eth1
  ipv4 addr 1.1.1.2 255.255.255.0
  ipv6 addr 1234::2 ffff::
  router pvrp4 1 ena
- router pvrp4 1 other-ena
+ router pvrp6 1 ena
+ router pvrp4 1 ldp-sync
+ router pvrp6 1 ldp-sync
  exit
 !
 

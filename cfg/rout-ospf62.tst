@@ -1,4 +1,4 @@
-description ospf sha1 authentication
+description ospf ldp sync
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -25,13 +25,12 @@ int lo1
  exit
 int eth1
  vrf for v1
- ipv4 addr 1.1.1.1 255.255.255.252
- ipv6 addr 1234:1::1 ffff:ffff::
+ ipv4 addr 1.1.1.1 255.255.255.0
+ ipv6 addr 1234::1 ffff::
  router ospf4 1 ena
- router ospf4 1 password tester
- router ospf4 1 authen-id 123
- router ospf4 1 authen-type sha1
  router ospf6 1 ena
+ router ospf4 1 ldp-sync
+ router ospf6 1 ldp-sync
  exit
 !
 
@@ -60,23 +59,20 @@ int lo1
  exit
 int eth1
  vrf for v1
- ipv4 addr 1.1.1.2 255.255.255.252
- ipv6 addr 1234:1::2 ffff:ffff::
+ ipv4 addr 1.1.1.2 255.255.255.0
+ ipv6 addr 1234::2 ffff::
  router ospf4 1 ena
- router ospf4 1 password tester
- router ospf4 1 authen-id 123
- router ospf4 1 authen-type sha1
  router ospf6 1 ena
+ router ospf4 1 ldp-sync
+ router ospf6 1 ldp-sync
  exit
 !
 
 
-
-
-r1 tping 100 40 2.2.2.2 vrf v1
-r1 tping 100 40 4321::2 vrf v1
-r2 tping 100 40 2.2.2.1 vrf v1
-r2 tping 100 40 4321::1 vrf v1
+r1 tping 100 20 2.2.2.2 vrf v1
+r2 tping 100 20 2.2.2.1 vrf v1
+r1 tping 100 20 4321::2 vrf v1
+r2 tping 100 20 4321::1 vrf v1
 
 r2 output show ipv4 ospf 1 nei
 r2 output show ipv6 ospf 1 nei

@@ -1,4 +1,4 @@
-description ospf sha384 authentication
+description ospf sha256 authentication
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -30,7 +30,7 @@ int eth1
  router ospf4 1 ena
  router ospf4 1 password tester
  router ospf4 1 authen-id 123
- router ospf4 1 authen-type sha384
+ router ospf4 1 authen-type sha256
  router ospf6 1 ena
  exit
 !
@@ -65,7 +65,7 @@ int eth1
  router ospf4 1 ena
  router ospf4 1 password tester
  router ospf4 1 authen-id 123
- router ospf4 1 authen-type sha384
+ router ospf4 1 authen-type sha256
  router ospf6 1 ena
  exit
 !

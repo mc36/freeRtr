@@ -1,4 +1,4 @@
-description integrated pvrp address unsuppression
+description integrated pvrp default address suppression
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -45,11 +45,9 @@ int lo3
  router pvrp4 1 ena
  router pvrp4 1 other-ena
  router pvrp4 1 passiv
- router pvrp4 1 other-unsuppress
  router pvrp6 1 ena
  router pvrp6 1 other-ena
  router pvrp6 1 passiv
- router pvrp6 1 other-unsuppress
  exit
 int eth1
  vrf for v1
@@ -94,10 +92,10 @@ int eth1
 
 r2 tping 100 40 2.2.2.1 vrf v1
 r2 tping 0 40 2.2.2.2 vrf v1
-r2 tping 100 40 2.2.2.3 vrf v1
+r2 tping 0 40 2.2.2.3 vrf v1
 r2 tping 100 40 4321::1 vrf v1
 r2 tping 0 40 4321::2 vrf v1
-r2 tping 100 40 4321::3 vrf v1
+r2 tping 0 40 4321::3 vrf v1
 
 r2 output show ipv4 pvrp 1 sum
 r2 output show ipv6 pvrp 1 sum
