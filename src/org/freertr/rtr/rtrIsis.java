@@ -128,6 +128,11 @@ public class rtrIsis extends ipRtr implements prtRedunClnt {
     public addrIP traffEngID = new addrIP();
 
     /**
+     * reference bandwidth
+     */
+    public long referenceBw;
+
+    /**
      * ha mode
      */
     public boolean haMode;
@@ -1275,6 +1280,8 @@ public class rtrIsis extends ipRtr implements prtRedunClnt {
         l.add(null, false, 2, new int[]{-1}, "<addr>", "router id");
         l.add(null, false, 1, new int[]{2}, "traffeng-id", "specify traffic engineering id");
         l.add(null, false, 2, new int[]{-1}, "<addr>", "te id");
+        l.add(null, false, 1, new int[]{2}, "reference-bw", "reference bandiwdth");
+        l.add(null, false, 2, new int[]{-1}, "<num>", "megabits per second");
         l.add(null, false, 1, new int[]{2}, "is-type", "specify is type");
         l.add(null, false, 2, new int[]{-1}, "level1", "station router");
         l.add(null, false, 2, new int[]{-1}, "level2", "area router");
@@ -1394,6 +1401,7 @@ public class rtrIsis extends ipRtr implements prtRedunClnt {
         l.add(beg + "traffeng-id " + traffEngID);
         l.add(beg + "is-type " + level2string(operateLevel));
         l.add(beg + "max-area-addrs " + maxAreaAddr);
+        l.add(beg + "reference-bw " + referenceBw / 1000000);
         cmds.cfgLine(l, !metricWide, beg, "metric-wide", "");
         cmds.cfgLine(l, !multiTopo, beg, "multi-topology", "");
         String a = "";
@@ -1479,6 +1487,10 @@ public class rtrIsis extends ipRtr implements prtRedunClnt {
         }
         if (s.equals("max-area-addrs")) {
             maxAreaAddr = bits.str2num(cmd.word());
+            return false;
+        }
+        if (s.equals("reference-bw")) {
+            referenceBw = bits.str2long(cmd.word()) * 1000000;
             return false;
         }
         if (s.equals("metric-wide")) {
@@ -1595,6 +1607,10 @@ public class rtrIsis extends ipRtr implements prtRedunClnt {
         if (s.equals("ha-mode")) {
             haMode = false;
             prtRedun.clientDel(this);
+            return false;
+        }
+        if (s.equals("reference-bw")) {
+            referenceBw = 0;
             return false;
         }
         if (s.equals("metric-wide")) {

@@ -311,6 +311,7 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         new userFilter("router ospf[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "area .* route-policy-into", null),
         // router isis
         new userFilter("router isis[46] .*", cmds.tabulator + "max-area-addrs 3", null),
+        new userFilter("router isis[46] .*", cmds.tabulator + "reference-bw 0", null),
         new userFilter("router isis[46] .*", cmds.tabulator + "distance 115 115", null),
         new userFilter("router isis[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "ha-mode", null),
         new userFilter("router isis[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "afi-other enable", null),
