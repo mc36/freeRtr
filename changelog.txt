@@ -19038,3 +19038,9 @@ qc pass: dynamic bgp route server
 qc pass: interop8: ebgp provider role
 ---------------------------------- 2026-12-12 12:44:23 26.12.12
 qc pass: interop2: ebgp peer role
+---------------------------------- 2026-12-12 23:51:14 26.12.12
+qc pass: isis dynamic refbw metric
+qc pass: lsrp dynamic refbw metric
+qc pass: ospf dynamic refbw cost
+qc pass: pvrp dynamic refbw metric
+qc pass: rift dynamic refbw metric

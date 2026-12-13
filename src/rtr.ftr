@@ -4026,6 +4026,7 @@ qc pass: isis lsp md5 authentication
 qc pass: isis dynamic icmp metric
 qc pass: isis dynamic udp metric
 qc pass: isis dynamic twamp metric
+qc pass: isis dynamic refbw metric
 qc pass: isis with mpolka
 qc pass: isis flexalgo
 qc pass: integrated isis flexalgo
@@ -4089,6 +4090,7 @@ qc pass: lsrp dynamic inband metric
 qc pass: lsrp dynamic icmp metric
 qc pass: lsrp dynamic udp metric
 qc pass: lsrp dynamic twamp metric
+qc pass: lsrp dynamic refbw metric
 qc pass: lsrp with mpolka
 qc pass: lsrp flexalgo
 qc pass: lsrp with pmtud
@@ -4235,6 +4237,7 @@ qc pass: ospf md5 authentication
 qc pass: ospf dynamic icmp cost
 qc pass: ospf dynamic udp cost
 qc pass: ospf dynamic twamp cost
+qc pass: ospf dynamic refbw cost
 qc pass: ospf with mpolka
 qc pass: ospf flexalgo
 qc pass: ospf with pmtud
@@ -4296,6 +4299,7 @@ qc pass: pvrp dynamic inband metric
 qc pass: pvrp dynamic icmp metric
 qc pass: pvrp dynamic udp metric
 qc pass: pvrp dynamic twamp metric
+qc pass: pvrp dynamic refbw metric
 qc pass: pvrp with sr
 qc pass: pvrp with bier
 qc pass: pvrp with srgb sr
@@ -4404,6 +4408,7 @@ qc pass: rift inter level chain
 qc pass: rift dynamic icmp metric
 qc pass: rift dynamic udp metric
 qc pass: rift dynamic twamp metric
+qc pass: rift dynamic refbw metric
 qc pass: rift with pmtud
 qc pass: rift ldp sync
 qc pass: rip on one subnet
