@@ -19044,3 +19044,5 @@ qc pass: lsrp dynamic refbw metric
 qc pass: ospf dynamic refbw cost
 qc pass: pvrp dynamic refbw metric
 qc pass: rift dynamic refbw metric
+---------------------------------- 2026-12-13 07:05:27 26.12.13
+qc pass: interop2: ebgp ix role
