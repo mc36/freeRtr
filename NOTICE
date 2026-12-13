@@ -1,0 +1,41 @@
+freertr-unified
+===============
+
+Fork/merge of two upstream projects, with their history kept in git.
+
+1. freeRtr  (https://github.com/mc36/freeRtr, remote: upstream-freertr)
+   Author: mc36 ("sprscc13@mrn0b0dy" in version.java). Declared license, from
+   src/org/freertr/util/version.java:
+     - Creative Commons Attribution-ShareAlike 4.0
+       http://creativecommons.org/licenses/by-sa/4.0/
+     - "beer-ware": the author wrote these files; as long as you retain the
+       notice you can do whatever you want with this stuff.
+   The repository has no LICENSE file. Upstream has not confirmed in writing
+   how CC BY-SA applies to software. Keep the attribution, mark your changes,
+   and share changes under the same license.
+
+2. RARE  (https://bitbucket.software.geant.org/scm/rare/rare.git,
+   remote: upstream-rare), imported under third_party/rare/
+   The repository has no LICENSE file and its README states no license.
+   File headers read:
+     "Copyright 2019-present GEANT RARE project" (Apache License 2.0)
+     "Copyright 2019/2021-present Universidade Federal do Espirito Santo (UFES)
+      and Instituto Federal do Espirito Santo (IFES)" (Apache License 2.0)
+     "Copyright 2017-present Open Networking Foundation" (a few files in
+      misc/p4bmv2, Apache License 2.0)
+   misc/p4bf is the upstream freeRtr copy of the same RARE sources.
+   Files WITHOUT a copyright header (about 190 in misc/p4bf and 670 in
+   third_party/rare, including lab configs, docs, generated protobuf code,
+   salgrpcclient.py, setup.py): no license is declared. Treat them as
+   all rights reserved until the owner confirms.
+
+3. Changes by this project (not yet licensed)
+   M-PolKA and PolKA/M-PolKA counters for Tofino 1/2 (misc/p4bf/include/*,
+   misc/p4bf/rare/api/mpol*.py, misc/p4bf/rare/bf_polkacounter/), tools/,
+   Makefile, UNIFIED.md. Edits inside files that carry an Apache 2.0 header
+   stay under Apache 2.0. Choose a license for the new files and add headers.
+
+Not checked: third-party code pulled in at build time (DPDK, libbpf, the
+Tofino SDE/p4c) and the license tag of the eBPF programs in misc/forward.
+
+This file is a factual summary, not legal advice.

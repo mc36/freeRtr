@@ -1,0 +1,17 @@
+freertr-unified is a derivative collection. It has no single license:
+each part keeps the license of its origin. See NOTICE for the map and
+LICENSES/ for the full texts.
+
+  freeRtr control plane and native dataplanes
+    (src/, misc/ except the P4 parts below, cfg/, ...)
+      Creative Commons Attribution-ShareAlike 4.0 (LICENSES/CC-BY-SA-4.0.txt)
+      plus the "beer-ware" notice quoted in src/org/freertr/util/version.java.
+
+  P4 sources and BFRT python of RARE (misc/p4bf, misc/p4bmv2,
+  third_party/rare) whose file headers say so
+      Apache License 2.0 (LICENSES/Apache-2.0.txt)
+
+  Files without a header: license not declared, see NOTICE.
+
+New files written for this project (M-PolKA, counters, tools/, Makefile,
+UNIFIED.md): license not decided yet, see NOTICE.
