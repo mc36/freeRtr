@@ -19049,3 +19049,6 @@ qc pass: interop2: ebgp ix role
 ---------------------------------- 2026-12-13 17:30:15 26.12.13
 no qc pass: wireguard over wireguard
 failed: wireguard over wireguard
+---------------------------------- 2026-12-13 18:10:46 26.12.13
+no failed: wireguard over wireguard
+qc pass: wireguard over wireguard
