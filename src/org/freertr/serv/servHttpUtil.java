@@ -1204,7 +1204,7 @@ public class servHttpUtil {
         }
         rsp += "</tbody></table><br/>\n";
         if ((cn.gotHost.allowList & 4) != 0) {
-            rsp += "<br/><table><thead><tr><td><b>extension</b></td><td><b>count</b></td><td><b>bytes</b></td><td><b>smallest</b></td><td><b>biggest</b></td><td><b>oldest</b></td><td><b>newest</b></td></tr></thead><tbody>\n";
+            rsp += "<br/><table><thead><tr><td><b>extension</b></td><td><b>count</b></td><td><b>bytes</b></td><td><b>smallest</b></td><td><b>biggest</b></td><td><b>diff</b></td><td><b>oldest</b></td><td><b>newest</b></td><td><b>diff</b></td></tr></thead><tbody>\n";
             rsp += totalD;
             rsp += totalF;
             for (int i = 0; i < stats.size(); i++) {
