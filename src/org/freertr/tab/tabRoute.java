@@ -915,7 +915,7 @@ public class tabRoute<T extends addrType> {
             case 2002:
             case 2005:
             case 9:
-                return new userFormat("|", "prefix|alts|candid|best|proto|source");
+                return new userFormat("|", "prefix|alt|id|cand|best|proto|source");
             case 3002:
             case 3005:
             case 10:
@@ -928,6 +928,8 @@ public class tabRoute<T extends addrType> {
                 return new userFormat("|", "prefix|hop|metric|asmixed");
             case 14:
                 return new userFormat("|", "prefix|path|clst|atom|aggr|std|ext|lrg|cust");
+            case 15:
+                return new userFormat("|", "prefix|tag|hop|alt|id|proto|source");
             default:
                 return null;
         }
@@ -997,6 +999,9 @@ public class tabRoute<T extends addrType> {
                     break;
                 case 14:
                     tabRouteEntry.toShAtrribs(lst, prf);
+                    break;
+                case 15:
+                    tabRouteEntry.toShTags(lst, prf);
                     break;
             }
         }

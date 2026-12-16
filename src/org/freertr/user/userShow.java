@@ -2964,6 +2964,10 @@ public class userShow {
                 doShowRouteEcmp(4);
                 return null;
             }
+            if (a.equals("tags")) {
+                doShowRouteTags(4);
+                return null;
+            }
             if (a.equals("labels")) {
                 doShowRouteLab(4);
                 return null;
@@ -3366,6 +3370,10 @@ public class userShow {
             }
             if (a.equals("ecmp")) {
                 doShowRouteEcmp(6);
+                return null;
+            }
+            if (a.equals("tags")) {
+                doShowRouteTags(6);
                 return null;
             }
             if (a.equals("labels")) {
@@ -6092,6 +6100,14 @@ public class userShow {
         doShowRoutes(fwd, res, 1);
     }
 
+    private void doShowRouteTags(int ver) {
+        ipFwd fwd = findVrf(ver);
+        if (fwd == null) {
+            return;
+        }
+        doShowRoutes(fwd, fwd.actualU, 15);
+    }
+
     private void doShowRouteEcmp(int ver) {
         ipFwd fwd = findVrf(ver);
         if (fwd == null) {
@@ -6296,6 +6312,14 @@ public class userShow {
             }
             rdr.resetFilter();
         }
+    }
+
+    private void doShowRoutes(int ver, int typ) {
+        ipFwd fwd = findVrf(ver);
+        if (fwd == null) {
+            return;
+        }
+        doShowRoutes(fwd, fwd.actualU, typ);
     }
 
     private void doShowRoutes(ipFwd fwd, tabRoute<addrIP> tab, int typ) {

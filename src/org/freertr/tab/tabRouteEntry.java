@@ -536,7 +536,21 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         }
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + "|" + prf.alts.size() + "|" + (!attr.isOtherBetter(prf.best)) + "|" + (attr == prf.best) + "|" + attr.toShEcmp());
+            l.add(a + "|" + prf.alts.size() + "|" + attr.ident + "|" + (!attr.isOtherBetter(prf.best)) + "|" + (attr == prf.best) + "|" + attr.toShEcmp());
+        }
+    }
+
+    /**
+     * convert to tags format
+     *
+     * @param l list to append
+     * @param prf entry to dump
+     */
+    public static void toShTags(userFormat l, tabRouteEntry<addrIP> prf) {
+        String a = toShBgpFirst(prf);
+        for (int i = 0; i < prf.alts.size(); i++) {
+            tabRouteAttr<addrIP> attr = prf.alts.get(i);
+            l.add(a + "|" + attr.tag + "|" + attr.hops + "|" + prf.alts.size() + "|" + attr.ident + "|" + attr.toShEcmp());
         }
     }
 

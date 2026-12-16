@@ -408,6 +408,8 @@ public class userExec {
         cfgRtr.getRouterList(hl, 5, new int[]{-1}, " to filter");
         cfgRtr.getRouterList(hl, 3, " to filter");
         hl.add(null, false, 6, new int[]{-1}, "<num:rtr>", "process id");
+        hl.add(null, false, 3, new int[]{4}, "tags", "unicast routing table tags");
+        hl.add(null, false, 4, new int[]{-1}, "<name:vrf>", "name of routing table");
         hl.add(null, false, 3, new int[]{4}, "ecmp", "unicast routing table ecmp");
         hl.add(null, false, 4, new int[]{-1}, "<name:vrf>", "name of routing table");
         hl.add(null, false, 3, new int[]{4}, "labels", "unicast routing table labels");
