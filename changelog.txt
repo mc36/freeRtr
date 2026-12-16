@@ -19052,3 +19052,6 @@ failed: wireguard over wireguard
 ---------------------------------- 2026-12-13 18:10:46 26.12.13
 no failed: wireguard over wireguard
 qc pass: wireguard over wireguard
+---------------------------------- 2026-12-16 21:50:23 26.12.16
+qc pass: spf bgp routemap filtering with hop count
+qc pass: spf bgp routepolicy filtering with hop count
