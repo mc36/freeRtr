@@ -1378,14 +1378,17 @@ public class rtrBgpNeigh extends rtrBgpParam implements Comparable<rtrBgpNeigh>,
         conn.peerMltLab = stateSet(cmd.word());
         conn.peerDynCap = cmd.word().equals("true");
         conn.peerRouterID = new addrIPv4();
-        if (conn.peerRouterID.fromString(cmd.word())) {
-            pip.setClose();
-            return true;
-        }
         conn.peer32bitAS = true;
         conn.peerRefreshOld = true;
         conn.peerRefreshNew = true;
-        return false;
+        conn.originalSafiList = rtrBgpParam.boolsCopy(conn.peerAfis);
+        conn.originalAddRlist = rtrBgpParam.boolsCopy(conn.addpathRx);
+        conn.originalAddTlist = rtrBgpParam.boolsCopy(conn.addpathTx);
+        if (!conn.peerRouterID.fromString(cmd.word())) {
+            return false;
+        }
+        pip.setClose();
+        return true;
     }
 
 }

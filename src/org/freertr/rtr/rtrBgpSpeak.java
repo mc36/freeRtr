@@ -126,7 +126,7 @@ public class rtrBgpSpeak implements rtrBfdClnt, Runnable {
     /**
      * addpath beginning
      */
-    private int addpathBeg;
+    protected final int addpathBeg;
 
     /**
      * peer hold time
@@ -330,13 +330,13 @@ public class rtrBgpSpeak implements rtrBfdClnt, Runnable {
 
     private boolean resumed;
 
-    private packHolder pckRx = new packHolder(true, true);
+    private final packHolder pckRx = new packHolder(true, true);
 
-    private packHolder pckRh = new packHolder(true, true);
+    private final packHolder pckRh = new packHolder(true, true);
 
-    private packHolder pckTx = new packHolder(true, true);
+    private final packHolder pckTx = new packHolder(true, true);
 
-    private packHolder pckTh = new packHolder(true, true);
+    private final packHolder pckTh = new packHolder(true, true);
 
     /**
      * create bgp speaker
