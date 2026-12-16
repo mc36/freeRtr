@@ -83,6 +83,7 @@ public class cfgRoump implements Comparable<cfgRoump>, cfgGeneric {
         new userFilter("route-map .*", cmds.tabulator + "sequence .* match origin all", null),
         new userFilter("route-map .*", cmds.tabulator + "sequence .* match metric all", null),
         new userFilter("route-map .*", cmds.tabulator + "sequence .* match tag all", null),
+        new userFilter("route-map .*", cmds.tabulator + "sequence .* match hops all", null),
         new userFilter("route-map .*", cmds.tabulator + "sequence .* match label-local all", null),
         new userFilter("route-map .*", cmds.tabulator + "sequence .* match label-remote all", null),
         new userFilter("route-map .*", cmds.tabulator + "sequence .* match segrout all", null),
@@ -287,6 +288,9 @@ public class cfgRoump implements Comparable<cfgRoump>, cfgGeneric {
         l.add(null, false, 3, new int[]{-1}, "all", "any value");
         l.add(null, false, 2, new int[]{3}, "tag", "match tag");
         l.add(null, false, 3, new int[]{-1}, "<num>", "tag");
+        l.add(null, false, 3, new int[]{-1}, "all", "any value");
+        l.add(null, false, 2, new int[]{3}, "hops", "match hop count");
+        l.add(null, false, 3, new int[]{-1}, "<num>", "hop count");
         l.add(null, false, 3, new int[]{-1}, "all", "any value");
         l.add(null, false, 2, new int[]{3}, "label-local", "match local label");
         l.add(null, false, 3, new int[]{-1}, "<num>", "label");

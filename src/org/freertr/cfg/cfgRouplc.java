@@ -200,6 +200,9 @@ public class cfgRouplc implements Comparable<cfgRouplc>, cfgGeneric {
         l.add(null, false, 2, new int[]{3}, "tag", "match tag");
         l.add(null, false, 3, new int[]{-1}, "<num>", "tag");
         l.add(null, false, 3, new int[]{-1}, "all", "any value");
+        l.add(null, false, 2, new int[]{3}, "hops", "match hop count");
+        l.add(null, false, 3, new int[]{-1}, "<num>", "hop count");
+        l.add(null, false, 3, new int[]{-1}, "all", "any value");
         l.add(null, false, 2, new int[]{3}, "label-local", "match local label");
         l.add(null, false, 3, new int[]{-1}, "<num>", "label");
         l.add(null, false, 3, new int[]{-1}, "all", "any value");
@@ -660,6 +663,14 @@ public class cfgRouplc implements Comparable<cfgRouplc>, cfgGeneric {
         }
         if (a.equals("tag")) {
             ntry.ifMode = tabRtrplcN.ifType.tag;
+            if (ntry.intMatch.fromString(cmd.getRemaining())) {
+                cmd.error("invalid action");
+                return;
+            }
+            return;
+        }
+        if (a.equals("hops")) {
+            ntry.ifMode = tabRtrplcN.ifType.hops;
             if (ntry.intMatch.fromString(cmd.getRemaining())) {
                 cmd.error("invalid action");
                 return;

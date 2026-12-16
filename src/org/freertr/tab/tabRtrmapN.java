@@ -259,6 +259,11 @@ public class tabRtrmapN extends tabListingEntry<addrIP> {
     public tabIntUpdater metricSet = new tabIntUpdater();
 
     /**
+     * hops matcher
+     */
+    public tabIntMatcher hopsMatch = new tabIntMatcher();
+
+    /**
      * tag matcher
      */
     public tabIntMatcher tagMatch = new tabIntMatcher();
@@ -635,6 +640,7 @@ public class tabRtrmapN extends tabListingEntry<addrIP> {
         l.add(beg + "match bandwidth " + bandwidthMatch);
         l.add(beg + "match origin " + originMatch);
         l.add(beg + "match metric " + metricMatch);
+        l.add(beg + "match hops " + hopsMatch);
         l.add(beg + "match tag " + tagMatch);
         l.add(beg + "match label-local " + lablocMatch);
         l.add(beg + "match label-remote " + labremMatch);
@@ -1497,6 +1503,13 @@ public class tabRtrmapN extends tabListingEntry<addrIP> {
             }
             return false;
         }
+        if (a.equals("hops")) {
+            if (hopsMatch.fromString(cmd.word())) {
+                cmd.error("invalid action");
+                return true;
+            }
+            return false;
+        }
         if (a.equals("tag")) {
             if (tagMatch.fromString(cmd.word())) {
                 cmd.error("invalid action");
@@ -1743,6 +1756,10 @@ public class tabRtrmapN extends tabListingEntry<addrIP> {
             bandwidthMatch.set2always();
             return false;
         }
+        if (a.equals("hops")) {
+            hopsMatch.set2always();
+            return false;
+        }
         if (a.equals("tag")) {
             tagMatch.set2always();
             return false;
@@ -1819,6 +1836,9 @@ public class tabRtrmapN extends tabListingEntry<addrIP> {
             return false;
         }
         if (!tagMatch.matches(net.best.tag)) {
+            return false;
+        }
+        if (!hopsMatch.matches(net.best.hops)) {
             return false;
         }
         if (lablocMatch.action != tabIntMatcher.actionType.always) {

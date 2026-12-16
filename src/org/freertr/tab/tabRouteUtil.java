@@ -73,6 +73,7 @@ public class tabRouteUtil {
         t.addLine("set origin " + attr.originType);
         t.addLine("set metric " + attr.metric);
         t.addLine("set tag " + attr.tag);
+        t.addLine("set hops " + attr.hops);
         t.addLine("set segrout " + attr.segrouIdx);
         t.addLine("set bier " + attr.bierIdx + " " + attr.bierSub);
         t.addLine("set aspath \"" + attr.asPathStr() + "\"");
