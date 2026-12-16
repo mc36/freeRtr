@@ -3711,7 +3711,7 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
                 l = new userFormat("|", "neighbor|as|open|norem|noloc");
                 break;
             case 2:
-                l = new userFormat("|", "neighbor|as|group|mode|uptime");
+                l = new userFormat("|", "neighbor|as|group|sock|type|uptime");
                 break;
             case 3:
                 l = new userFormat("|", "neighbor|as|reach|chg|num|sess|uptime");
