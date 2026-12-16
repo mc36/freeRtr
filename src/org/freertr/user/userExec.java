@@ -1174,9 +1174,6 @@ public class userExec {
         hl.add(null, false, 7, new int[]{8, -1}, "[addr]", "prefix to view");
         hl.add(null, false, 8, new int[]{-1}, "[rd]", "route distinguisher");
         hl.add(null, false, 6, new int[]{-1}, "prefix-unused", "list of unused routes");
-        hl.add(null, false, 6, new int[]{7, -1}, "hacked", "list of hacked routes");
-        hl.add(null, false, 7, new int[]{8, -1}, "[addr]", "prefix to view");
-        hl.add(null, false, 8, new int[]{-1}, "[rd]", "route distinguisher");
         hl.add(null, false, 6, new int[]{7, -1}, "changes", "list of changed routes");
         hl.add(null, false, 7, new int[]{8, -1}, "[addr]", "prefix to view");
         hl.add(null, false, 8, new int[]{-1}, "[rd]", "route distinguisher");

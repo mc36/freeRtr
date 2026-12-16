@@ -5504,12 +5504,6 @@ public class userShow {
             rdr.putStrArr(l);
             return;
         }
-        if (a.equals("hacked")) {
-            String str = cmd.word();
-            String rd = cmd.word();
-            doShowRoutesHacked(str, rd, r.bgp.fwdCore, tab, dsp);
-            return;
-        }
         if (a.equals("database")) {
             doShowRoutes(r.bgp.fwdCore, tab, dsp);
             return;
@@ -6193,33 +6187,6 @@ public class userShow {
             return;
         }
         doShowRoutes(fwd, fwd.actualF, 5);
-    }
-
-    private void doShowRoutesHacked(String str, String rd, ipFwd fwd, tabRoute<addrIP> tab, int typ) {
-        if (str.length() < 1) {
-            int tabSiz = tab.size();
-            if (tabSiz > 0xffff) {
-                rdr.putStrArr(bits.str2lst(cmds.errbeg + "too big " + tabSiz));
-                return;
-            }
-            userFormat lst = tabRoute.convertTableFull(tab, typ);
-            if (lst == null) {
-                rdr.putStrArr(bits.str2lst(cmds.errbeg + "bad table format"));
-                return;
-            }
-            List<String> res = lst.formatAll(cmd.pipe.settingsGet(pipeSetting.tabMod, userFormat.tableMode.normal));
-            res = enc7bit.toHackedLst(res);
-            rdr.putStrArr(res);
-            return;
-        }
-        rdr.putStrArr(bits.str2lst(cmds.errbeg + "looking up" + " pfx=" + str + " rd=" + rd + " on len=" + tab.size()));
-        List<String> res = doShowRouteDetail("hckd-", str, rd, fwd, tab);
-        if (res == null) {
-            rdr.putStrArr(bits.str2lst(cmds.errbeg + "no such prefix"));
-            return;
-        }
-        res = enc7bit.toHackedLst(res);
-        rdr.putStrArr(res);
     }
 
     private tabRouteEntry<addrIP> doFindOneRoute(String str, String rd, tabRoute<addrIP> tab) {
