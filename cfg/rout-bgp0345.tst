@@ -67,12 +67,12 @@ vrf def v1
  exit
 route-policy rp4
  if network 3.3.3.0/24 ge 32 le 32
-   pass
+  pass
  enif
  exit
 route-policy rp6
  if network 3333::/64 ge 128 le 128
-   pass
+  pass
  enif
  exit
 vrf def v3
