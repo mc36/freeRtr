@@ -195,6 +195,7 @@ public class rtrBgpGroup extends rtrBgpParam {
         } else {
             ntry.nextHop = localAddr.copyBytes();
         }
+        ntry.hopCapa = null;
         if (!done) {
             ntry.labelRem = new smalist();
             tabLabelEntry loc = ntry.labelLoc;
