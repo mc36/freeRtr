@@ -435,6 +435,7 @@ public class servHttp extends servGeneric implements prtServS {
         l.add(null, false, 3, new int[]{4, -1}, "dirlist", "allow directory listing");
         l.add(null, false, 4, new int[]{4, -1}, "readme", "put readme in front of listing");
         l.add(null, false, 4, new int[]{4, -1}, "stats", "put statistics after listing");
+        l.add(null, false, 4, new int[]{4, -1}, "filter", "put finder in front of listing");
         l.add(null, false, 3, new int[]{4, -1}, "script", "allow script running");
         l.add(null, false, 4, new int[]{4, -1}, "exec", "allow exec commands");
         l.add(null, false, 4, new int[]{4, -1}, "config", "allow config commands");

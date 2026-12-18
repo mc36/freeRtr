@@ -886,6 +886,34 @@ proxy-profile p5
 !
 !
 !
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
 translation-rule 1
  remove %20
  remove -
@@ -1030,7 +1058,7 @@ server http web vrf v1 interface loopback0
  host sid.mchome.nop.hu path /nfs/web/
  host sid.mchome.nop.hu style table, th, td { border: 1px solid }
  host sid.mchome.nop.hu logging
- host sid.mchome.nop.hu dirlist readme stats
+ host sid.mchome.nop.hu dirlist readme stats filter
  host sid.mchome.nop.hu markdown
  host sid.mchome.nop.hu noindex
  host sid.mchome.nop.hu search-script log

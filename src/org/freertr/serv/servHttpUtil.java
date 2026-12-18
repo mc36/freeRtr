@@ -101,6 +101,20 @@ public class servHttpUtil {
     /**
      * dump one xml
      *
+     * @param s xml to dump
+     */
+    protected final static void dumpXml(List<String> s) {
+        if (!debugger.servHttpXml) {
+            return;
+        }
+        encXml x = new encXml();
+        x.fromString(s, "");
+        dumpXml(x);
+    }
+
+    /**
+     * dump one xml
+     *
      * @param xml to dump
      */
     protected final static void dumpXml(encXml xml) {
@@ -786,7 +800,7 @@ public class servHttpUtil {
             fin.linePut("Accept: */*");
             fin.linePut("Accept-Language: *");
             fin.linePut("Accept-Charset: *");
-            fin.linePut("Accept-Encoding: identity");
+            fin.linePut("Accept-Encoding: " + cn.getComprHead());
             if (cn.gotRange != null) {
                 fin.linePut("Range: " + cn.gotRange);
             }
@@ -803,7 +817,7 @@ public class servHttpUtil {
     }
 
     /**
-     * do reconnect access
+     * do cache access
      *
      * @param cn connection to use
      */
@@ -868,7 +882,7 @@ public class servHttpUtil {
         cnn.linePut("Accept: */*");
         cnn.linePut("Accept-Language: *");
         cnn.linePut("Accept-Charset: *");
-        cnn.linePut("Accept-Encoding: identity");
+        cnn.linePut("Accept-Encoding: " + cn.getComprHead());
         if (cn.gotRange != null) {
             cnn.linePut("Range: " + cn.gotRange);
         }
@@ -1158,21 +1172,40 @@ public class servHttpUtil {
         if (fl == null) {
             return true;
         }
-        String rsp = servHttp.htmlHead + getStyle(cn) + "<title>dirlist</title></head><body>\n";
+        List<String> rsp = new ArrayList<String>();
+        rsp.add(servHttp.htmlHead + getStyle(cn) + "<title>dirlist</title></head><body>\n");
         if ((cn.gotHost.allowList & 2) != 0) {
-            rsp += encMarkDown.txt2html(bits.txt2buf(cn.gotHost.path + s + "readme.txt"));
-            rsp += encMarkDown.md2html(bits.txt2buf(cn.gotHost.path + s + "readme.md"));
+            rsp.add(encMarkDown.txt2html(bits.txt2buf(cn.gotHost.path + s + "readme.txt")));
+            rsp.add(encMarkDown.md2html(bits.txt2buf(cn.gotHost.path + s + "readme.md")));
         }
-        rsp += "<b>directory listing of " + cn.gotHost.host + "/" + s + " at " + cfgAll.getFqdn() + ":</b><br/><br/>\n";
-        rsp += "<table><thead><tr><td><b>date</b></td><td><b>size</b></td><td><b>name</b></td></tr></thead><tbody>\n";
-        rsp += "<tr><td>-</td><td>dir</td><td><a href=\"/\">root</a></td></tr>\n";
-        rsp += "<tr><td>-</td><td>dir</td><td><a href=\"../\">parent</a></td></tr>\n";
+        rsp.add("<b>directory listing of " + cn.gotHost.host + "/" + s + " at " + cfgAll.getFqdn() + ":</b><br/><br/>\n");
+        String flt;
+        if ((cn.gotHost.allowList & 8) != 0) {
+            flt = cn.gotUrl.getParam("find");
+            String a = flt;
+            if (a == null) {
+                a = "";
+            } else {
+                flt = flt.toLowerCase();
+            }
+            rsp.add("<form action=\"/" + s + "\" method=get>filter: <input type=text name=find value=\"" + a + "\"><input type=submit name=cmd value=\"search\"></form><br/>\n");
+        } else {
+            flt = null;
+        }
+        rsp.add("<table><thead><tr><td><b>date</b></td><td><b>size</b></td><td><b>name</b></td></tr></thead><tbody>\n");
+        rsp.add("<tr><td>-</td><td>dir</td><td><a href=\"/\">root</a></td></tr>\n");
+        rsp.add("<tr><td>-</td><td>dir</td><td><a href=\"../\">parent</a></td></tr>\n");
         tabGen<servHttpDirs> stats = new tabGen<servHttpDirs>();
         servHttpDirs totalF = new servHttpDirs(".files.");
         servHttpDirs totalD = new servHttpDirs(".dirs.");
         for (int i = 0; i < fl.length; i++) {
             File f = fl[i];
             String a = f.getName();
+            if (flt != null) {
+                if (a.toLowerCase().indexOf(flt) < 0) {
+                    continue;
+                }
+            }
             String b = a;
             long len = f.length();
             long mod = f.lastModified();
@@ -1200,22 +1233,45 @@ public class servHttpUtil {
                 totalF.update(len, mod);
             }
             a = a.replaceAll(":", "%3A");
-            rsp += "<tr><td>" + bits.time2str(cfgAll.timeZoneName, mod, 3) + "</td><td>" + c + "</td><td><a href=\"" + a + "\">" + b + "</a></td></tr>\n";
+            rsp.add("<tr><td>" + bits.time2str(cfgAll.timeZoneName, mod, 3) + "</td><td>" + c + "</td><td><a href=\"" + a + "\">" + b + "</a></td></tr>\n");
         }
-        rsp += "</tbody></table><br/>\n";
+        rsp.add("</tbody></table><br/>\n");
         if ((cn.gotHost.allowList & 4) != 0) {
-            rsp += "<br/><table><thead><tr><td><b>extension</b></td><td><b>count</b></td><td><b>bytes</b></td><td><b>smallest</b></td><td><b>biggest</b></td><td><b>diff</b></td><td><b>oldest</b></td><td><b>newest</b></td><td><b>diff</b></td></tr></thead><tbody>\n";
-            rsp += totalD;
-            rsp += totalF;
+            rsp.add("<br/><table><thead><tr><td><b>extension</b></td><td><b>count</b></td><td><b>bytes</b></td><td><b>smallest</b></td><td><b>biggest</b></td><td><b>diff</b></td><td><b>oldest</b></td><td><b>newest</b></td><td><b>diff</b></td></tr></thead><tbody>\n");
+            rsp.add("" + totalD);
+            rsp.add("" + totalF);
             for (int i = 0; i < stats.size(); i++) {
-                rsp += stats.get(i);
+                rsp.add("" + stats.get(i));
             }
-            rsp += "</tbody></table><br/>";
+            rsp.add("</tbody></table><br/>");
         }
-        rsp += "<i>generated by </i><b>" + cfgInit.versionName + "</b>.</body></html>\n";
-        cn.sendTextHeader("200 ok", "text/html", rsp.getBytes());
+        rsp.add("<i>generated by </i><b>" + cfgInit.versionName + "</b>.</body></html>\n");
+        cn.sendTextHeader("200 ok", "text/html", text2bytes(rsp));
         dumpXml(rsp);
         return false;
+    }
+
+    /**
+     * text to bytes
+     *
+     * @param lst text
+     * @return bytes
+     */
+    public static byte[] text2bytes(List<String> lst) {
+        int pos = 0;
+        for (int i = 0; i < lst.size(); i++) {
+            String a = lst.get(i);
+            pos += a.length();
+        }
+        byte[] res = new byte[pos];
+        pos = 0;
+        for (int i = 0; i < lst.size(); i++) {
+            String a = lst.get(i);
+            int o = a.length();
+            bits.byteCopy(a.getBytes(), 0, res, pos, o);
+            pos += o;
+        }
+        return res;
     }
 
     /**

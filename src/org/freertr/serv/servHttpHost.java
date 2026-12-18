@@ -368,6 +368,9 @@ public class servHttpHost implements Comparable<servHttpHost> {
             if ((allowList & 4) != 0) {
                 s += " stats";
             }
+            if ((allowList & 8) != 0) {
+                s += " filter";
+            }
             l.add(a + " dirlist" + s);
         }
         if (allowMarkdown) {
@@ -643,6 +646,10 @@ public class servHttpHost implements Comparable<servHttpHost> {
                 }
                 if (a.equals("stats")) {
                     allowList |= 4;
+                    continue;
+                }
+                if (a.equals("filter")) {
+                    allowList |= 8;
                     continue;
                 }
             }

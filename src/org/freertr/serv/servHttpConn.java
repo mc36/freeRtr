@@ -225,6 +225,22 @@ public class servHttpConn implements Runnable {
     }
 
     /**
+     * get compression header
+     *
+     * @return encoding
+     */
+    protected String getComprHead() {
+        switch (gotCompr) {
+            case 1:
+                return "deflate";
+            case 2:
+                return "gzip";
+            default:
+                return "identity";
+        }
+    }
+
+    /**
      * send response header
      *
      * @param head reply code and text
