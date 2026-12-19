@@ -145,6 +145,17 @@ control IngressControlIPv6(inout headers hdr,
 
 
 
+    action act_ipv6_polka_encap_set_nexthop(polka_route_t routeid, NextHopId_t nexthop_id) {
+        hdr.polka.setValid();
+        hdr.polka.version = 0;
+        hdr.polka.ttl = hdr.ipv6.hop_limit;
+        hdr.polka.routeid = routeid;
+        hdr.polka.proto = ETHERTYPE_IPV6;
+        ig_md.ethertype = ETHERTYPE_POLKA;
+        ig_md.polka_remove = 0;
+        ig_md.nexthop_id = nexthop_id;
+    }
+
     table tbl_ipv6_fib_host {
         key = {
             /*
@@ -161,6 +172,7 @@ ig_md.vrf:
             act_ipv6_mpls1_encap_set_nexthop;
             act_ipv6_mpls2_encap_set_nexthop;
             act_ipv6_srv_encap_set_nexthop;
+            act_ipv6_polka_encap_set_nexthop;
             act_srv_decap_ipv4;
             act_srv_decap_ipv6;
             act_srv_decap_evpn;
@@ -187,6 +199,7 @@ ig_md.vrf:
             act_ipv6_mpls1_encap_set_nexthop;
             act_ipv6_mpls2_encap_set_nexthop;
             act_ipv6_srv_encap_set_nexthop;
+            act_ipv6_polka_encap_set_nexthop;
             act_ipv6_fib_discard;
             @defaultonly NoAction;
         }

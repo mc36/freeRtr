@@ -59,7 +59,10 @@ ig_md.polka_next:
             bit<112> ndata = (bit<112>) (hdr.polka.routeid >> 16);
             bit<16> diff = (bit<16>) hdr.polka.routeid;
             bit<16> nres = 0;
-            hash(nres, HashAlgorithm.crc16, 16w0, { ndata }, 16w65535);
+            // crc16_custom: the controller sets the node polynomial (init 0, xorout 0,
+            // not reflected), matching ifcPolka.decodeRouteIdCrc in Java.
+            // v1model returns base + (crc % max), so max must be 2^16 to keep all 16 bits.
+            hash(nres, HashAlgorithm.crc16_custom, 16w0, { ndata }, 32w65536);
             ig_md.polka_next = nres ^ diff;
             tbl_polka.apply();
         }

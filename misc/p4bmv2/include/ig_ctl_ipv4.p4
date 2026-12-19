@@ -128,6 +128,17 @@ control IngressControlIPv4(inout headers hdr,
 
 
 
+    action act_ipv4_polka_encap_set_nexthop(polka_route_t routeid, NextHopId_t nexthop_id) {
+        hdr.polka.setValid();
+        hdr.polka.version = 0;
+        hdr.polka.ttl = hdr.ipv4.ttl;
+        hdr.polka.routeid = routeid;
+        hdr.polka.proto = ETHERTYPE_IPV4;
+        ig_md.ethertype = ETHERTYPE_POLKA;
+        ig_md.polka_remove = 0;
+        ig_md.nexthop_id = nexthop_id;
+    }
+
     table tbl_ipv4_fib_host {
         key = {
             /*
@@ -144,6 +155,7 @@ ig_md.vrf:
             act_ipv4_mpls1_encap_set_nexthop;
             act_ipv4_mpls2_encap_set_nexthop;
             act_ipv4_srv_encap_set_nexthop;
+            act_ipv4_polka_encap_set_nexthop;
             @defaultonly NoAction;
         }
         size = IPV4_HOST_TABLE_SIZE;
@@ -167,6 +179,7 @@ ig_md.vrf:
             act_ipv4_mpls1_encap_set_nexthop;
             act_ipv4_mpls2_encap_set_nexthop;
             act_ipv4_srv_encap_set_nexthop;
+            act_ipv4_polka_encap_set_nexthop;
             act_ipv4_fib_discard;
             @defaultonly NoAction;
         }
