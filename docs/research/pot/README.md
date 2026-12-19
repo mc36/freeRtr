@@ -15,10 +15,11 @@ Targets: native Java (reference and functional forwarding), libpcap and DPDK (sh
 | Item | State |
 | --- | --- |
 | M0 plan | written 2026-12-19 |
-| D1 to D6 (wire signal, outputIdentifier, CRC4EVER CRC, mPolKA scope, CLI shape, baseline host) | approved 2026-12-19; D6 still needs the host and hardware owners named |
-| D7 to D13 | open, see [implementation-plan.md](implementation-plan.md) |
-| Baseline build and self-tests | not yet recorded (needs a Linux host with JDK 21+) |
-| Code | none yet |
+| D1 to D6 (wire signal, outputIdentifier, CRC4EVER CRC, mPolKA scope, CLI shape, baseline host) | approved 2026-12-19; D6 host is the `vixesrtr` testbed, Tofino/DPDK access holders still open |
+| D11 (BMv2), D12 (governance) | decided 2026-12-19: BMv2 PolKA fixed (#25), governance applied (#3) |
+| D7 to D10, D13 | open, see [implementation-plan.md](implementation-plan.md) |
+| Baseline build and self-tests | in CI: `mpls-polka*` 21/21, `p4lang-rout180`..`185` over p4emu 6/6, native build; full M0 baseline still open (#2) |
+| Code | no PoT code yet; BMv2 PolKA (prerequisite for P4 tests) merged in #25 |
 
 Labels used in these documents: **Verified** (checked in source at commit 51a6284f56 or measured), **Paper**, **Reference code** (public nerds-ufes repositories), **Proposed** (needs approval), **Assumption** / **Open**.
 
