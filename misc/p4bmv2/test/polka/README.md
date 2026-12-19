@@ -9,6 +9,7 @@ Tests for the experimental PolKA support in the BMv2 dataplane (issue #22). They
 | `polka_hash.p4` | probe program with the same `hash()` call as `include/ig_ctl_polka.p4`; writes the decoded value into the packet |
 | `run_vectors.py` | runs the vectors through BMv2 `crc16_custom`, one switch run per node polynomial, plus a wrong-polynomial and an unprogrammed control |
 | `test_failclosed.py` | runs `simple_switch_grpc` and the real `forwarder.py --polka` with a fake control plane, and counts `tbl_polka` entries after each step |
+| `test_forwarding.py`, `run_forwarding.sh`, `Dockerfile` | phase F1: packets through the full `router.p4` (headend IPv4/IPv6, transit, egress, TTL, polynomial change) in a privileged test container with veth ports |
 
 ## Running
 
@@ -31,12 +32,16 @@ python3 run_vectors.py polka_vectors.txt polka_hash.json p4lang/behavioral-model
 
 # 3. fail-closed polynomial programming
 python3 test_failclosed.py ../.. p4lang/behavioral-model
+
+# 4. forwarding through router.p4 (builds the test image, runs a privileged container)
+./run_forwarding.sh
 ```
 
-`run_vectors.py` needs `python3-scapy`. Both scripts exit non-zero on any failure. `test_failclosed.py` uses the host network and ports 9080, 9090 and 9559; its run directories (`polka-fw-runs/`) contain root-owned files from the container.
+`run_vectors.py` needs `python3-scapy`. Both scripts exit non-zero on any failure. `test_failclosed.py` uses the host network and ports 9080, 9090 and 9559; its run directories (`polka-fw-runs/`) contain root-owned files from the container. `run_forwarding.sh` runs in its own network namespace and changes nothing on the host network.
 
 ## What the tests established
 
 - BMv2 `crc16_custom` with the node polynomial, initial value 0, final XOR 0 and no reflection matches the Java decode for all 106 vectors, including decoded values `0x0000` and `0xFFFF`.
 - An unprogrammed `crc16_custom` still decodes and forwards packets, with wrong values. `simple_switch_CLI` exits 0 when it rejects a command. Hence `forwarder.py` installs `tbl_polka` entries only after confirmed programming.
 - BMv2 has one polynomial per switch and no way to read it back.
+- Through the full `router.p4`: headend encapsulation sets the PolKA TTL from the inner TTL minus one and keeps the inner TTL; transit changes only the PolKA TTL; egress removes the header and routes; an unknown index, a PolKA TTL of 1, or a missing polynomial drop the packet (not punted to the CPU).
