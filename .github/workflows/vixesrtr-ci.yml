@@ -107,7 +107,9 @@ jobs:
     - name: Run mpls-polka self-tests
       working-directory: src
       run: |
-        java -Xmx1024m -jar rtr.jar test tester mpls-polka retry 3 < /dev/null 2>&1 | tee tester.log
+        # The router console closes its output when stdin reaches EOF, so keep stdin open
+        # with a process substitution (bash does not wait for it once java exits).
+        java -Xmx1024m -jar rtr.jar test tester mpls-polka retry 3 < <(sleep 86400) 2>&1 | tee tester.log
         ../.github/scripts/tester-result.sh tester.log
 
   native-build:
@@ -178,5 +180,7 @@ jobs:
       working-directory: src
       run: |
         # p4lang-rout180..185 are PolKA and mPolKA; 186..189 are GTP and not part of this gate.
-        java -Xmx1024m -jar rtr.jar test tester p4lang-rout18 other p4lang5.ini discard 'p4lang-rout18[6-9]\.tst' retry 3 < /dev/null 2>&1 | tee tester.log
+        # The router console closes its output when stdin reaches EOF, so keep stdin open
+        # with a process substitution (bash does not wait for it once java exits).
+        java -Xmx1024m -jar rtr.jar test tester p4lang-rout18 other p4lang5.ini discard 'p4lang-rout18[6-9]\.tst' retry 3 < <(sleep 86400) 2>&1 | tee tester.log
         ../.github/scripts/tester-result.sh tester.log
