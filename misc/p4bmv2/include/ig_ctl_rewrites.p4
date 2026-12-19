@@ -70,8 +70,10 @@ control IngressControlRewrites(inout headers hdr,
             hdr.nsh.ttl = hdr.nsh.ttl -1;
         }
         if (hdr.polka.isValid()) {
+            // only the PolKA TTL changes in transit; inner headers keep theirs
             if (hdr.polka.ttl < 2) ig_md.dropping = 1;
             hdr.polka.ttl = hdr.polka.ttl -1;
+            return;
         }
         if (hdr.mpls0.isValid()) {
             if (hdr.mpls0.ttl < 2) ig_md.dropping = 1;
