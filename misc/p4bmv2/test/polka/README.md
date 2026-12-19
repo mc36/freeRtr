@@ -1,0 +1,42 @@
+# PolKA on BMv2: conformance tests
+
+Tests for the experimental PolKA support in the BMv2 dataplane (issue #22). They need a Linux host with Docker and JDK 21+, and use the official images `p4lang/p4c` and `p4lang/behavioral-model`.
+
+| File | Purpose |
+| --- | --- |
+| `PolkaVectors.java` | generates golden vectors with the Java reference `ifcPolka.decodeRouteIdCrc`, cross-checked against the unsigned GF(2) remainder `routeID mod nodeID` |
+| `polka_vectors.txt` | the generated vectors (106 lines, seed 20261219) |
+| `polka_hash.p4` | probe program with the same `hash()` call as `include/ig_ctl_polka.p4`; writes the decoded value into the packet |
+| `run_vectors.py` | runs the vectors through BMv2 `crc16_custom`, one switch run per node polynomial, plus a wrong-polynomial and an unprogrammed control |
+| `test_failclosed.py` | runs `simple_switch_grpc` and the real `forwarder.py --polka` with a fake control plane, and counts `tbl_polka` entries after each step |
+
+## Running
+
+From the repository root:
+
+```
+cd src && ./d.sh && ./cj.sh && ./cp.sh && cd ..
+cd misc/p4bmv2
+docker run --rm -u $(id -u):$(id -g) -v "$PWD:/p4" -w /p4 p4lang/p4c \
+  p4c-bm2-ss --Wwarn --std p4-16 --target bmv2 --arch v1model --p4runtime-files router.txtpb -o router.json router.p4
+cd test/polka
+
+# 1. golden vectors (regenerate and compare with the committed file)
+javac -cp ../../../../src/rtr.jar -d /tmp/polkavec PolkaVectors.java
+java -cp ../../../../src/rtr.jar:/tmp/polkavec PolkaVectors | diff - polka_vectors.txt
+
+# 2. vectors through BMv2
+docker run --rm -u $(id -u):$(id -g) -v "$PWD:/p4" -w /p4 p4lang/p4c p4c-bm2-ss --std p4-16 -o polka_hash.json polka_hash.p4
+python3 run_vectors.py polka_vectors.txt polka_hash.json p4lang/behavioral-model
+
+# 3. fail-closed polynomial programming
+python3 test_failclosed.py .. p4lang/behavioral-model
+```
+
+`run_vectors.py` needs `python3-scapy`. Both scripts exit non-zero on any failure. `test_failclosed.py` uses the host network and ports 9080, 9090 and 9559; its run directories (`polka-fw-runs/`) contain root-owned files from the container.
+
+## What the tests established
+
+- BMv2 `crc16_custom` with the node polynomial, initial value 0, final XOR 0 and no reflection matches the Java decode for all 106 vectors, including decoded values `0x0000` and `0xFFFF`.
+- An unprogrammed `crc16_custom` still decodes and forwards packets, with wrong values. `simple_switch_CLI` exits 0 when it rejects a command. Hence `forwarder.py` installs `tbl_polka` entries only after confirmed programming.
+- BMv2 has one polynomial per switch and no way to read it back.
