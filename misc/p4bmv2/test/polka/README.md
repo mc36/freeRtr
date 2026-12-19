@@ -30,7 +30,7 @@ docker run --rm -u $(id -u):$(id -g) -v "$PWD:/p4" -w /p4 p4lang/p4c p4c-bm2-ss 
 python3 run_vectors.py polka_vectors.txt polka_hash.json p4lang/behavioral-model
 
 # 3. fail-closed polynomial programming
-python3 test_failclosed.py .. p4lang/behavioral-model
+python3 test_failclosed.py ../.. p4lang/behavioral-model
 ```
 
 `run_vectors.py` needs `python3-scapy`. Both scripts exit non-zero on any failure. `test_failclosed.py` uses the host network and ports 9080, 9090 and 9559; its run directories (`polka-fw-runs/`) contain root-owned files from the container.
