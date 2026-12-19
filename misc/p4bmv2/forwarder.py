@@ -4615,41 +4615,109 @@ def writePolkaRules(delete, p4info_helper, ingress_sw, ver, dst_ip_addr, dst_net
         ingress_sw.DeleteTableEntry(table_entry, False)
 
 
-def writePolkaIndexRules(delete, p4info_helper, ingress_sw, idx, vrf, hop):
-    table_entry = p4info_helper.buildTableEntry(
+def polkaTableEntry(p4info_helper, vrf, idx, hop):
+    # hop None means the local route action (act_route), else act_forward to hop
+    if hop is None:
+        return p4info_helper.buildTableEntry(
+            table_name="ig_ctl.ig_ctl_polka.tbl_polka",
+            match_fields={"ig_md.vrf": vrf, "ig_md.polka_next": idx},
+            action_name="ig_ctl.ig_ctl_polka.act_route",
+            action_params={})
+    return p4info_helper.buildTableEntry(
         table_name="ig_ctl.ig_ctl_polka.tbl_polka",
-        match_fields={
-            "ig_md.vrf": vrf,
-            "ig_md.polka_next": idx
-        },
+        match_fields={"ig_md.vrf": vrf, "ig_md.polka_next": idx},
         action_name="ig_ctl.ig_ctl_polka.act_forward",
-        action_params={
-            "nexthop_id": hop
-        })
-    if delete == 1:
-        ingress_sw.WriteTableEntry(table_entry, False)
-    elif delete == 2:
-        ingress_sw.ModifyTableEntry(table_entry, False)
-    else:
-        ingress_sw.DeleteTableEntry(table_entry, False)
+        action_params={"nexthop_id": hop})
 
 
-def writePolkaOwnRules(delete, p4info_helper, ingress_sw, idx, vrf):
-    table_entry = p4info_helper.buildTableEntry(
-        table_name="ig_ctl.ig_ctl_polka.tbl_polka",
-        match_fields={
-            "ig_md.vrf": vrf,
-            "ig_md.polka_next": idx
-        },
-        action_name="ig_ctl.ig_ctl_polka.act_route",
-        action_params={
-        })
-    if delete == 1:
-        ingress_sw.WriteTableEntry(table_entry, False)
-    elif delete == 2:
-        ingress_sw.ModifyTableEntry(table_entry, False)
-    else:
-        ingress_sw.DeleteTableEntry(table_entry, False)
+class PolkaState:
+    """Fail-closed PolKA decode state for BMv2.
+
+    BMv2 holds one crc16_custom polynomial and offers no way to read it back.
+    If it is never programmed, or programming fails, packets are decoded with
+    the wrong polynomial and still forwarded. So tbl_polka entries (transit and
+    egress) are kept as desired state and installed only while exactly one node
+    polynomial is known and was programmed successfully.
+    """
+
+    def __init__(self, p4info_helper, sw, bmv2_file_path, thrift_port):
+        self.helper = p4info_helper
+        self.sw = sw
+        self.json = bmv2_file_path
+        self.port = thrift_port
+        self.ifc_poly = {}        # interface id -> announced node polynomial
+        self.programmed = None    # polynomial confirmed on the switch
+        self.entries = {}         # (vrf, idx) -> hop or None, desired
+        self.installed = set()    # (vrf, idx) present on the switch
+
+    def ready(self):
+        return self.programmed is not None
+
+    def _install(self, key):
+        vrf, idx = key
+        entry = polkaTableEntry(self.helper, vrf, idx, self.entries[key])
+        if key in self.installed:
+            self.sw.ModifyTableEntry(entry, False)
+        else:
+            self.sw.WriteTableEntry(entry, False)
+            self.installed.add(key)
+
+    def _remove(self, key):
+        if key not in self.installed:
+            return
+        vrf, idx = key
+        self.sw.DeleteTableEntry(polkaTableEntry(self.helper, vrf, idx, None), False)
+        self.installed.discard(key)
+
+    def _withdraw_all(self):
+        for key in list(self.installed):
+            self._remove(key)
+        self.programmed = None
+
+    def _program(self, poly):
+        cmd = "set_crc16_parameters %s 0x%04x 0x0 0x0 false false" % (findPolkaCalc(self.json), poly & 0xffff)
+        try:
+            res = subprocess.run(["simple_switch_CLI", "--thrift-port", str(self.port)],
+                                 input=cmd + "\n", capture_output=True, text=True, timeout=30)
+            out = res.stdout + res.stderr
+            # simple_switch_CLI exits 0 on rejected commands and only prints "Error: ..."
+            ok = res.returncode == 0 and not any(w in out for w in ("Error", "Traceback", "Could not connect"))
+        except Exception as e:
+            ok, out = False, str(e)
+        print("polkapoly:", cmd, "->", "ok" if ok else "FAILED", out.strip().replace("\n", " | "))
+        return ok
+
+    def poly(self, mode, ifc, poly):
+        if mode == 3 or poly < 0:
+            self.ifc_poly.pop(ifc, None)
+        else:
+            self.ifc_poly[ifc] = poly
+        wanted = set(self.ifc_poly.values())
+        if len(wanted) != 1:
+            if len(wanted) > 1:
+                print("polka: conflicting node polynomials %s; BMv2 supports one, PolKA decode disabled" % sorted(wanted))
+            self._withdraw_all()
+            return
+        poly = wanted.pop()
+        if poly == self.programmed:
+            return
+        self._withdraw_all()
+        if not self._program(poly):
+            print("polka: polynomial programming failed, PolKA decode disabled")
+            return
+        self.programmed = poly
+        for key in self.entries:
+            self._install(key)
+
+    def entry(self, mode, vrf, idx, hop):
+        key = (vrf, idx)
+        if mode == 3:
+            self.entries.pop(key, None)
+            self._remove(key)
+            return
+        self.entries[key] = hop
+        if self.ready():
+            self._install(key)
 
 
 def findPolkaCalc(bmv2_file_path):
@@ -4663,25 +4731,14 @@ def findPolkaCalc(bmv2_file_path):
     return names[0]
 
 
-def writePolkaPolyRules(delete, bmv2_file_path, thrift_port, poly):
-    # The switch holds one node polynomial, like the Tofino dataplane.
-    if delete == 3:
-        return
-    calc = findPolkaCalc(bmv2_file_path)
-    cmd = "set_crc16_parameters %s 0x%04x 0x0 0x0 false false\n" % (calc, poly & 0xffff)
-    res = subprocess.run(["simple_switch_CLI", "--thrift-port", str(thrift_port)],
-                         input=cmd, capture_output=True, text=True, timeout=30)
-    print("polkapoly:", cmd.strip(), "->", res.returncode, res.stdout.strip(), res.stderr.strip())
-
-
-def main(p4info_file_path, bmv2_file_path, p4runtime_address, freerouter_address, freerouter_port, thrift_port):
+def main(p4info_file_path, bmv2_file_path, p4runtime_address, freerouter_address, freerouter_port, thrift_port, polka_enabled):
     p4info_helper = p4runtime_lib.helper.P4InfoHelper(p4info_file_path)
 
     sck = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sck.connect((freerouter_address, int(freerouter_port)))
     fil = sck.makefile('w')
     fil.write("platform bmv2\r\n");
-    fil.write("capabilities copp acl racl inspect nat vlan bundle bridge pppoe hairpin gre l2tp l3tp route mpls vpls evpn eompls gretap pppoetap l2tptap l3tptap tmuxtap ipiptap vxlan etherip eoip sreth ipip tmux pckoudp srv6 pbr qos flwspc mroute duplab bier nsh sgt amt gtp vrfysrc loconn pwhe mgre pppwhe polka\r\n");
+    fil.write("capabilities copp acl racl inspect nat vlan bundle bridge pppoe hairpin gre l2tp l3tp route mpls vpls evpn eompls gretap pppoetap l2tptap l3tptap tmuxtap ipiptap vxlan etherip eoip sreth ipip tmux pckoudp srv6 pbr qos flwspc mroute duplab bier nsh sgt amt gtp vrfysrc loconn pwhe mgre pppwhe" + (" polka" if polka_enabled else "") + "\r\n");
     for x in range(0, 10):
         data = "portname %i bmv2-port%i\r\n" % (x,x)
         fil.write(data)
@@ -4703,6 +4760,9 @@ def main(p4info_file_path, bmv2_file_path, p4runtime_address, freerouter_address
     sw1.MasterArbitrationUpdate()
     sw1.SetForwardingPipelineConfig(p4info=p4info_helper.p4info,
                                     bmv2_json_file_path=bmv2_file_path)
+
+    # PolKA on BMv2 is experimental: opt in with --polka
+    polka = PolkaState(p4info_helper, sw1, bmv2_file_path, thrift_port) if polka_enabled else None
 
 
     while 1:
@@ -4727,24 +4787,29 @@ def main(p4info_file_path, bmv2_file_path, p4runtime_address, freerouter_address
 
         if cmds[0] == "polroute4":
             addr = splt[1].split("/");
-            writePolkaRules(mode,p4info_helper,sw1,"4",addr[0],int(addr[1]),int(splt[2]),int(splt[4]),splt[5])
+            if polka is not None:
+                writePolkaRules(mode,p4info_helper,sw1,"4",addr[0],int(addr[1]),int(splt[2]),int(splt[4]),splt[5])
             continue
 
         if cmds[0] == "polroute6":
             addr = splt[1].split("/");
-            writePolkaRules(mode,p4info_helper,sw1,"6",addr[0],int(addr[1]),int(splt[2]),int(splt[4]),splt[5])
+            if polka is not None:
+                writePolkaRules(mode,p4info_helper,sw1,"6",addr[0],int(addr[1]),int(splt[2]),int(splt[4]),splt[5])
             continue
 
         if cmds[0] == "polkapoly":
-            writePolkaPolyRules(mode,bmv2_file_path,thrift_port,int(splt[2]))
+            if polka is not None:
+                polka.poly(mode,int(splt[1]),int(splt[2]))
             continue
 
         if cmds[0] == "polkaidx":
-            writePolkaIndexRules(mode,p4info_helper,sw1,int(splt[1]),int(splt[2]),int(splt[3]))
+            if polka is not None:
+                polka.entry(mode,int(splt[2]),int(splt[1]),int(splt[3]))
             continue
 
         if cmds[0] == "polkaown":
-            writePolkaOwnRules(mode,p4info_helper,sw1,int(splt[1]),int(splt[2]))
+            if polka is not None:
+                polka.entry(mode,int(splt[2]),int(splt[1]),None)
             continue
 
         if cmds[0] == "labroute4":
@@ -5332,6 +5397,8 @@ if __name__ == '__main__':
     parser.add_argument('--thrift_port', help='bmv2 thrift port, used to set the PolKA polynomial',
             type=int, action="store", required=False,
             default=9090)
+    parser.add_argument('--polka', help='experimental: advertise and program PolKA',
+            action="store_true", default=False)
     args = parser.parse_args()
 
     if not os.path.exists(args.p4info):
@@ -5343,4 +5410,4 @@ if __name__ == '__main__':
         print("BMv2 JSON file not found.")
         parser.exit(1)
 
-    main(args.p4info, args.bmv2_json, args.p4runtime_address, args.freerouter_address, args.freerouter_port, args.thrift_port)
+    main(args.p4info, args.bmv2_json, args.p4runtime_address, args.freerouter_address, args.freerouter_port, args.thrift_port, args.polka)
