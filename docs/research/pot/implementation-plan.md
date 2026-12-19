@@ -1,6 +1,6 @@
 # PoT implementation plan
 
-Status: approved scope for M1 (decisions D1 to D6, 2026-12-19). Sections marked *proposed* still need maintainer review in their pull requests. The GitHub governance section is a proposal pending D12.
+Status: approved scope for M1 (decisions D1 to D6, 2026-12-19); D11 and D12 decided the same day. Sections marked *proposed* still need maintainer review in their pull requests. The baseline below describes the repository at planning time; see [Status update](#status-update-2026-12-19) for what changed since.
 
 ## Verified baseline
 
@@ -26,6 +26,23 @@ VixESrtr `master` is currently identical to upstream freeRtr. It has no VixESrtr
 To record a valid baseline, M0 needs one of three hosts: a Linux x86\_64 machine with JDK 21+ and the native libraries, a Docker-based build image, or a GitHub Actions run. The baseline is `src/c.sh`, `misc/native/c.sh`, then `./tw.sh mpls-polka01..21` and `./twd.sh p4lang-rout180` with `p4lang5.ini` (p4emu over UDP). Tofino and BMv2 runs need their VM images and hardware access.
 
 The last upstream fetch date is unknown. Re-fetch before recording the baseline SHA.
+
+## Status update (2026-12-19)
+
+What exists now, compared with the baseline above:
+
+| Item | State | Reference |
+| --- | --- | --- |
+| Linux host (D6) | testbed VM `vixesrtr`: Ubuntu 26.04.1, 16 cores, 7.2 GB RAM, Docker, Containerlab 0.83.0; no KVM, so VM-based dataplane tests (`p4lang1.ini`, `p4lang2.ini`, `p4lang4.ini`) cannot run there. Tofino and DPDK hardware access is still open. | #2 |
+| CI | `.github/workflows/vixesrtr-ci.yml` in `master`; required checks on `master`: Detect changes, Java build, PolKA self-tests (Java), Native dataplane build, PolKA dataplane self-tests (p4emu). `BMv2 P4 compile` runs but is not required. | #24, #3 |
+| Baseline in CI | `mpls-polka01`..`21` 21/21; `p4lang-rout180`..`185` over p4emu 6/6; native build of p4emu, p4dpdk, p4xdp and pcapInt. Upstream SHA and toolchain versions still to record. | #2 |
+| BMv2 PolKA (D11) | fixed inside the initiative: `crc16_custom` decode, headend encapsulation, fail-closed controller; validated with golden vectors and `p4lang-rout180`/`181` in Containerlab. Opt-in with `forwarder.py --polka`; `cfg/p4lang1.ini` keeps `-polka`. | #22, #25 |
+| Governance (D12) | `integration/pot` created, labels, project board "VixESrtr Research & Development", milestones M0 to M8, issues #2 to #23, branch protection on `master` and `integration/pot` | #3 |
+
+Pre-existing Java findings while building the vectors, not fixed yet:
+
+- `ifcPolka.encodeRouteIdUni` throws when a routeID needs more than 16 bytes (8 or more hops with degree-16 node polynomials); `clntPolka` then keeps the tunnel down.
+- `ifcPolka.decodeRouteIdPoly` builds the routeID as a signed `BigInteger`, so routeIDs with the top bit set decode wrongly; it is used only by `show polka routeid` and the `tunnel checksum` self-check.
 
 ## Milestones, acceptance criteria and risks
 
@@ -60,7 +77,7 @@ Work proceeds foundation-first: contracts and wire format (M1) before any backen
 
 `master` stays the stable default and keeps its name. PoT work lives on a temporary `integration/pot` branch that other researchers never need to touch. Upstream changes arrive only through reviewed `sync/upstream-<date>` PRs. Nothing below has been created; every remote action waits for approval.
 
-### Current state (verified)
+### State at planning time (verified)
 
 - One branch, `master`, identical to `upstream/master`. Upstream receives near-daily “automatic commit at releng box” commits from mc36.
 - `upstream` push is already DISABLED locally, which is good practice.
@@ -93,8 +110,9 @@ Order of PoT feature branches: `feature/pot-wire-format` → `feature/pot-contro
 
 ### Protection and CI
 
-- `master`: require PR, 1 approving review not by the author, required checks, resolved conversations, no force-push, no deletion. Later, the same for `integration/pot` once two or more people commit to it.
-- New workflow `vixesrtr-ci.yml` with jobs gated by path filters:
+- `master`: require PR, required checks, resolved conversations, rules apply to administrators, no force-push, no deletion. Required approving reviews: 0, changed from 1 on 2026-12-19 because the project has two developers (#3); reviews are welcome but not required.
+- `integration/pot`: the same rules, without required checks until the branch contains the CI workflow.
+- Workflow `vixesrtr-ci.yml` with jobs gated by path filters. Implemented (#24, #25): Detect changes, Java build, PolKA self-tests (Java), Native dataplane build, PolKA dataplane self-tests (p4emu), BMv2 P4 compile. Still planned: `vectors`, `p4emu-conformance`, `xdp-conformance`. The original plan:
   - `java-build` (always): JDK 25 as in CodeQL, `src/c.sh`.
   - `selftest-polka` (always): `mpls-polka*` and PoT Java self-tests via `rtr.jar test tester`.
   - `vectors` (when `src/org/freertr/pot/` or vectors change): regenerate and diff.
@@ -163,7 +181,7 @@ Tags `vixesrtr-v0.1.0` (baseline), `-v0.2.0` (CRC4EVER), `-v0.3.0` (PoT-PolKA), 
 
 ## Decisions needed before implementation
 
-D1 to D6 were approved on 2026-12-19. D6 still needs the actual baseline host and the Tofino/DPDK access holders named.
+D1 to D6 were approved on 2026-12-19; D11 and D12 were decided the same day. D6 has its Linux host (the `vixesrtr` testbed); the Tofino and DPDK access holders are still to be named.
 
 - [x] **D1 Wire signal**: new EtherType 0x88B5 (recommended) vs reusing the PolKA version byte (unsafe; bypasses B2/B3).
 - [x] **D2 outputIdentifier**: the decoded logical next-node index (recommended), with physical adjacency left for a later profile.
@@ -175,8 +193,8 @@ D1 to D6 were approved on 2026-12-19. D6 still needs the actual baseline host an
 - [ ] **D8 Shamir on Tofino**: accept a feasibility study with possible fallback 0x11 (constant RND), or require exact Eq. 2 per packet and accept a Tofino gap.
 - [ ] **D9 PathSec profiles**: approve 0x20 (HalfSipHash, 32-bit tag) as the hardware profile and 0x22 HMAC as software-only; PathSec egress verification on software verifiers only.
 - [ ] **D10 Modulus**: M = 2³¹ − 1 for shamir-m31, or another Mersenne prime (2⁶¹ − 1 needs 128-bit products in C and eBPF).
-- [ ] **D11 BMv2**: fix BMv2 PolKA inside the PoT initiative or as a separate issue.
-- [ ] **D12 Governance**: approve branch model, labels, CI workflow, protection rules and tag prefix `vixesrtr-v`; approve creating `integration/pot` and the first issues.
+- [x] **D11 BMv2**: fix BMv2 PolKA inside the PoT initiative or as a separate issue. Decided: fixed (#22, #25).
+- [x] **D12 Governance**: approve branch model, labels, CI workflow, protection rules and tag prefix `vixesrtr-v`; approve creating `integration/pot` and the first issues. Approved and applied, with required approvals set to 0 (#3).
 - [ ] **D13 Upstream contribution**: whether PoT or the small fixes should eventually be offered to freeRtr upstream.
 
-Next steps: open the M0 issues and create `integration/pot`, once D12 (governance) is approved.
+Next steps: complete the M0 baseline (#2) and start M1 with the `potHeader` codec (#9).
