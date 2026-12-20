@@ -1379,7 +1379,7 @@ public class userExec {
         hl.add(null, false, beg + 1, new int[]{beg, -1}, "csv", "level hierarchy in csv");
         hl.add(null, false, beg + 1, new int[]{beg, -1}, "html", "level hierarchy in html");
         hl.add(null, false, beg + 1, new int[]{beg, -1}, "xml", "level hierarchy in xml");
-        hl.add(null, false, beg + 1, new int[]{beg, -1}, "setdel", "level hierarchy in set/delete");
+        hl.add(null, false, beg + 1, new int[]{beg, -1}, "delset", "level hierarchy in set/delete");
         hl.add(null, false, beg + 1, new int[]{beg, -1}, "ccode", "level hierarchy in brackets");
         hl.add(null, false, beg + 1, new int[]{beg, -1}, "linenumbers", "prepend lines with numbers");
         hl.add(null, false, beg + 1, new int[]{beg, -1}, "hacked", "hacker writing");

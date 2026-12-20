@@ -206,7 +206,7 @@ public class userReader implements Comparator<String> {
         /**
          * set/delete mode
          */
-        setdel,
+        delset,
         /**
          * c code mode
          */
@@ -815,7 +815,7 @@ public class userReader implements Comparator<String> {
                     lst.add("<tr><td>" + ntry.section + "</td><td>" + ntry.command + "</td></tr>");
                 }
                 return lst;
-            case setdel:
+            case delset:
                 sec = userFilter.text2section(lst);
                 lst = new ArrayList<String>();
                 for (int i = 0; i < sec.size(); i++) {
@@ -1926,8 +1926,8 @@ public class userReader implements Comparator<String> {
             filterM = mode.xml;
             return;
         }
-        if (a.equals("setdel")) {
-            filterM = mode.setdel;
+        if (a.equals("delset")) {
+            filterM = mode.delset;
             return;
         }
         if (a.equals("ccode")) {
