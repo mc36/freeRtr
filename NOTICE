@@ -29,11 +29,19 @@ Fork/merge of two upstream projects, with their history kept in git.
    salgrpcclient.py, setup.py): no license is declared. Treat them as
    all rights reserved until the owner confirms.
 
-3. Changes by this project (not yet licensed)
-   M-PolKA and PolKA/M-PolKA counters for Tofino 1/2 (misc/p4bf/include/*,
-   misc/p4bf/rare/api/mpol*.py, misc/p4bf/rare/bf_polkacounter/), tools/,
-   Makefile, UNIFIED.md. Edits inside files that carry an Apache 2.0 header
-   stay under Apache 2.0. Choose a license for the new files and add headers.
+3. Changes by this project (VixESrtr)
+   Apache License 2.0, "Copyright 2026-present VixESrtr contributors":
+     - new files, with headers: misc/p4bf/rare/api/mpol*.py,
+       misc/p4bf/rare/bf_polkacounter/__init__.py, tools/build-tofino.sh
+     - edits inside files that already carry an Apache 2.0 header
+       (misc/p4bf/include/*.p4, misc/p4bf/bf_forwarder.py)
+     - Makefile, UNIFIED.md, PRD.md and the future controller/ (Go)
+   CC BY-SA 4.0 (ShareAlike, no choice): any change to the freeRtr Java code
+   (src/org/freertr), including rebranding, REST API and controller agent.
+   Unclear: our edits inside headerless RARE/freeRtr files
+   (misc/p4bf/c-polka.sh, include/ig_prs_clr.p4, rare/api/__init__.py,
+   rare/bf_forwarder/__init__.py, rare/bf_forwarder/message_loop.py) follow
+   the origin file, whose license is not declared.
 
 Not checked: third-party code pulled in at build time (DPDK, libbpf, the
 Tofino SDE/p4c) and the license tag of the eBPF programs in misc/forward.
