@@ -3895,6 +3895,17 @@ qc pass: dynamic ibgp rr
 qc pass: dynamic bgp route server
 qc pass: spf bgp routemap filtering with hop count
 qc pass: spf bgp routepolicy filtering with hop count
+qc pass: integrated spf bgp in chain
+qc pass: integrated spf bgp prefix withdraw
+qc pass: integrated spf bgp change in metric
+qc pass: integrated spf bgp change in tag
+qc pass: integrated spf bgp triangle connection
+qc pass: integrated spf bgp default route
+qc pass: integrated spf bgp ecmp connection
+qc pass: integrated spf bgp stub node
+qc pass: integrated spf bgp stub peer
+qc pass: integrated spf bgp routemap filtering with hop count
+qc pass: integrated spf bgp routepolicy filtering with hop count
 qc pass: eigrp point2point connection
 qc pass: eigrp point2multipoint connection
 qc pass: eigrp point2point chain
@@ -4383,6 +4394,7 @@ qc pass: redistribution with rift
 qc pass: redistribution with car bgp
 qc pass: redistribution with ocar bgp
 qc pass: redistribution with spf bgp
+qc pass: redistribution with integrated spf bgp
 qc pass: rift point2point connection
 qc pass: rift point2point chain
 qc pass: rift metric

@@ -19055,3 +19055,16 @@ qc pass: wireguard over wireguard
 ---------------------------------- 2026-12-16 21:50:23 26.12.16
 qc pass: spf bgp routemap filtering with hop count
 qc pass: spf bgp routepolicy filtering with hop count
+---------------------------------- 2026-12-20 11:25:45 26.12.20
+qc pass: integrated spf bgp in chain
+qc pass: integrated spf bgp prefix withdraw
+qc pass: integrated spf bgp change in metric
+qc pass: integrated spf bgp change in tag
+qc pass: integrated spf bgp triangle connection
+qc pass: integrated spf bgp default route
+qc pass: integrated spf bgp ecmp connection
+qc pass: integrated spf bgp stub node
+qc pass: integrated spf bgp stub peer
+qc pass: integrated spf bgp routemap filtering with hop count
+qc pass: integrated spf bgp routepolicy filtering with hop count
+qc pass: redistribution with integrated spf bgp
