@@ -4914,11 +4914,19 @@ public class userShow {
                 return;
             }
             if (a.equals("route")) {
-                doShowRoutes(r.bgp.fwdCore, r.bgp.getSpfRoute(), 1);
+                doShowRoutes(r.bgp.fwdCore, r.bgp.getSpfRoute(false), 1);
                 return;
             }
             if (a.equals("originate")) {
                 doShowRoutes(r.bgp.fwdCore, r.bgp.routerRedistedU, 1);
+                return;
+            }
+            if (a.equals("other-route")) {
+                doShowRoutes(r.bgp.fwdCore, r.bgp.getSpfRoute(true), 1);
+                return;
+            }
+            if (a.equals("other-originate")) {
+                doShowRoutes(r.bgp.fwdCore, r.bgp.other.routerRedistedU, 1);
                 return;
             }
             return;

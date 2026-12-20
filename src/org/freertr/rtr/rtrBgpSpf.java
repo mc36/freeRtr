@@ -73,6 +73,31 @@ public class rtrBgpSpf {
     public tabListing<tabRtrplcN, addrIP> roupolIn;
 
     /**
+     * other enabled
+     */
+    public boolean othEnabled;
+
+    /**
+     * other default information originate
+     */
+    public boolean othDefRou;
+
+    /**
+     * ingress prefix list
+     */
+    public tabListing<tabPrfxlstN, addrIP> othPrflstIn;
+
+    /**
+     * ingress route map
+     */
+    public tabListing<tabRtrmapN, addrIP> othRoumapIn;
+
+    /**
+     * ingress route policy
+     */
+    public tabListing<tabRtrplcN, addrIP> othRoupolIn;
+
+    /**
      * last spf
      */
     protected spfCalc<addrIPv4> lastSpf;
@@ -81,6 +106,11 @@ public class rtrBgpSpf {
      * last routes
      */
     protected tabRoute<addrIP> routes;
+
+    /**
+     * last routes
+     */
+    protected tabRoute<addrIP> othRoutes;
 
     private final rtrBgp parent;
 
@@ -97,6 +127,7 @@ public class rtrBgpSpf {
         distance = 60;
         lastSpf = new spfCalc<addrIPv4>(null);
         routes = new tabRoute<addrIP>("bst");
+        othRoutes = new tabRoute<addrIP>("bst");
         ipv4 = p.rouTyp == tabRouteAttr.routeType.bgp4;
     }
 
@@ -130,6 +161,11 @@ public class rtrBgpSpf {
         cmds.cfgLine(l, prflstIn == null, beg1, beg2 + "prefix-list", "" + prflstIn);
         cmds.cfgLine(l, roumapIn == null, beg1, beg2 + "route-map", "" + roumapIn);
         cmds.cfgLine(l, roupolIn == null, beg1, beg2 + "route-policy", "" + roupolIn);
+        cmds.cfgLine(l, !othEnabled, beg1, beg2 + "other-enable", "");
+        cmds.cfgLine(l, !othDefRou, beg1, beg2 + "other-default-originate", "");
+        cmds.cfgLine(l, othPrflstIn == null, beg1, beg2 + "other-prefix-list", "" + prflstIn);
+        cmds.cfgLine(l, othRoumapIn == null, beg1, beg2 + "other-route-map", "" + roumapIn);
+        cmds.cfgLine(l, othRoupolIn == null, beg1, beg2 + "other-route-policy", "" + roupolIn);
     }
 
     private void doSpfNei(spfCalc<addrIPv4> spf, rtrBgpNeigh nei) {
@@ -142,7 +178,7 @@ public class rtrBgpSpf {
         if (!nei.conn.peerAfis[rtrBgpParam.idxSpf]) {
             return;
         }
-        spf.addNextHop(nei.spfMetric, nei.conn.peerRouterID, nei.peerAddr, nei.localIfc, null, null);
+        spf.addNextHop(nei.spfMetric, nei.conn.peerRouterID, nei.peerAddr, nei.localIfc, nei.peerAddr, nei.localOfc);
     }
 
     private void doAdvertNei(tabRoute<addrIP>[] freshly, encTlv tlv, packHolder pck, packHolder hlp, rtrBgpNeigh nei) {
@@ -235,6 +271,18 @@ public class rtrBgpSpf {
             }
             doAdvertPfx(freshly, tlv, pck, hlp, ntry);
         }
+        if (!othEnabled) {
+            return;
+        }
+        if (othDefRou) {
+            tabRouteEntry<addrIP> ntry = new tabRouteEntry<addrIP>();
+            ntry.prefix = parent.defaultRoute(true);
+            doAdvertPfx(freshly, tlv, pck, hlp, ntry);
+        }
+        for (int i = 0; i < parent.other.routerRedistedU.size(); i++) {
+            tabRouteEntry<addrIP> ntry = parent.other.routerRedistedU.get(i);
+            doAdvertPfx(freshly, tlv, pck, hlp, ntry);
+        }
     }
 
     /**
@@ -280,10 +328,10 @@ public class rtrBgpSpf {
                     spfLnkst.readSpfLink(spf, tlv, pck, hlp);
                     break;
                 case spfLnkst.nlriTypIpv4:
-                    spfLnkst.readSpfPref(spf, tlv, pck, hlp, rtrBgpAfi.ipv4uni, distance);
+                    spfLnkst.readSpfPref(spf, tlv, pck, hlp, rtrBgpAfi.ipv4uni, !ipv4, distance);
                     break;
                 case spfLnkst.nlriTypIpv6:
-                    spfLnkst.readSpfPref(spf, tlv, pck, hlp, rtrBgpAfi.ipv6uni, distance);
+                    spfLnkst.readSpfPref(spf, tlv, pck, hlp, rtrBgpAfi.ipv6uni, ipv4, distance);
                     break;
             }
         }
@@ -330,6 +378,18 @@ public class rtrBgpSpf {
         parent.computd[rtrBgpParam.idxUni].mergeFrom(tabRoute.addType.altEcmp, routes, tabRouteAttr.distanLim);
         parent.computd[rtrBgpParam.idxMlt].mergeFrom(tabRoute.addType.altEcmp, routes, tabRouteAttr.distanLim);
         parent.routerComputedI = segrouUsd;
+        if (!othEnabled) {
+            return false;
+        }
+        tab1 = spf.getOroutes(parent.other.fwd, null, null, null);
+        tab2 = new tabRoute<addrIP>("routes");
+        tabRoute.addUpdatedTable(tabRoute.addType.ecmp, rtrBgpUtil.sfiUnicast, 0, tab2, tab1, true, othRoumapIn, othRoupolIn, othPrflstIn);
+        parent.other.routerDoAggregates(rtrBgpUtil.sfiUnicast, tab2, tab2, parent.other.fwd.commonLabel, null, 0);
+        tab2.setProto(parent.rouTyp, parent.rtrNum);
+        tab2.preserveTime(parent.other.getDiffMode(), othRoutes);
+        othRoutes = tab2;
+        parent.computd[rtrBgpParam.idxOuni].mergeFrom(tabRoute.addType.altEcmp, othRoutes, tabRouteAttr.distanLim);
+        parent.computd[rtrBgpParam.idxOmlt].mergeFrom(tabRoute.addType.altEcmp, othRoutes, tabRouteAttr.distanLim);
         return false;
     }
 

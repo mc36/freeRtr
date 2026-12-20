@@ -2249,6 +2249,14 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
         l.add(null, false, 3, new int[]{-1}, "<name:rpl>", "name of route policy");
         l.add(null, false, 2, new int[]{3}, "prefix-list", "filter prefixes");
         l.add(null, false, 3, new int[]{-1}, "<name:pl>", "name of prefix list");
+        l.add(null, false, 2, new int[]{-1}, "other-enable", "enable other processing");
+        l.add(null, false, 2, new int[]{-1}, "other-default-originate", "advertise default route");
+        l.add(null, false, 2, new int[]{3}, "other-route-map", "process prefixes");
+        l.add(null, false, 3, new int[]{-1}, "<name:rm>", "name of route map");
+        l.add(null, false, 2, new int[]{3}, "other-route-policy", "process prefixes");
+        l.add(null, false, 3, new int[]{-1}, "<name:rpl>", "name of route policy");
+        l.add(null, false, 2, new int[]{3}, "other-prefix-list", "filter prefixes");
+        l.add(null, false, 3, new int[]{-1}, "<name:pl>", "name of prefix list");
         l.add(null, false, 2, new int[]{-1}, "spf-bidir", "spf bidir check");
         l.add(null, false, 2, new int[]{3, -1}, "spf-topolog", "spf topology logging");
         l.add(null, false, 3, new int[]{3, -1}, "noappear", "exclude node (dis)appearance");
@@ -2765,6 +2773,8 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
             if (s.equals("enable")) {
                 lspf.enabled = !negated;
                 routerIgp = lspf.enabled;
+                lspf.othEnabled &= lspf.enabled;
+                other.routerIgp = lspf.othEnabled;
                 needFull.add(1);
                 compute.wakeup();
                 return false;
@@ -2840,6 +2850,70 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
                     return false;
                 }
                 lspf.roupolIn = ntry.rouplc;
+                needFull.add(1);
+                compute.wakeup();
+                return false;
+            }
+            if (s.equals("other-enable")) {
+                lspf.othEnabled = !negated & lspf.enabled & other.enabled;
+                other.routerIgp = lspf.othEnabled;
+                needFull.add(1);
+                compute.wakeup();
+                return false;
+            }
+            if (s.equals("other-default-originate")) {
+                lspf.othDefRou = !negated;
+                needFull.add(1);
+                compute.wakeup();
+                return false;
+            }
+            if (s.equals("other-prefix-list")) {
+                if (negated) {
+                    lspf.othPrflstIn = null;
+                    needFull.add(1);
+                    compute.wakeup();
+                    return false;
+                }
+                cfgPrfxlst ntry = cfgAll.prfxFind(cmd.word(), false);
+                if (ntry == null) {
+                    cmd.error("no such prefix list");
+                    return false;
+                }
+                lspf.othPrflstIn = ntry.prflst;
+                needFull.add(1);
+                compute.wakeup();
+                return false;
+            }
+            if (s.equals("other-route-map")) {
+                if (negated) {
+                    lspf.othRoumapIn = null;
+                    needFull.add(1);
+                    compute.wakeup();
+                    return false;
+                }
+                cfgRoump ntry = cfgAll.rtmpFind(cmd.word(), false);
+                if (ntry == null) {
+                    cmd.error("no such route map");
+                    return false;
+                }
+                lspf.othRoumapIn = ntry.roumap;
+                needFull.add(1);
+                compute.wakeup();
+                return false;
+            }
+            if (s.equals("other-route-policy")) {
+                if (negated) {
+                    lspf.othRoupolIn = null;
+                    needFull.add(1);
+                    compute.wakeup();
+                    return false;
+                }
+                cfgRouplc ntry = cfgAll.rtplFind(cmd.word(), false);
+                if (ntry == null) {
+                    cmd.error("no such route policy");
+                    return false;
+                }
+                lspf.othRoupolIn = ntry.rouplc;
                 needFull.add(1);
                 compute.wakeup();
                 return false;
@@ -4676,10 +4750,15 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
     /**
      * show route
      *
+     * @param oth other
      * @return routes of spf
      */
-    public tabRoute<addrIP> getSpfRoute() {
-        return lspf.routes;
+    public tabRoute<addrIP> getSpfRoute(boolean oth) {
+        if (oth) {
+            return lspf.othRoutes;
+        } else {
+            return lspf.routes;
+        }
     }
 
     /**

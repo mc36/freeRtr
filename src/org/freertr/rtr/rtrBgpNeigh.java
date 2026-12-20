@@ -59,6 +59,11 @@ public class rtrBgpNeigh extends rtrBgpParam implements Comparable<rtrBgpNeigh>,
     public ipFwdIface localIfc = null;
 
     /**
+     * local other interface
+     */
+    public ipFwdIface localOfc = null;
+
+    /**
      * sending interface
      */
     public ipFwdIface sendingIfc = null;
@@ -409,11 +414,11 @@ public class rtrBgpNeigh extends rtrBgpParam implements Comparable<rtrBgpNeigh>,
     public void updateAddr(ipFwdIface ifc) {
         localIfc = ifc;
         localAddr = ifc.addr.copyBytes();
-        ifc = lower.vrfCore.getOtherIface(lower.fwdCore, localIfc);
-        if (ifc == null) {
+        localOfc = lower.vrfCore.getOtherIface(lower.fwdCore, localIfc);
+        if (localOfc == null) {
             localOddr = localAddr.copyBytes();
         } else {
-            localOddr = ifc.addr.copyBytes();
+            localOddr = localOfc.addr.copyBytes();
         }
         if (!fallOver) {
             return;

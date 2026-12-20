@@ -901,9 +901,10 @@ public class spfLnkst {
      * @param pck packet to use
      * @param hlp helper to use
      * @param safi safi to use
+     * @param oth other afi
      * @param dist distance to use
      */
-    public static void readSpfPref(spfCalc<addrIPv4> spf, encTlv tlv, packHolder pck, packHolder hlp, rtrBgpAfi safi, int dist) {
+    public static void readSpfPref(spfCalc<addrIPv4> spf, encTlv tlv, packHolder pck, packHolder hlp, rtrBgpAfi safi, boolean oth, int dist) {
         addrIPv4 loc = findNode(tlv, pck, hlp, typNodeLocal);
         if (loc == null) {
             return;
@@ -922,7 +923,11 @@ public class spfLnkst {
         ntry.best.metric = findInt(tlv, pck, typPrfxMetric);
         ntry.best.tag = findInt(tlv, pck, typIgpTag);
         ntry.best.distance = dist;
-        spf.addPref(loc, ntry, false);
+        if (oth) {
+            spf.addOpref(loc, ntry, false);
+        } else {
+            spf.addPref(loc, ntry, false);
+        }
         if (!findTlv(tlv, pck, typPrfxSid)) {
             ntry.best.segrouIdx = bits.msbGetD(tlv.valDat, 4);
             spf.addSegRouI(loc, ntry.prefix, ntry.best.segrouIdx, 0);

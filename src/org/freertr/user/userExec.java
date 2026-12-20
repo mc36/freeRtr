@@ -1094,6 +1094,10 @@ public class userExec {
         hl.add(null, false, 7, new int[]{-1}, "[addr]", "prefix to view");
         hl.add(null, false, 6, new int[]{7, -1}, "originate", "list of routes originated locally");
         hl.add(null, false, 7, new int[]{-1}, "[addr]", "prefix to view");
+        hl.add(null, false, 6, new int[]{7, -1}, "other-route", "list of other routes in database");
+        hl.add(null, false, 7, new int[]{-1}, "[addr]", "prefix to view");
+        hl.add(null, false, 6, new int[]{7, -1}, "other-originate", "list of other routes originated locally");
+        hl.add(null, false, 7, new int[]{-1}, "[addr]", "prefix to view");
         hl.add(null, false, 5, new int[]{-1}, "statistics", "message statistics");
         hl.add(null, false, 5, new int[]{-1}, "stat-diffs", "statistic differences");
         hl.add(null, false, 5, new int[]{-1}, "attributes", "attribute statistics");
