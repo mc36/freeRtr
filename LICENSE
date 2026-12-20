@@ -1,4 +1,4 @@
-freertr-unified is a derivative collection. It has no single license:
+VixESrtr is a derivative collection. It has no single license:
 each part keeps the license of its origin. See NOTICE for the map and
 LICENSES/ for the full texts.
 
@@ -14,4 +14,5 @@ LICENSES/ for the full texts.
   Files without a header: license not declared, see NOTICE.
 
 New files written for this project (M-PolKA, counters, tools/, Makefile,
-UNIFIED.md): license not decided yet, see NOTICE.
+UNIFIED.md, PRD.md)
+      Apache License 2.0 (LICENSES/Apache-2.0.txt), see NOTICE.

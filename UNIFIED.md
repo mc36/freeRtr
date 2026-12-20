@@ -1,6 +1,6 @@
-# freertr-unified
+# VixESrtr unified tree
 
-Single tree for the freeRtr control plane plus the RARE/P4 dataplanes.
+Single tree for the VixESrtr control plane (based on freeRtr) plus the RARE/P4 dataplanes.
 
 | Piece | Location |
 |---|---|

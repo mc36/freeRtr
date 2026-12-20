@@ -1,6 +1,7 @@
-# freeRouter source tree
+# VixESrtr source tree
 
-freeRouter is a free, open source router process.
+VixESrtr is a free, open source router process.
+it is a fork of [freeRtr](http://www.freertr.org/) by mc36, with the RARE (GEANT) dataplanes in the same tree.
 it speaks routing protocols, and (re)encapsulates packets on interfaces.
 it can export the computed forwarding tables to external dataplanes.
 
@@ -15,9 +16,15 @@ summary of features:
 * misc: acl, qos, nat, pbr, srv6, vrrp, hsrp, inspect, 6to4, rpl, tunnel, vpdn, pcep
 
 
-more about the project at [www.freertr.org](http://www.freertr.org/)
+the source tree of VixESrtr is at [github.com/pinglab-ifes/VixESrtr](https://github.com/pinglab-ifes/VixESrtr)
 
-you can find the same source tree at various locations, normally all should be the same:
+what this fork adds is in [UNIFIED.md](UNIFIED.md), the plans are in [PRD.md](PRD.md), licenses and attribution are in [LICENSE](LICENSE) and [NOTICE](NOTICE)
+
+## upstream freeRtr
+
+more about the upstream project at [www.freertr.org](http://www.freertr.org/)
+
+you can find the upstream source tree, without the changes of this fork, at various locations:
 
 * [sources.freertr.org](http://sources.freertr.org/)
 * [codeberg.org/mc36/freeRtr](http://codeberg.org/mc36/freeRtr)
@@ -142,9 +149,11 @@ to start coding on the project, take a look on the following:
 * in most of the folders there is a class to extend or implment
 * your eyes will bleed because of the mix of c, p4 and java
 
-feel free to reach us on the mailing lists with your patches, ideas, feature requests, etc
+feel free to open an issue or a pull request at [github.com/pinglab-ifes/VixESrtr](https://github.com/pinglab-ifes/VixESrtr) with your patches, ideas, feature requests, etc
 
 ## additional information
+
+these belong to the upstream freeRtr project:
 
 * [freertr@groups.io](mailto:freertr@groups.io)
 * [docs.freertr.org](http://docs.freertr.org/)
