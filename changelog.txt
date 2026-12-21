@@ -19068,3 +19068,6 @@ qc pass: integrated spf bgp stub peer
 qc pass: integrated spf bgp routemap filtering with hop count
 qc pass: integrated spf bgp routepolicy filtering with hop count
 qc pass: redistribution with integrated spf bgp
+---------------------------------- 2026-12-21 14:39:44 26.12.21
+qc pass: redistribution with auto tag
+qc pass: redistribution with auto untag
