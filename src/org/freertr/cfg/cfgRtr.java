@@ -1285,6 +1285,12 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         if (adv.ecmp) {
             a += " ecmp";
         }
+        if (adv.autoTag) {
+            a += " auto-tag";
+        }
+        if (adv.autoUntag) {
+            a += " auto-untag";
+        }
         return a;
     }
 
@@ -1460,6 +1466,14 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
             }
             if (s.equals("ecmp")) {
                 adv.ecmp = true;
+                continue;
+            }
+            if (s.equals("auto-tag")) {
+                adv.autoTag = true;
+                continue;
+            }
+            if (s.equals("auto-untag")) {
+                adv.autoUntag = true;
                 continue;
             }
             if (s.equals("route-map")) {
@@ -2230,6 +2244,8 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         l.add(null, false, p + 1, new int[]{p + 2}, "readvertise", "readvertise one prefix from anywhere");
         l.add(null, false, p + 2, new int[]{p + 3, -1}, "<pref>", "prefix");
         l.add(null, false, p + 3, new int[]{p + 3, -1}, "ecmp", "process ecmp alternatives also");
+        l.add(null, false, p + 3, new int[]{p + 3, -1}, "auto-tag", "set tag from aspath");
+        l.add(null, false, p + 3, new int[]{p + 3, -1}, "auto-untag", "set aspath from tag");
         l.add(null, false, p + 3, new int[]{p + 4}, "route-map", "set properties of advertisement");
         l.add(null, false, p + 4, new int[]{p + 3, -1}, "<name:rm>", "name of route map");
         l.add(null, false, p + 3, new int[]{p + 4}, "route-policy", "set properties of advertisement");

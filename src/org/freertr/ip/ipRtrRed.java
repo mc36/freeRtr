@@ -125,12 +125,14 @@ public class ipRtrRed implements Comparable<ipRtrRed> {
             }
             if (autoUntag) {
                 if (ntry.best.tag != 0) {
+                    ntry = ntry.copyBytes(tabRoute.addType.notyet);
                     ntry.best.pathSeq = smalist.prependLabel(ntry.best.pathSeq, ntry.best.tag);
                 }
             }
             if (autoTag) {
                 int o = ntry.best.asPathEnd();
                 if (o != -1) {
+                    ntry = ntry.copyBytes(tabRoute.addType.notyet);
                     ntry.best.tag = o;
                 }
             }
