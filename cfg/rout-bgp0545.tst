@@ -105,7 +105,7 @@ int eth1
  ipv6 addr 1234:1::3 ffff:ffff::
  exit
 route-policy rm1
- if  asbeg 1234
+ if asbeg 1234
   drop
  else
   pass
