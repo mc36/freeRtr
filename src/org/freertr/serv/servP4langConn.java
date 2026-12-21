@@ -839,9 +839,9 @@ public class servP4langConn implements Runnable {
                     }
                     continue;
                 }
-                res.hwCntr = new counter();
-                res.hwCntr.packRx = bits.str2long(cmd.word());
-                res.hwCntr.byteRx = bits.str2long(cmd.word());
+                res.hwCntrM = new counter();
+                res.hwCntrM.packRx = bits.str2long(cmd.word());
+                res.hwCntrM.byteRx = bits.str2long(cmd.word());
                 continue;
             }
             if (s.equals("nsh_cnt")) {

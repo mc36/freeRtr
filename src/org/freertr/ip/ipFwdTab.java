@@ -1451,6 +1451,7 @@ public class ipFwdTab {
             }
             ntry.cntr = old.cntr;
             ntry.hwCntr = old.hwCntr;
+            ntry.hwCntrM = old.hwCntrM;
         }
         if (lower.optimize) {
             tabC.optimize4lookup();

@@ -44,7 +44,7 @@ struct route6_key {
 };
 
 struct routes_res {
-    __u32 cmd; // 1=route, 2=cpu, 3=mpls1, 4=mpls2, 5=drop, 6=polka, 7=srv6, 8=mysrv4, 9=mysrv6, 10=brsrv
+    __u32 cmd; // 1=route, 2=cpu, 3=mpls1, 4=mpls2, 5=drop, 6=polka (label1 is the version), 7=srv6, 8=mysrv4, 9=mysrv6, 10=brsrv
     __u32 nexthop;
     __u32 label1;
     __u32 label2;
@@ -178,4 +178,41 @@ struct polpol_res {
 struct polidx_key {
     int vrf;
     int idx;
+};
+
+struct polidx_res {
+    __u32 nexthop; // first, p4xdp_krno only has this
+    __u64 pack;
+    __u64 byte;
+};
+
+#define maxMpolka 32
+
+struct mpolka_slot {
+    __u32 vrf;
+    __u32 mask; // bit in the crc result
+    __u32 idx;
+    __u32 nexthop;
+    __u32 dev; // egress ifindex
+};
+
+struct mpolka_tab {
+    __u32 magic1;
+    __u32 magic2;
+    struct mpolka_slot slot[maxMpolka];
+};
+
+// prepended to the replicated packets, removed by mpolka_egress
+struct mpolka_tag {
+    __u32 magic1;
+    __u32 magic2;
+    __u32 vrf;
+    __u32 port;
+    __u32 bits;
+    __u32 seq;
+};
+
+struct mpolka_seq {
+    __u32 seq;
+    __u32 num;
 };

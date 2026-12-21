@@ -38,17 +38,17 @@ public class version {
     /**
      * compile month
      */
-    public final static int month = 11;
+    public final static int month = 12;
 
     /**
      * compile day
      */
-    public final static int day = 16;
+    public final static int day = 20;
 
     /**
      * statement of release
      */
-    public final static String state = "-cur";
+    public final static String state = "-01";
 
     /**
      * url1 of product

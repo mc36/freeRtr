@@ -52,6 +52,11 @@ public class tabIndex<T extends addrType> implements Comparable<tabIndex<T>> {
     public counter hwCntr;
 
     /**
+     * hardware counter of mpolka
+     */
+    public counter hwCntrM;
+
+    /**
      * create entry
      *
      * @param idx index
@@ -272,7 +277,7 @@ public class tabIndex<T extends addrType> implements Comparable<tabIndex<T>> {
      * @return formatted
      */
     public static userFormat formatTable(tabGen<tabIndex<addrIP>> src) {
-        userFormat lst = new userFormat("|", "index|conn|prefix|peers|bytes");
+        userFormat lst = new userFormat("|", "index|conn|prefix|peers|bytes|mpolka");
         for (int i = 0; i < src.size(); i++) {
             tabIndex<addrIP> prf = src.get(i);
             if (prf == null) {
@@ -288,7 +293,11 @@ public class tabIndex<T extends addrType> implements Comparable<tabIndex<T>> {
             if (prf.hwCntr != null) {
                 a = "+" + prf.hwCntr.byteRx;
             }
-            lst.add(prf.index + "|" + prf.conned + "|" + addrPrefix.ip2str(prf.prefix) + "|" + b + "|" + prf.cntr.byteRx + a);
+            String c = "";
+            if (prf.hwCntrM != null) {
+                c = "+" + prf.hwCntrM.byteRx;
+            }
+            lst.add(prf.index + "|" + prf.conned + "|" + addrPrefix.ip2str(prf.prefix) + "|" + b + "|" + prf.cntr.byteRx + a + "|" + c);
         }
         return lst;
     }

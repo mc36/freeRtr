@@ -148,9 +148,53 @@ struct {
 struct {
     __uint(type, BPF_MAP_TYPE_HASH);
     __type(key, struct polidx_key);
-    __type(value, __u32);
+    __type(value, struct polidx_res);
     __uint(max_entries, 512);
 } polidxs SEC(".maps");
+
+
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __type(key, struct polidx_key);
+    __type(value, struct polidx_res);
+    __uint(max_entries, maxMpolka);
+} mpolidxs SEC(".maps");
+
+
+struct {
+    __uint(type, BPF_MAP_TYPE_ARRAY);
+    __type(key, __u32);
+    __type(value, struct mpolka_tab);
+    __uint(max_entries, 1);
+} mpolka_tabs SEC(".maps");
+
+
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
+    __type(key, __u32);
+    __type(value, struct mpolka_seq);
+    __uint(max_entries, maxPorts + 1);
+} mpolka_seqs SEC(".maps");
+
+
+// broadcast group: one entry per mpolka neighbor plus the cpu port
+struct {
+    __uint(type, BPF_MAP_TYPE_DEVMAP);
+    __type(key, __u32);
+    __type(value, struct bpf_devmap_val);
+    __uint(max_entries, maxMpolka + 1);
+} mpolka_devs SEC(".maps");
+
+
+// all the ports plus the cpu port
+// the kernel keeps one egress program per device in a napi poll,
+// so the ordinary redirects must use the same one as the mpolka copies
+struct {
+    __uint(type, BPF_MAP_TYPE_DEVMAP);
+    __type(key, __u32);
+    __type(value, struct bpf_devmap_val);
+    __uint(max_entries, maxPorts + 1);
+} tx_devs SEC(".maps");
 
 
 
@@ -205,7 +249,7 @@ struct {
         bufP = 3 * sizeof(macaddr);                                 \
         revalidatePacket(3 * sizeof(macaddr));                      \
         bufP -= 20;                                                 \
-        bufD[bufP + 0] = 0;                                         \
+        bufD[bufP + 0] = res->label1;                               \
         bufD[bufP + 1] = ttl;                                       \
         put16msb(bufD, bufP + 2, ethtyp);                           \
         __builtin_memcpy(&bufD[bufP + 4], res->srv, 16);            \
@@ -553,7 +597,7 @@ __u32 xdp_router(struct xdp_md *ctx) {
         txport->pack++;
         txport->byte += bufE - bufD;
         if (bpf_xdp_adjust_head(ctx, 4) != 0) goto drop;
-        return bpf_redirect(txport->idx, 0);
+        return bpf_redirect_map(&tx_devs, prt, 0);
     }
     prt = rxport->idx;
 
@@ -952,7 +996,8 @@ nsh_rx:
             bufD[bufP + 1] = ttl;
             crc16calc(tmp, polr->tab, bufD, bufP + 4, 14);
             tmp ^= get16msb(bufD, bufP + 18);
-            if (tmp == 0) {
+            // polka: zero is ours, mpolka: only the lowest bit is ours
+            if (tmp == (bufD[bufP + 0] != 0)) {
                 ethtyp = get16msb(bufD, bufP + 2);
                 bufP += 20;
                 bufP -= 2;
@@ -962,13 +1007,40 @@ nsh_rx:
                 if (bpf_xdp_adjust_head(ctx, bufP) != 0) goto drop;
                 continue;
             }
+            if (bufD[bufP + 0] != 0) goto mpolka_tx;
             u.polk.vrf = vrfk;
             u.polk.idx = tmp;
-            res = bpf_map_lookup_elem(&polidxs, &u.polk);
-            if (res == NULL) goto drop;
+            struct polidx_res *poli = bpf_map_lookup_elem(&polidxs, &u.polk);
+            if (poli == NULL) goto drop;
+            poli->pack++;
+            poli->byte += bufE - bufD;
             ethtyp = ETHERTYPE_POLKA;
-            neik = *res;
+            neik = poli->nexthop;
             goto ethtyp_tx;
+mpolka_tx:
+            {}
+            struct mpolka_tag tag;
+            neik = 0;
+            struct mpolka_tab* mtab = bpf_map_lookup_elem(&mpolka_tabs, &neik);
+            if (mtab == NULL) goto drop;
+            neik = maxPorts;
+            struct mpolka_seq* mseq = bpf_map_lookup_elem(&mpolka_seqs, &neik);
+            if (mseq == NULL) goto drop;
+            mseq->seq++;
+            tag.magic1 = mtab->magic1;
+            tag.magic2 = mtab->magic2;
+            tag.vrf = vrfk;
+            tag.port = prt;
+            tag.bits = tmp;
+            tag.seq = mseq->seq;
+            bufP -= 2;
+            put16msb(bufD, bufP, ETHERTYPE_POLKA);
+            bufP -= sizeof(macaddr) + sizeof(tag);
+            if (bpf_xdp_adjust_head(ctx, (__s32)bufP) != 0) goto drop;
+            revalidatePacket(sizeof(tag) + sizeof(macaddr));
+            __builtin_memcpy(&bufD[0], &tag, sizeof(tag));
+            __builtin_memcpy(&bufD[sizeof(tag)], &macaddr[0], sizeof(macaddr));
+            return bpf_redirect_map(&mpolka_devs, 0, BPF_F_BROADCAST);
         case ETHERTYPE_ROUTEDMAC:
             if (vrfp == NULL) goto drop;
             if (vrfp->cmd != 2) goto drop;
@@ -1310,7 +1382,7 @@ done:
     if (txport == NULL) goto drop;
     txport->pack++;
     txport->byte += bufE - bufD;
-    return bpf_redirect(txport->idx, 0);
+    return bpf_redirect_map(&tx_devs, prt, 0);
 
 punt:
     {}
@@ -1327,7 +1399,126 @@ cpu:
     revalidatePacket(sizeof(macaddr) + 4);
     put32msb(bufD, 0, prt);
     __builtin_memcpy(&bufD[4], &macaddr, sizeof(macaddr));
-    return bpf_redirect(*cpuPort, 0);
+    return bpf_redirect_map(&tx_devs, maxPorts, 0);
 drop:
     return XDP_DROP;
 }
+
+
+// runs once per mpolka copy, right before it leaves on the device
+SEC("xdp/devmap")
+__u32 mpolka_egress(struct xdp_md *ctx) {
+
+    __u8* bufE = (__u8*)(__u64)ctx->data_end;
+    __u8* bufD = (__u8*)(__u64)ctx->data;
+    struct mpolka_tag tag;
+    __u8 macaddr[6 + 6];
+    if ((bufD + sizeof(tag) + sizeof(macaddr) + 2 + 20) > bufE) return XDP_PASS;
+    __builtin_memcpy(&tag, bufD, sizeof(tag));
+
+    __u32 i = 0;
+    struct mpolka_tab* mtab = bpf_map_lookup_elem(&mpolka_tabs, &i);
+    if (mtab == NULL) return XDP_DROP;
+    if (tag.magic1 != mtab->magic1) return XDP_PASS;
+    if (tag.magic2 != mtab->magic2) return XDP_PASS;
+
+    __u32* cpuPort = bpf_map_lookup_elem(&cpu_port, &i);
+    if (cpuPort == NULL) goto drop;
+    __u32 dev = ctx->egress_ifindex;
+    if (dev == *cpuPort) {
+        // replicated and also ours: the controller gets it decapsulated
+        if ((tag.bits & 1) == 0) goto drop;
+        bufD += sizeof(tag);
+        __builtin_memcpy(macaddr, bufD, sizeof(macaddr));
+        i = get16msb(bufD, sizeof(macaddr) + 2 + 2);
+        if (bpf_xdp_adjust_head(ctx, sizeof(tag) + 20 - 4) != 0) goto drop;
+        revalidatePacket(4 + sizeof(macaddr) + 2);
+        put32msb(bufD, 0, tag.port);
+        __builtin_memcpy(&bufD[4], macaddr, sizeof(macaddr));
+        put16msb(bufD, 4 + sizeof(macaddr), i);
+        return XDP_PASS;
+    }
+
+    struct port_res* port = bpf_map_lookup_elem(&rx_ports, &dev);
+    if (port == NULL) goto drop;
+    i = port->idx;
+    struct mpolka_seq* mseq = bpf_map_lookup_elem(&mpolka_seqs, &i);
+    if (mseq == NULL) goto drop;
+    // neighbors on the same device: the nth copy is for the nth of them
+    if (mseq->seq != tag.seq) {
+        mseq->seq = tag.seq;
+        mseq->num = 0;
+    }
+    __u32 skip = mseq->num;
+    mseq->num++;
+
+    struct mpolka_slot* slot = NULL;
+    for (i = 0; i < maxMpolka; i++) {
+        struct mpolka_slot* cur = &mtab->slot[i];
+        if (cur->dev != dev) continue;
+        if (cur->vrf != tag.vrf) continue;
+        if ((cur->mask & tag.bits) == 0) continue;
+        if (skip == 0) {
+            slot = cur;
+            break;
+        }
+        skip--;
+    }
+    if (slot == NULL) goto drop;
+
+    i = slot->nexthop;
+    struct neigh_res* neir = bpf_map_lookup_elem(&neighs, &i);
+    if (neir == NULL) goto drop;
+    struct polidx_key polk;
+    polk.vrf = tag.vrf;
+    polk.idx = slot->idx;
+    struct polidx_res* poli = bpf_map_lookup_elem(&mpolidxs, &polk);
+    if (poli == NULL) goto drop;
+    __u64 size = bufE - bufD - sizeof(tag);
+    poli->pack++;
+    poli->byte += size;
+    neir->pack++;
+    neir->byte += size;
+    __builtin_memcpy(macaddr, neir->macs, sizeof(macaddr));
+    i = neir->port;
+    struct vrfp_res* vrfp = bpf_map_lookup_elem(&vrf_port, &i);
+    if (vrfp != NULL) {
+        vrfp->packTx++;
+        vrfp->byteTx += size;
+    }
+    struct vlan_res* vlnr = bpf_map_lookup_elem(&vlan_out, &i);
+    __u32 vlan1 = 0;
+    __u32 vlan2 = 0;
+    if (vlnr != NULL) {
+        vlnr->pack++;
+        vlnr->byte += size;
+        vlan1 = vlnr->vlan;
+        vlan2 = vlnr->vlan2;
+    }
+    if (vlan2 > 0) {
+        if (bpf_xdp_adjust_head(ctx, sizeof(tag) - 8) != 0) goto drop;
+        revalidatePacket(sizeof(macaddr) + 8);
+        put16msb(bufD, sizeof(macaddr) + 0, ETHERTYPE_VLAN);
+        put16msb(bufD, sizeof(macaddr) + 2, vlan2);
+        put16msb(bufD, sizeof(macaddr) + 4, ETHERTYPE_VLAN);
+        put16msb(bufD, sizeof(macaddr) + 6, vlan1);
+    } else if (vlnr != NULL) {
+        if (bpf_xdp_adjust_head(ctx, sizeof(tag) - 4) != 0) goto drop;
+        revalidatePacket(sizeof(macaddr) + 4);
+        put16msb(bufD, sizeof(macaddr) + 0, ETHERTYPE_VLAN);
+        put16msb(bufD, sizeof(macaddr) + 2, vlan1);
+    } else {
+        if (bpf_xdp_adjust_head(ctx, sizeof(tag)) != 0) goto drop;
+        revalidatePacket(sizeof(macaddr));
+    }
+    __builtin_memcpy(bufD, macaddr, sizeof(macaddr));
+    i = port->idx;
+    port = bpf_map_lookup_elem(&tx_ports, &i);
+    if (port == NULL) goto drop;
+    port->pack++;
+    port->byte += bufE - bufD;
+    return XDP_PASS;
+drop:
+    return XDP_DROP;
+}
+

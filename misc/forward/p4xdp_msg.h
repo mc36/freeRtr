@@ -31,6 +31,86 @@ void crc16mktab(int *tab, int poly) {
     }
 }
 
+int setTxDev(int map, __u32 key, int dev, int prog) {
+    if (dev < 1) return bpf_map_delete_elem(map, &key);
+    struct bpf_devmap_val val;
+    memset(&val, 0, sizeof(val));
+    val.ifindex = dev;
+    val.bpf_prog.fd = prog;
+    return bpf_map_update_elem(map, &key, &val, BPF_ANY);
+}
+
+
+int neigh2iface(__u32 hop) {
+    struct neigh_res neir;
+    if (bpf_map_lookup_elem(neighs_fd, &hop, &neir) != 0) return 0;
+    if (neir.cmd != 1) return 0;
+    __u32 prt = neir.port;
+    struct vrfp_res vrfp;
+    if ((bpf_map_lookup_elem(vrf_port_fd, &prt, &vrfp) == 0) && (vrfp.sgtTag != 0)) return 0;
+    struct vlan_res vlnr;
+    if (bpf_map_lookup_elem(vlan_out_fd, &prt, &vlnr) == 0) prt = vlnr.port;
+    if (prt >= dataPorts) return 0;
+    return ifaceId[prt];
+}
+
+
+// rebuilds the replication table: the nth index of a vrf is bit n+1 of the crc
+// shortcut: only ethernet and vlan neighbors get copies, extend mpolka_egress for bundles, sgt and tunnels
+void mpolkaSync() {
+    struct polidx_key keys[maxMpolka];
+    int num = 0;
+    struct polidx_key* prev = NULL;
+    while ((num < maxMpolka) && (bpf_map_get_next_key(mpolidx_fd, prev, &keys[num]) == 0)) {
+        prev = &keys[num];
+        num++;
+    }
+    for (int i = 1; i < num; i++) {
+        struct polidx_key cur = keys[i];
+        int o = i;
+        for (; (o > 0) && ((keys[o - 1].vrf > cur.vrf) || ((keys[o - 1].vrf == cur.vrf) && (keys[o - 1].idx > cur.idx))); o--) keys[o] = keys[o - 1];
+        keys[o] = cur;
+    }
+    int prog = num > 0 ? mpolkaPrg_fd : -1;
+    __u32 bit = 0;
+    for (int i = 0; i < maxMpolka; i++) {
+        struct mpolka_slot* slot = &mpolkaTab.slot[i];
+        memset(slot, 0, sizeof(*slot));
+        if (i >= num) continue;
+        bit = ((i > 0) && (keys[i - 1].vrf == keys[i].vrf)) ? bit + 1 : 1;
+        struct polidx_res poli;
+        if (bpf_map_lookup_elem(mpolidx_fd, &keys[i], &poli) != 0) continue;
+        slot->vrf = keys[i].vrf;
+        slot->idx = keys[i].idx;
+        slot->mask = bit < 16 ? 1 << bit : 0;
+        slot->nexthop = poli.nexthop;
+        slot->dev = neigh2iface(poli.nexthop);
+        if (slot->dev == 0) warn("mpolka neighbor not supported");
+    }
+    if (prog >= 0) for (int i = 0; i <= maxPorts; i++) if ((i < dataPorts) || (i == maxPorts)) {
+        if (setTxDev(txdevs_fd, i, ifaceId[i < dataPorts ? i : cpuPort], prog) != 0) warn("error setting entry");
+    }
+    __u32 zero = 0;
+    if (bpf_map_update_elem(mpolkaTab_fd, &zero, &mpolkaTab, BPF_ANY) != 0) warn("error setting entry");
+    for (int i = 0; i < maxMpolka; i++) setTxDev(mpolkaDev_fd, i, mpolkaTab.slot[i].dev, prog);
+    setTxDev(mpolkaDev_fd, maxMpolka, num > 0 ? ifaceId[cpuPort] : 0, prog);
+}
+
+
+void doStatPolka(FILE *commands, int map, char* name) {
+    struct polidx_key cur;
+    struct polidx_key nxt;
+    struct polidx_res res;
+    if (bpf_map_get_next_key(map, NULL, &nxt) != 0) return;
+    do {
+        cur = nxt;
+        memset(&res, 0, sizeof(res));
+        if (bpf_map_lookup_elem(map, &cur, &res) != 0) continue;
+        fprintf(commands, "%s %i %i %li %li\r\n", name, cur.vrf, cur.idx, (long)res.pack, (long)res.byte);
+    } while (bpf_map_get_next_key(map, &cur, &nxt) == 0);
+}
+
+
 void doStatRound(FILE *commands, int round) {
     __u32 i = 1;
     __u32 o = 10;
@@ -73,6 +153,8 @@ void doStatRound(FILE *commands, int round) {
         if (bpf_map_lookup_elem(labels_fd, &i, labp) != 0) continue;
         fprintf(commands, "mpls_cnt %i %li %li\r\n", i, (long)labp->pack, (long)labp->byte);
     }
+    doStatPolka(commands, polidx_fd, "polka_cnt");
+    if (mpolkaTab_fd >= 0) doStatPolka(commands, mpolidx_fd, "mpolka_cnt");
     fflush(commands);
 }
 
@@ -153,6 +235,8 @@ int doOneCommand(unsigned char* buf) {
     memset(&nshr, 0, sizeof(nshr));
     struct polidx_key polk;
     memset(&polk, 0, sizeof(polk));
+    struct polidx_res poli;
+    memset(&poli, 0, sizeof(poli));
     struct pppoe_key pppoe;
     memset(&pppoe, 0, sizeof(pppoe));
     struct polpol_res polp;
@@ -856,7 +940,7 @@ int doOneCommand(unsigned char* buf) {
         }
         return 0;
     }
-    if (strcmp(arg[0], "polroute4") == 0) {
+    if ((strcmp(arg[0], "polroute4") == 0) || (strcmp(arg[0], "mpolroute4") == 0)) {
         inet_pton(AF_INET, arg[2], buf2);
         rou4.vrf = atoi(arg[6]);
         memcpy(rou4.addr, buf2, sizeof(rou4.addr));
@@ -864,6 +948,7 @@ int doOneCommand(unsigned char* buf) {
         rour.nexthop = atoi(arg[4]);
         str2key(arg[7], rour.srv);
         rour.cmd = 6;
+        rour.label1 = arg[0][0] == 'm';
         if (del == 0) {
             if (bpf_map_delete_elem(route4_fd, &rou4) != 0) warn("error removing entry");
         } else {
@@ -871,7 +956,7 @@ int doOneCommand(unsigned char* buf) {
         }
         return 0;
     }
-    if (strcmp(arg[0], "polroute6") == 0) {
+    if ((strcmp(arg[0], "polroute6") == 0) || (strcmp(arg[0], "mpolroute6") == 0)) {
         inet_pton(AF_INET6, arg[2], buf2);
         rou6.vrf = atoi(arg[6]);
         memcpy(rou6.addr, buf2, sizeof(rou6.addr));
@@ -879,6 +964,7 @@ int doOneCommand(unsigned char* buf) {
         rour.nexthop = atoi(arg[4]);
         str2key(arg[7], rour.srv);
         rour.cmd = 6;
+        rour.label1 = arg[0][0] == 'm';
         if (del == 0) {
             if (bpf_map_delete_elem(route6_fd, &rou6) != 0) warn("error removing entry");
         } else {
@@ -1164,14 +1250,28 @@ int doOneCommand(unsigned char* buf) {
     if (strcmp(arg[0], "polkaidx") == 0) {
         polk.idx = atoi(arg[2]);
         polk.vrf = atoi(arg[3]);
-        o = atoi(arg[4]);
+        poli.nexthop = atoi(arg[4]);
         if (del == 0) {
             if (bpf_map_delete_elem(polidx_fd, &polk) != 0) warn("error removing entry");
         } else {
-            if (bpf_map_update_elem(polidx_fd, &polk, &o, BPF_ANY) != 0) warn("error setting entry");
+            if (bpf_map_update_elem(polidx_fd, &polk, &poli, BPF_ANY) != 0) warn("error setting entry");
         }
         return 0;
     }
+    if (strcmp(arg[0], "mpolkaidx") == 0) {
+        if (mpolkaTab_fd < 0) return 0;
+        polk.idx = atoi(arg[2]);
+        polk.vrf = atoi(arg[3]);
+        poli.nexthop = atoi(arg[4]);
+        if (del == 0) {
+            if (bpf_map_delete_elem(mpolidx_fd, &polk) != 0) warn("error removing entry");
+        } else {
+            if (bpf_map_update_elem(mpolidx_fd, &polk, &poli, BPF_ANY) != 0) warn("error setting entry");
+        }
+        mpolkaSync();
+        return 0;
+    }
+    // mpolkapoly always comes with the same polkapoly, so that table is used for both
     if (strcmp(arg[0], "polkapoly") == 0) {
         i = atoi(arg[2]);
         o = atoi(arg[3]);

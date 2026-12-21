@@ -34,7 +34,10 @@ from ..bf_gbl_env.cst_env import *
 
 MPOLKA_MAX = 8
 MPOLKA_VRF_MAX = 128  # mgid = 0x8000 | vrf<<8 | subset
-MPOLKA_NODE_BASE = 0x800000  # keep away from the (sess<<16)|rid ids of mcast
+# node id = bit31 | (mgid & 0x7fff) << 16 | polka index; mcast uses (sess<<16)|rid
+# with sess < 0x8000, so bit31 keeps them apart.  The index is in the id because
+# the PRE keeps the old rid when a node is modified: a new index is a new node.
+MPOLKA_NODE_BASE = 0x80000000
 
 
 def writeMpolkaIndexRules(self, op_type, idx, vrf, hop):
@@ -89,7 +92,7 @@ def _mpolkaWant(self, vrf):
         mgid = base | subset
         nlist = []
         for p in pos:
-            nid = MPOLKA_NODE_BASE | (mgid << 4) | p
+            nid = MPOLKA_NODE_BASE | ((mgid & 0x7FFF) << 16) | (idxs[p] & 0xFFFF)
             nodes[nid] = (idxs[p], self.hairpin2recirc(self.mpolka_nhp[hops[p]]))
             nlist.append(nid)
         mgids[mgid] = tuple(nlist)

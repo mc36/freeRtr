@@ -24,8 +24,18 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
                            inout egress_intrinsic_metadata_for_deparser_t eg_dprsr_md)
 {
 
+#ifdef HAVE_MPOLKA
+    // per replica counter: key (sess, rid); for mpolka rid = polka index
+    DirectCounter< bit<64> > (CounterType_t.PACKETS_AND_BYTES) mpolka_stats;
+    // a direct counter has to run in every action of the table, only the mpolka entries are read
+#define mpolka_count() mpolka_stats.count()
+#else
+#define mpolka_count()
+#endif
+
 #ifdef HAVE_MCAST
     action act_rawip(mac_addr_t dst_mac_addr, mac_addr_t src_mac_addr) {
+        mpolka_count();
         hdr.ethernet.src_mac_addr = src_mac_addr;
         hdr.ethernet.dst_mac_addr = dst_mac_addr;
         eg_md.nexthop_id = 0;
@@ -33,16 +43,9 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
     }
 #endif
 
-#ifdef HAVE_MPOLKA
-    // per replica counter: key (sess, rid); for mpolka rid = polka index
-    DirectCounter< bit<64> > (CounterType_t.PACKETS_AND_BYTES) mpolka_stats;
-#endif
-
 #if defined(HAVE_MCAST) || defined(HAVE_MPOLKA)
     action act_neigh(NextHopId_t nhop) {
-#ifdef HAVE_MPOLKA
-        mpolka_stats.count();
-#endif
+        mpolka_count();
         eg_md.nexthop_id = nhop;
         eg_md.target_id = 0;
     }
@@ -50,6 +53,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
 
 #ifdef HAVE_DUPLAB
     action act_duplab(NextHopId_t hop, label_t label) {
+        mpolka_count();
         hdr.mpls0.label = label;
         eg_md.nexthop_id = hop;
         eg_md.target_id = 0;
@@ -57,6 +61,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
 #endif
 
     action act_drop() {
+        mpolka_count();
         eg_dprsr_md.drop_ctl = 1;
     }
 
@@ -64,6 +69,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
 #ifdef HAVE_DUPLAB
 #ifdef HAVE_MCAST
     action act_encap_ipv4_mpls(NextHopId_t hop, label_t label) {
+        mpolka_count();
         hdr.mpls0.setValid();
         hdr.mpls0.label = label;
         hdr.mpls0.ttl = hdr.ipv4.ttl;
@@ -74,6 +80,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
     }
 
     action act_encap_ipv6_mpls(NextHopId_t hop, label_t label) {
+        mpolka_count();
         hdr.mpls0.setValid();
         hdr.mpls0.label = label;
         hdr.mpls0.ttl = hdr.ipv6.hop_limit;
@@ -84,6 +91,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
     }
 
     action act_decap_mpls_ipv4(label_t label) {
+        mpolka_count();
         //eg_md.need_recir = 1;
         hdr.mpls0.setValid();
         hdr.mpls0.label = label;
@@ -98,6 +106,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
     }
 
     action act_decap_mpls_ipv6(label_t label) {
+        mpolka_count();
         //eg_md.need_recir = 1;
         hdr.mpls0.setValid();
         hdr.mpls0.label = label;
@@ -134,6 +143,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
 
     action act_bier(NextHopId_t hop, label_t label, bit<32>bs0, bit<32>bs1, bit<32>bs2, bit<32>bs3,
                     bit<32>bs4, bit<32>bs5, bit<32>bs6, bit<32>bs7) {
+        mpolka_count();
         and_bier_bs(bs0, bs1, bs2, bs3, bs4, bs5, bs6, bs7);
         hdr.mpls0.label = label;
         eg_md.nexthop_id = hop;
@@ -148,6 +158,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
     action act_encap_ipv4_bier(NextHopId_t hop, label_t label, bit<16> bfir,
                                bit<32>bs0, bit<32>bs1, bit<32>bs2, bit<32>bs3,
                                bit<32>bs4, bit<32>bs5, bit<32>bs6, bit<32>bs7) {
+        mpolka_count();
         hdr.mpls0.setValid();
         hdr.mpls0.label = label;
         hdr.mpls0.ttl = hdr.ipv4.ttl;
@@ -173,6 +184,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
     action act_encap_ipv6_bier(NextHopId_t hop, label_t label, bit<16> bfir,
                                bit<32>bs0, bit<32>bs1, bit<32>bs2, bit<32>bs3,
                                bit<32>bs4, bit<32>bs5, bit<32>bs6, bit<32>bs7) {
+        mpolka_count();
         hdr.mpls0.setValid();
         hdr.mpls0.label = label;
         hdr.mpls0.ttl = hdr.ipv6.hop_limit;
@@ -198,6 +210,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
     action act_encap_vpn4_bier(NextHopId_t hop, label_t label, label_t vpnlab, bit<16> bfir,
                                bit<32>bs0, bit<32>bs1, bit<32>bs2, bit<32>bs3,
                                bit<32>bs4, bit<32>bs5, bit<32>bs6, bit<32>bs7) {
+        mpolka_count();
         hdr.mpls0.setValid();
         hdr.mpls0.label = label;
         hdr.mpls0.ttl = hdr.ipv4.ttl;
@@ -227,6 +240,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
     action act_encap_vpn6_bier(NextHopId_t hop, label_t label, label_t vpnlab, bit<16> bfir,
                                bit<32>bs0, bit<32>bs1, bit<32>bs2, bit<32>bs3,
                                bit<32>bs4, bit<32>bs5, bit<32>bs6, bit<32>bs7) {
+        mpolka_count();
         hdr.mpls0.setValid();
         hdr.mpls0.label = label;
         hdr.mpls0.ttl = hdr.ipv6.hop_limit;
@@ -255,6 +269,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
 
     action act_decap_bier_ipv4(bit<32>bs0, bit<32>bs1, bit<32>bs2, bit<32>bs3,
                                bit<32>bs4, bit<32>bs5, bit<32>bs6, bit<32>bs7) {
+        mpolka_count();
         //eg_md.need_recir = 1;
         and_bier_bs(bs0, bs1, bs2, bs3, bs4, bs5, bs6, bs7);
         hdr.mpls0.setInvalid();
@@ -269,6 +284,7 @@ control EgressControlMcast(inout headers hdr, inout ingress_metadata_t eg_md,
 
     action act_decap_bier_ipv6(bit<32>bs0, bit<32>bs1, bit<32>bs2, bit<32>bs3,
                                bit<32>bs4, bit<32>bs5, bit<32>bs6, bit<32>bs7) {
+        mpolka_count();
         //eg_md.need_recir = 1;
         and_bier_bs(bs0, bs1, bs2, bs3, bs4, bs5, bs6, bs7);
         hdr.mpls0.setInvalid();

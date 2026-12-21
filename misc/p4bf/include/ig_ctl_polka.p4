@@ -52,6 +52,8 @@ control IngressControlPOLKA(
     }
 
     action act_route() {
+        // a direct counter has to run in every action of the table
+        stats.count();
         ig_md.polka_remove = 1;
         ig_md.ethertype = hdr.polka.proto;
     }
@@ -66,7 +68,7 @@ ig_md.polka_next:
         actions = {
             act_forward;
             act_route;
-            NoAction;
+            @defaultonly NoAction;
         }
         size = POLKA_TABLE_SIZE;
         default_action = NoAction();

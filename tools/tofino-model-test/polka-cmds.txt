@@ -1,0 +1,145 @@
+ports_add 1 10 0 0 0
+ports_add 2 10 0 0 0
+ports_add 3 10 0 0 0
+ports_add 4 10 0 0 0
+mtu 4 1500
+portvrf_add 4 1
+mplsttl4_add 4 1
+mplsttl6_add 4 1
+mplspack_add 4 1
+polkapoly_add 4 65537
+mpolkapoly_add 4 65537
+mtu 3 1500
+portvrf_add 3 1
+mplsttl4_add 3 1
+mplsttl6_add 3 1
+mplspack_add 3 1
+polkapoly_add 3 65537
+mpolkapoly_add 3 65537
+mtu 2 1500
+portvrf_add 2 1
+mplsttl4_add 2 1
+mplsttl6_add 2 1
+mplspack_add 2 1
+polkapoly_add 2 65537
+mpolkapoly_add 2 65537
+mtu 1 1500
+portvrf_add 1 1
+mplsttl4_add 1 1
+mplsttl6_add 1 1
+mplspack_add 1 1
+polkapoly_add 1 65537
+mpolkapoly_add 1 65537
+polkaown_add 0 1
+myaddr4_add 224.0.0.0/4 -1 1
+myaddr4_add 255.255.255.255/32 -1 1
+myaddr6_add ff00::/8 -1 1
+myaddr4_add 2.2.2.101/32 -1 1
+myaddr6_add 4321::101/128 -1 1
+mylabel6_add 166204 1
+mylabel4_add 534510 1
+mylabel4_add 559740 1
+mylabel6_add 827606 1
+myaddr4_add 1.1.1.0/24 1 1
+myaddr4_add 1.1.1.1/32 1 1
+myaddr4_add 1.1.2.0/24 2 1
+myaddr4_add 1.1.2.1/32 2 1
+myaddr4_add 1.1.3.0/24 3 1
+myaddr4_add 1.1.3.1/32 3 1
+myaddr4_add 1.1.4.0/24 4 1
+myaddr4_add 1.1.4.1/32 4 1
+myaddr6_add 1234:1::/32 1 1
+myaddr6_add 1234:1::1/128 1 1
+myaddr6_add 1234:2::/32 2 1
+myaddr6_add 1234:2::1/128 2 1
+myaddr6_add 1234:3::/32 3 1
+myaddr6_add 1234:3::1/128 3 1
+myaddr6_add 1234:4::/32 4 1
+myaddr6_add 1234:4::1/128 4 1
+myaddr6_add fe80::/64 4 1
+neigh4_add 1 1.1.4.2 00:00:00:00:66:66 1 00:5c:4c:57:6f:4c 4
+nhop2port_add 1 4 4
+neigh6_add 2 fe80::200:ff:fe00:3333 00:00:00:00:33:33 1 00:7d:5b:4b:7b:2d 1
+nhop2port_add 2 1 1
+neigh4_add 3 1.1.3.2 00:00:00:00:55:55 1 00:40:55:14:34:2e 3
+nhop2port_add 3 3 3
+neigh4_add 4 1.1.1.2 00:00:00:00:33:33 1 00:7d:5b:4b:7b:2d 1
+nhop2port_add 4 1 1
+neigh6_add 5 fe80::200:ff:fe00:5555 00:00:00:00:55:55 1 00:40:55:14:34:2e 3
+nhop2port_add 5 3 3
+neigh4_add 6 1.1.2.2 00:00:00:00:44:44 1 00:45:77:5f:6d:07 2
+nhop2port_add 6 2 2
+labroute4_add 2.2.2.106/32 1 1.1.4.2 1 83186
+labroute4_add 3.3.3.0/30 1 1.1.4.2 1 83186
+polkaidx_add 6 1 1
+mpolkaidx_add 6 1 1
+label4_add 179295 1 1.1.4.2 83186
+label4_add 534515 1 1.1.4.2 83186
+label4_add 639019 1 1.1.4.2 83186
+label4_add 767511 1 1.1.4.2 0
+neigh6_add 7 fe80::200:ff:fe00:6666 00:00:00:00:66:66 1 00:5c:4c:57:6f:4c 4
+nhop2port_add 7 4 4
+neigh6_add 8 fe80::200:ff:fe00:4444 00:00:00:00:44:44 1 00:45:77:5f:6d:07 2
+nhop2port_add 8 2 2
+neigh6_add 9 1234:1::2 00:00:00:00:33:33 1 00:7d:5b:4b:7b:2d 1
+nhop2port_add 9 1 1
+labroute4_add 2.2.2.103/32 4 1.1.1.2 1 99087
+polkaidx_add 3 1 4
+polkaidx_mod 6 1 1
+mpolkaidx_add 3 1 4
+mpolkaidx_mod 6 1 1
+label4_add 10584 4 1.1.1.2 99087
+label4_add 143074 4 1.1.1.2 0
+label4_add 534512 4 1.1.1.2 99087
+neigh6_add 10 1234:3::2 00:00:00:00:55:55 1 00:40:55:14:34:2e 3
+nhop2port_add 10 3 3
+neigh6_add 11 1234:4::2 00:00:00:00:66:66 1 00:5c:4c:57:6f:4c 4
+nhop2port_add 11 4 4
+neigh6_add 12 1234:2::2 00:00:00:00:44:44 1 00:45:77:5f:6d:07 2
+nhop2port_add 12 2 2
+labroute6_add 4321::103/128 9 1234:1::2 1 518901
+polkaidx_add 3 1 9
+mpolkaidx_add 3 1 9
+label6_add 166206 9 1234:1::2 518901
+label6_add 335005 9 1234:1::2 0
+label6_add 831169 9 1234:1::2 518901
+labroute6_add 4321::105/128 10 1234:3::2 1 423955
+polkaidx_mod 3 1 9
+polkaidx_add 5 1 10
+mpolkaidx_mod 3 1 9
+mpolkaidx_add 5 1 10
+label6_add 156787 10 1234:3::2 423955
+label6_add 166208 10 1234:3::2 423955
+label6_add 641128 10 1234:3::2 0
+labroute4_add 2.2.2.105/32 3 1.1.3.2 1 58949
+polkaidx_mod 3 1 4
+polkaidx_add 5 1 3
+mpolkaidx_mod 3 1 4
+mpolkaidx_add 5 1 3
+label4_add 465786 3 1.1.3.2 58949
+label4_add 534514 3 1.1.3.2 58949
+label4_add 876128 3 1.1.3.2 0
+labroute6_add 4321::104/128 12 1234:2::2 1 912030
+polkaidx_add 4 1 12
+polkaidx_mod 5 1 10
+mpolkaidx_add 4 1 12
+mpolkaidx_mod 5 1 10
+label6_add 166207 12 1234:2::2 912030
+label6_add 917398 12 1234:2::2 0
+label6_add 1036521 12 1234:2::2 912030
+labroute6_add 3333::/32 11 1234:4::2 1 967848
+labroute6_add 4321::106/128 11 1234:4::2 1 967848
+polkaidx_mod 4 1 12
+polkaidx_add 6 1 11
+mpolkaidx_mod 4 1 12
+mpolkaidx_add 6 1 11
+label6_add 66958 11 1234:4::2 0
+label6_add 166209 11 1234:4::2 967848
+label6_add 688176 11 1234:4::2 967848
+label6_add 855422 11 1234:4::2 967848
+labroute4_add 2.2.2.104/32 6 1.1.2.2 1 100388
+polkaidx_add 4 1 6
+mpolkaidx_add 4 1 6
+label4_add 125787 6 1.1.2.2 0
+label4_add 375263 6 1.1.2.2 100388
+label4_add 534513 6 1.1.2.2 100388

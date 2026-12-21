@@ -12,6 +12,7 @@
 #include <linux/if_link.h>
 #include <bpf/bpf.h>
 #include <bpf/libbpf.h>
+#include <sys/random.h>
 #include "types.h"
 #include "p4xdp_tab.h"
 
@@ -54,6 +55,12 @@ int polidx_fd;
 int nsh_fd;
 int bridges_fd;
 int cpuPort;
+int txdevs_fd;
+int mpolidx_fd;
+int mpolkaTab_fd; // negative if the kernel code has no mpolka
+int mpolkaDev_fd;
+int mpolkaPrg_fd;
+struct mpolka_tab mpolkaTab;
 
 
 #include "p4xdp_msg.h"
@@ -67,7 +74,9 @@ void doSockLoop() {
     for (;;) {
         memset(&buf, 0, sizeof(buf));
         if (fgets((char*)&buf[0], sizeof(buf), commands) == NULL) break;
+        int resync = (mpolkaTab_fd >= 0) && (mpolkaTab.slot[0].vrf != 0) && ((strncmp((char*)buf, "neigh", 5) == 0) || (strncmp((char*)buf, "portvlan", 8) == 0) || (strncmp((char*)buf, "portqinq", 8) == 0));
         if (doOneCommand(&buf[0]) != 0) break;
+        if (resync) mpolkaSync();
     }
     err("command thread exited");
 }
@@ -78,7 +87,7 @@ void doStatLoop() {
     FILE *commands = fdopen(commandSock, "w");
     if (commands == NULL) err("failed to open file");
     fprintf(commands, "platform p4xdp\r\n");
-    fprintf(commands, "capabilities punting route mpls bundle vlan pppoe eompls bridge vpls evpn hairpin sgt loconn pmtud vrfysrc gre l2tp l3tp gtp nsh polka gretap pppoetap l2tptap l3tptap pckoudp vxlan sreth pwhe pppwhe srv6\r\n");
+    fprintf(commands, "capabilities punting route mpls bundle vlan pppoe eompls bridge vpls evpn hairpin sgt loconn pmtud vrfysrc gre l2tp l3tp gtp nsh polka%s gretap pppoetap l2tptap l3tptap pckoudp vxlan sreth pwhe pppwhe srv6\r\n", mpolkaTab_fd < 0 ? "" : " mpolka");
     for (int i = 0; i < dataPorts; i++) fprintf(commands, "portname %i %s\r\n", i, ifaceName[i]);
     fprintf(commands, "cpuport %i\r\n", cpuPort);
     fprintf(commands, "dynrange 32768 1073741823\r\n");
@@ -230,6 +239,23 @@ int main(int argc, char **argv) {
     if (polidx_fd < 0) err("error finding table");
     nsh_fd = bpf_object__find_map_fd_by_name(bpf_obj, "nshs");
     if (nsh_fd < 0) err("error finding table");
+
+    txdevs_fd = bpf_object__find_map_fd_by_name(bpf_obj, "tx_devs");
+    mpolidx_fd = bpf_object__find_map_fd_by_name(bpf_obj, "mpolidxs");
+    mpolkaTab_fd = bpf_object__find_map_fd_by_name(bpf_obj, "mpolka_tabs");
+    mpolkaDev_fd = bpf_object__find_map_fd_by_name(bpf_obj, "mpolka_devs");
+    if (mpolkaTab_fd >= 0) {
+        mpolkaPrg_fd = bpf_program__fd(bpf_object__find_program_by_name(bpf_obj, "mpolka_egress"));
+        if (mpolkaPrg_fd < 0) err("error finding egress code");
+        // the frames on the wire must not be able to fake the tag
+        if (getrandom(&mpolkaTab, 8, 0) != 8) err("error getting random");
+        __u32 key = 0;
+        if (bpf_map_update_elem(mpolkaTab_fd, &key, &mpolkaTab, BPF_ANY) != 0) err("error setting mpolka");
+    }
+    for (int i = 0; (txdevs_fd >= 0) && (i < dataPorts); i++) {
+        if (setTxDev(txdevs_fd, i, ifaceId[i], -1) != 0) err("error setting txdev");
+    }
+    if ((txdevs_fd >= 0) && (setTxDev(txdevs_fd, maxPorts, ifaceId[cpuPort], -1) != 0)) err("error setting txdev");
 
     for (int i = 0; i < dataPorts; i++) {
         printf("attaching iface %i, prog %i, flag %i...\n", ifaceId[i], prog_fd, bpf_flag);
