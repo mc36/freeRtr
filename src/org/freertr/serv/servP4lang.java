@@ -1,5 +1,6 @@
 package org.freertr.serv;
 
+import java.util.ArrayList;
 import org.freertr.util.keyword;
 import java.util.List;
 import org.freertr.addr.addrIP;
@@ -13,6 +14,7 @@ import org.freertr.cfg.cfgPrfxlst;
 import org.freertr.cfg.cfgRoump;
 import org.freertr.cfg.cfgRouplc;
 import org.freertr.cfg.cfgVrf;
+import org.freertr.enc.encXcvr;
 import org.freertr.ifc.ifcBridge;
 import org.freertr.ifc.ifcBridgeIfc;
 import org.freertr.ifc.ifcDn;
@@ -274,6 +276,21 @@ public class servP4lang extends servGeneric implements prtServS, servGenFwdr, if
      * controller port
      */
     protected int statsPrt;
+
+    /**
+     * controller text
+     */
+    protected List<String> xcvrsTxt;
+
+    /**
+     * controller notifier
+     */
+    protected notifier xcvrsNtf;
+
+    /**
+     * controller port
+     */
+    protected int xcvrsPrt;
 
     /**
      * rounds done
@@ -1376,6 +1393,72 @@ public class servP4lang extends servGeneric implements prtServS, servGenFwdr, if
         for (int i = 0; i < txt.size(); i++) {
             res.add(txt.get(i).replaceAll(" ", "|"));
         }
+        return res;
+    }
+
+    /**
+     * get interfaces show
+     *
+     * @param ifc interface
+     * @param mod mode
+     * @return show
+     */
+    public userFormat getShowXcvr(cfgIfc ifc, String mod) {
+        userFormat res = encXcvr.decode();
+        servP4langIfc ntry = findIfc(ifc);
+        if (ntry == null) {
+            res.add("error|interface not exported");
+            return res;
+        }
+        if (ntry.suppressState()) {
+            res.add("error|not a physical port");
+            return res;
+        }
+        xcvrsTxt = null;
+        xcvrsNtf = new notifier();
+        xcvrsPrt = ntry.id;
+        sendLine("xcvrs " + ntry.id);
+        xcvrsNtf.misleep(10000);
+        List<String> txt = xcvrsTxt;
+        xcvrsTxt = null;
+        xcvrsNtf = null;
+        xcvrsPrt = -4;
+        if (txt == null) {
+            res.add("error|no answer from dataplane");
+            return res;
+        }
+        packHolder buf = new packHolder(true, true);
+        for (int i = 0; i < txt.size(); i++) {
+            cmds cmd = new cmds("hex", txt.get(i).trim());
+            for (;;) {
+                String a = cmd.word();
+                if (a.length() < 1) {
+                    break;
+                }
+                buf.putByte(0, bits.fromHex(a));
+                buf.putSkip(1);
+            }
+            buf.merge2end();
+        }
+        if (buf.dataSize() < 1) {
+            res.add("error|empty answer from dataplane");
+            return res;
+        }
+        if (mod.equals("hex")) {
+            for (int i = 0; i < txt.size(); i++) {
+                res.add("hex|" + txt.get(i));
+            }
+            return res;
+        }
+        if (mod.equals("sfp")) {
+            encXcvr.decodeSfp(res, buf);
+            return res;
+        }
+        if (mod.equals("qsfp")) {
+            encXcvr.decodeQsfp(res, buf);
+            return res;
+        }
+        encXcvr.decodeAuto(res, buf);
         return res;
     }
 

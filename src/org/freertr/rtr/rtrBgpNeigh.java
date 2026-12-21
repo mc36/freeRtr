@@ -49,6 +49,11 @@ public class rtrBgpNeigh extends rtrBgpParam implements Comparable<rtrBgpNeigh>,
     public final addrIP peerAddr;
 
     /**
+     * hidden peer
+     */
+    public boolean hidden = false;
+
+    /**
      * local interface
      */
     public ipFwdIface localIfc = null;
@@ -969,14 +974,14 @@ public class rtrBgpNeigh extends rtrBgpParam implements Comparable<rtrBgpNeigh>,
         }
         acceptd = rtrBgpParam.freshTables();
         if (lower.rpkiR != null) {
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxUni], lower.rpkiA, lower.rpkiP, rpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxMlt], lower.rpkiA, lower.rpkiP, rpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxOuni], lower.rpkiO, lower.rpkiP, rpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxOmlt], lower.rpkiO, lower.rpkiP, rpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxVpnU], lower.rpkiA, lower.rpkiP, vpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxVpnM], lower.rpkiA, lower.rpkiP, vpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxVpoU], lower.rpkiO, lower.rpkiP, vpkiIn);
-            tabRpkiUtil.setValidityTable(localAs, acceptd[rtrBgpParam.idxVpoM], lower.rpkiO, lower.rpkiP, vpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxUni], lower.rpkiA, lower.rpkiP, rpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxMlt], lower.rpkiA, lower.rpkiP, rpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxOuni], lower.rpkiO, lower.rpkiP, rpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxOmlt], lower.rpkiO, lower.rpkiP, rpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxVpnU], lower.rpkiA, lower.rpkiP, vpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxVpnM], lower.rpkiA, lower.rpkiP, vpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxVpoU], lower.rpkiO, lower.rpkiP, vpkiIn);
+            tabRpkiUtil.setValidityTable(localAs, leakRole, acceptd[rtrBgpParam.idxVpoM], lower.rpkiO, lower.rpkiP, vpkiIn);
         }
         for (int idx = 0; idx < addrFams.length; idx++) {
             if (!conn.peerAfis[idx]) {
@@ -1218,7 +1223,7 @@ public class rtrBgpNeigh extends rtrBgpParam implements Comparable<rtrBgpNeigh>,
             case 1:
                 return showSummry1() + "|" + rtrBgpParam.bools2string(conn.peerAfis) + "|" + rtrBgpParam.bools2string(rtrBgpParam.boolsXor(addrFams, conn.peerAfis)) + "|" + rtrBgpParam.bools2string(rtrBgpParam.boolsXor(conn.originalSafiList, conn.peerAfis));
             case 2:
-                return showSummry1() + "|" + groupMember + "|" + socketMode + "|" + bits.timePast(conn.upTime);
+                return showSummry1() + "|" + groupMember + "|" + socketMode + "|" + peerType + "|" + bits.timePast(conn.upTime);
             case 3:
                 return showSummry1() + "|" + reachable + "|" + bits.timePast(reachTim) + "|" + reachNum + "|" + sessNum + "|" + bits.timePast(conn.upTime);
             case 4:
@@ -1373,14 +1378,17 @@ public class rtrBgpNeigh extends rtrBgpParam implements Comparable<rtrBgpNeigh>,
         conn.peerMltLab = stateSet(cmd.word());
         conn.peerDynCap = cmd.word().equals("true");
         conn.peerRouterID = new addrIPv4();
-        if (conn.peerRouterID.fromString(cmd.word())) {
-            pip.setClose();
-            return true;
-        }
         conn.peer32bitAS = true;
         conn.peerRefreshOld = true;
         conn.peerRefreshNew = true;
-        return false;
+        conn.originalSafiList = rtrBgpParam.boolsCopy(conn.peerAfis);
+        conn.originalAddRlist = rtrBgpParam.boolsCopy(conn.addpathRx);
+        conn.originalAddTlist = rtrBgpParam.boolsCopy(conn.addpathTx);
+        if (!conn.peerRouterID.fromString(cmd.word())) {
+            return false;
+        }
+        pip.setClose();
+        return true;
     }
 
 }

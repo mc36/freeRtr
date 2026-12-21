@@ -1094,7 +1094,7 @@ class rtrBgpAttrBfdDisc implements rtrBgpAttr {
         hlp.clear();
         hlp.putCopy(ntry.best.bfdDiscr, 0, 0, ntry.best.bfdDiscr.length);
         hlp.putSkip(ntry.best.bfdDiscr.length);
-        rtrBgpAttr.placeAttrib(spkr, rtrBgpUtil.flagOptional | rtrBgpUtil.flagTransitive, rtrBgpUtil.attrHopCapa, trg, hlp);
+        rtrBgpAttr.placeAttrib(spkr, rtrBgpUtil.flagOptional | rtrBgpUtil.flagTransitive, rtrBgpUtil.attrBfdDisc, trg, hlp);
     }
 
 }
@@ -1112,7 +1112,7 @@ class rtrBgpAttrHopCapa implements rtrBgpAttr {
         hlp.clear();
         hlp.putCopy(ntry.best.hopCapa, 0, 0, ntry.best.hopCapa.length);
         hlp.putSkip(ntry.best.hopCapa.length);
-        rtrBgpAttr.placeAttrib(spkr, rtrBgpUtil.flagOptional | rtrBgpUtil.flagTransitive, rtrBgpUtil.attrBfdDisc, trg, hlp);
+        rtrBgpAttr.placeAttrib(spkr, rtrBgpUtil.flagOptional | rtrBgpUtil.flagTransitive, rtrBgpUtil.attrHopCapa, trg, hlp);
     }
 
 }

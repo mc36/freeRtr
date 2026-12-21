@@ -1,4 +1,4 @@
-description integrated lsrp route filtering with routepolicy
+description integrated lsrp route filtering with routemap
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -6,31 +6,29 @@ int eth1 eth 0000.0000.1111 $1a$ $1b$
 vrf def v1
  rd 1:1
  exit
-route-policy p4
- if network 2.2.2.12/32
-  drop
- else
-  pass
- enif
+route-map p4
+ sequence 10 act deny
+  match network 2.2.2.12/32
+ sequence 20 act perm
+  match network 0.0.0.0/0 le 32
  exit
-route-policy p6
- if network 4321::12/128
-  drop
- else
-  pass
- enif
+route-map p6
+ sequence 10 act deny
+  match network 4321::12/128
+ sequence 20 act perm
+  match network ::/0 le 128
  exit
 router lsrp4 1
  vrf v1
  router 4.4.4.1
- afi-other route-policy p6
+ afi-other route-map p6
  afi-other enable
  afi-other red conn
  exit
 router lsrp6 1
  vrf v1
  router 6.6.6.1
- afi-other route-policy p4
+ afi-other route-map p4
  afi-other enable
  afi-other red conn
  exit

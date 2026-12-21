@@ -406,6 +406,10 @@ public class tabRtrplcN extends tabListingEntry<addrIP> {
          */
         tag,
         /**
+         * hop count
+         */
+        hops,
+        /**
          * local label
          */
         labrem,
@@ -775,6 +779,8 @@ public class tabRtrplcN extends tabListingEntry<addrIP> {
                 return "bandwidth " + intMatch;
             case tag:
                 return "tag " + intMatch;
+            case hops:
+                return "hops " + intMatch;
             case labloc:
                 return "label-local " + intMatch;
             case labrem:
@@ -951,6 +957,8 @@ public class tabRtrplcN extends tabListingEntry<addrIP> {
                 return intMatch.matches(net.best.bandwidth);
             case tag:
                 return intMatch.matches(net.best.tag);
+            case hops:
+                return intMatch.matches(net.best.hops);
             case labloc:
                 if (net.best.labelLoc == null) {
                     return false;

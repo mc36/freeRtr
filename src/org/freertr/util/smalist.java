@@ -1,7 +1,6 @@
 package org.freertr.util;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import org.freertr.pack.packHolder;
 
@@ -128,6 +127,31 @@ public class smalist {
      */
     public void sort() {
         Arrays.sort(lst);
+    }
+
+    /**
+     * deduplicate values
+     */
+    public void uniq() {
+        int p = 0;
+        for (int o = 0; o < lst.length; o++) {
+            int v = lst[o];
+            boolean b = false;
+            for (int i = o + 1; i < lst.length; i++) {
+                b = lst[i] == v;
+                if (b) {
+                    break;
+                }
+            }
+            if (b) {
+                continue;
+            }
+            lst[p] = v;
+            p++;
+        }
+        int[] res = new int[p];
+        System.arraycopy(lst, 0, res, 0, res.length);
+        lst = res;
     }
 
     /**
@@ -301,6 +325,44 @@ public class smalist {
             return 0;
         }
         return src.lst.length;
+    }
+
+    /**
+     * convert tables
+     *
+     * @param src source list
+     * @return converted
+     */
+    public static String list2string(smalist src) {
+        if (src == null) {
+            return "null";
+        }
+        String a = "";
+        if (src.lst.length < 1) {
+            return a;
+        }
+        for (int i = 0; i < src.lst.length; i++) {
+            a += " " + src.lst[i];
+        }
+        return a.substring(1, a.length());
+    }
+
+    /**
+     * convert string to int list
+     *
+     * @param cmd string
+     * @return int list
+     */
+    public static smalist string2list(cmds cmd) {
+        smalist l = new smalist();
+        for (;;) {
+            String a = cmd.word();
+            if (a.length() < 1) {
+                break;
+            }
+            l.add(bits.str2num(a));
+        }
+        return l;
     }
 
 }

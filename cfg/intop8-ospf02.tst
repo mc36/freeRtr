@@ -25,9 +25,11 @@ int eth1
  ipv4 addr 1.1.1.1 255.255.255.0
  ipv6 addr fe80::1 ffff::
  router ospf4 1 ena
+ router ospf4 1 ttl-security 1
  router ospf4 1 net broad
  router ospf4 1 prio 10
  router ospf6 1 ena
+ router ospf6 1 ttl-security 1
  router ospf6 1 net broad
  router ospf6 1 prio 10
  exit

@@ -953,6 +953,9 @@ public class rtrIsisNeigh implements Runnable, rtrBfdClnt, Comparable<rtrIsisNei
                     twm.trg = ifcAddr;
                     twm.doWork();
                     break;
+                case 4:
+                    echoCalc.addValue((int) (lower.referenceBw / iface.iface.lower.getBandwidth()));
+                    break;
             }
             echoTime = tim - 1;
         }

@@ -65,15 +65,19 @@ public class servHttpDirs implements Comparable<servHttpDirs> {
     public String toString() {
         String smi = "" + sizMin;
         String sma = "" + sizMax;
+        String sdi = "" + (sizMax - sizMin);
         String tmi = bits.time2str(cfgAll.timeZoneName, timMin, 3);
         String tma = bits.time2str(cfgAll.timeZoneName, timMax, 3);
+        String tdi = bits.timeDump((timMax - timMin) / 1000);
         if (count < 1) {
             smi = "-";
             sma = "-";
+            sdi = "-";
             tmi = "-";
             tma = "-";
+            tdi = "-";
         }
-        return "<tr><td>" + name + "</td><td>" + count + "</td><td>" + bytes + "</td><td>" + smi + "</td><td>" + sma + "</td><td>" + tmi + "</td><td>" + tma + "</td></tr>\n";
+        return "<tr><td>" + name + "</td><td>" + count + "</td><td>" + bytes + "</td><td>" + smi + "</td><td>" + sma + "</td><td>" + sdi + "</td><td>" + tmi + "</td><td>" + tma + "</td><td>" + tdi + "</td></tr>\n";
     }
 
     /**

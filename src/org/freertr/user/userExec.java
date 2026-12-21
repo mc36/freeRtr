@@ -408,6 +408,8 @@ public class userExec {
         cfgRtr.getRouterList(hl, 5, new int[]{-1}, " to filter");
         cfgRtr.getRouterList(hl, 3, " to filter");
         hl.add(null, false, 6, new int[]{-1}, "<num:rtr>", "process id");
+        hl.add(null, false, 3, new int[]{4}, "tags", "unicast routing table tags");
+        hl.add(null, false, 4, new int[]{-1}, "<name:vrf>", "name of routing table");
         hl.add(null, false, 3, new int[]{4}, "ecmp", "unicast routing table ecmp");
         hl.add(null, false, 4, new int[]{-1}, "<name:vrf>", "name of routing table");
         hl.add(null, false, 3, new int[]{4}, "labels", "unicast routing table labels");
@@ -1174,9 +1176,6 @@ public class userExec {
         hl.add(null, false, 7, new int[]{8, -1}, "[addr]", "prefix to view");
         hl.add(null, false, 8, new int[]{-1}, "[rd]", "route distinguisher");
         hl.add(null, false, 6, new int[]{-1}, "prefix-unused", "list of unused routes");
-        hl.add(null, false, 6, new int[]{7, -1}, "hacked", "list of hacked routes");
-        hl.add(null, false, 7, new int[]{8, -1}, "[addr]", "prefix to view");
-        hl.add(null, false, 8, new int[]{-1}, "[rd]", "route distinguisher");
         hl.add(null, false, 6, new int[]{7, -1}, "changes", "list of changed routes");
         hl.add(null, false, 7, new int[]{8, -1}, "[addr]", "prefix to view");
         hl.add(null, false, 8, new int[]{-1}, "[rd]", "route distinguisher");
@@ -1237,6 +1236,7 @@ public class userExec {
         hl.add(null, false, 6, new int[]{7}, "pathsat", "paths around asn");
         hl.add(null, false, 7, new int[]{-1}, "<num>", "asn to look for");
         hl.add(null, false, 6, new int[]{-1}, "pathstat", "path length statistics");
+        hl.add(null, false, 6, new int[]{-1}, "pathkind", "path kind statistics");
         hl.add(null, false, 6, new int[]{7, -1}, "asinconsistent", "inconsistent advertisements of ases");
         hl.add(null, false, 7, new int[]{-1}, "[str]", "int matcher");
         hl.add(null, false, 6, new int[]{7, -1}, "nhinconsistent", "inconsistent advertisements of next hops");
@@ -1997,6 +1997,12 @@ public class userExec {
         hl.add(null, false, 6, new int[]{-1}, "[addr]", "prefix to view");
         hl.add(null, false, 4, new int[]{5}, "port-counters", "dataplane counters");
         hl.add(null, false, 5, new int[]{-1}, "<name:ifc>", "name of interface");
+        hl.add(null, false, 4, new int[]{5}, "port-xcvrs", "dataplane transceivers");
+        hl.add(null, false, 5, new int[]{6, -1}, "<name:ifc>", "name of interface");
+        hl.add(null, false, 6, new int[]{-1}, "auto", "decode automatically");
+        hl.add(null, false, 6, new int[]{-1}, "hex", "decode as hex dump");
+        hl.add(null, false, 6, new int[]{-1}, "sfp", "decode as sfp");
+        hl.add(null, false, 6, new int[]{-1}, "qsfp", "decode as qsfp");
         hl.add(null, false, 2, new int[]{3, -1}, "stack", "stack protocol information");
         hl.add(cfgAll.dmnStack.listServers(), false, 3, new int[]{4, -1}, "<name:loc>", "server name");
         hl.add(null, false, 4, new int[]{-1}, "dataplanes", "dataplanes");
@@ -3151,6 +3157,8 @@ public class userExec {
         hl.add(null, false, 2, new int[]{3, -1}, "otpurl", "generate password");
         hl.add(null, false, 3, new int[]{3, -1}, "<str>", "encoded string");
         hl.add(null, false, 2, new int[]{3, -1}, "asn1", "decode asn1 encoded bytes");
+        hl.add(null, false, 3, new int[]{3, -1}, "<str>", "parameter");
+        hl.add(null, false, 2, new int[]{3, -1}, "xcvr", "decode xcvr encoded bytes");
         hl.add(null, false, 3, new int[]{3, -1}, "<str>", "parameter");
         hl.add(null, false, 2, new int[]{3, -1}, "base32", "decode base32 encoded bytes");
         hl.add(null, false, 3, new int[]{3, -1}, "<str>", "parameter");

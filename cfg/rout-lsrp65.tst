@@ -1,4 +1,4 @@
-description integrated lsrp with selective bier
+description integrated lsrp with selective sr
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -18,7 +18,7 @@ router lsrp4 1
  vrf v1
  router 4.4.4.1
  suppress
- bier 256 10 0 3
+ segrout 10 0
  afi-other enable
  afi-other red conn
  exit
@@ -26,7 +26,7 @@ router lsrp6 1
  vrf v1
  router 6.6.6.1
  suppress
- bier 256 10 0 3
+ segrout 10 0
  afi-other enable
  afi-other red conn
  exit
@@ -38,8 +38,8 @@ int lo1
  router lsrp4 1 other-ena
  router lsrp6 1 ena
  router lsrp6 1 other-ena
- router lsrp4 1 other-bier 1 3
- router lsrp6 1 other-bier 1 3
+ router lsrp4 1 other-segrou 1
+ router lsrp6 1 other-segrou 1
  exit
 int eth1
  vrf for v1
@@ -52,26 +52,6 @@ int eth1
  router lsrp4 1 other-ena
  router lsrp6 1 ena
  router lsrp6 1 other-ena
- exit
-int tun1
- tun sou lo1
- tun dest 9.9.9.9
- tun doma 2.2.2.3
- tun vrf v1
- tun key 1
- tun mod bier
- vrf for v1
- ipv4 addr 3.3.3.1 255.255.255.252
- exit
-int tun2
- tun sou lo1
- tun dest 9999::9
- tun doma 4321::3
- tun vrf v1
- tun key 1
- tun mod bier
- vrf for v1
- ipv6 addr 4321::1111 ffff:ffff:ffff:ffff:ffff:ffff:ffff:fff0
  exit
 !
 
@@ -94,7 +74,7 @@ router lsrp4 1
  vrf v1
  router 4.4.4.2
  suppress
- bier 256 10 0 3
+ segrout 10 0
  afi-other enable
  afi-other red conn
  exit
@@ -102,7 +82,7 @@ router lsrp6 1
  vrf v1
  router 6.6.6.2
  suppress
- bier 256 10 0 3
+ segrout 10 0
  afi-other enable
  afi-other red conn
  exit
@@ -114,8 +94,8 @@ int lo1
  router lsrp4 1 other-ena
  router lsrp6 1 ena
  router lsrp6 1 other-ena
- router lsrp4 1 other-bier 2 3
- router lsrp6 1 other-bier 2 3
+ router lsrp4 1 other-segrou 2
+ router lsrp6 1 other-segrou 2
  exit
 int eth1
  vrf for v1
@@ -161,7 +141,7 @@ router lsrp4 1
  vrf v1
  router 4.4.4.3
  suppress
- bier 256 10 0 3
+ segrout 10 0
  afi-other enable
  afi-other red conn
  exit
@@ -169,7 +149,7 @@ router lsrp6 1
  vrf v1
  router 6.6.6.3
  suppress
- bier 256 10 0 3
+ segrout 10 0
  afi-other enable
  afi-other red conn
  exit
@@ -181,8 +161,8 @@ int lo1
  router lsrp4 1 other-ena
  router lsrp6 1 ena
  router lsrp6 1 other-ena
- router lsrp4 1 other-bier 3 3
- router lsrp6 1 other-bier 3 3
+ router lsrp4 1 other-segrou 3
+ router lsrp6 1 other-segrou 3
  exit
 int eth1
  vrf for v1
@@ -196,38 +176,21 @@ int eth1
  router lsrp6 1 ena
  router lsrp6 1 other-ena
  exit
-int tun1
- tun sou lo1
- tun dest 9.9.9.9
- tun doma 2.2.2.1
- tun vrf v1
- tun key 3
- tun mod bier
- vrf for v1
- ipv4 addr 3.3.3.2 255.255.255.252
- exit
-int tun2
- tun sou lo1
- tun dest 9999::9
- tun doma 4321::1
- tun vrf v1
- tun key 3
- tun mod bier
- vrf for v1
- ipv6 addr 4321::1112 ffff:ffff:ffff:ffff:ffff:ffff:ffff:fff0
- exit
 !
 
 
-r1 tping 0 20 2.2.2.3 vrf v1 sou lo1
-r3 tping 0 20 2.2.2.1 vrf v1 sou lo1
-r1 tping 0 20 4321::3 vrf v1 sou lo1
-r3 tping 0 20 4321::1 vrf v1 sou lo1
-
-r1 tping 100 20 3.3.3.2 vrf v1
-r1 tping 100 20 4321::1112 vrf v1
-r3 tping 100 20 3.3.3.1 vrf v1
-r3 tping 100 20 4321::1111 vrf v1
+r1 tping 100 20 2.2.2.2 vrf v1 sou lo1
+r1 tping 100 20 2.2.2.3 vrf v1 sou lo1
+r2 tping 100 20 2.2.2.1 vrf v1 sou lo1
+r2 tping 100 20 2.2.2.3 vrf v1 sou lo1
+r3 tping 100 20 2.2.2.1 vrf v1 sou lo1
+r3 tping 100 20 2.2.2.2 vrf v1 sou lo1
+r1 tping 100 20 4321::2 vrf v1 sou lo1
+r1 tping 100 20 4321::3 vrf v1 sou lo1
+r2 tping 100 20 4321::1 vrf v1 sou lo1
+r2 tping 100 20 4321::3 vrf v1 sou lo1
+r3 tping 100 20 4321::1 vrf v1 sou lo1
+r3 tping 100 20 4321::2 vrf v1 sou lo1
 
 r2 output show ipv4 lsrp 1 nei
 r2 output show ipv6 lsrp 1 nei
@@ -237,5 +200,5 @@ r2 output show ipv4 lsrp 1 tre
 r2 output show ipv6 lsrp 1 tre
 r2 output show ipv4 route v1
 r2 output show ipv6 route v1
-r2 output show ipv4 bier v1
-r2 output show ipv6 bier v1
+r2 output show ipv4 segrou v1
+r2 output show ipv6 segrou v1

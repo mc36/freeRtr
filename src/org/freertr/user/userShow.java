@@ -152,6 +152,7 @@ import org.freertr.util.differ;
 import org.freertr.util.history;
 import org.freertr.util.logBuf;
 import org.freertr.util.logger;
+import org.freertr.util.smalist;
 import org.freertr.util.syncInt;
 
 /**
@@ -1611,16 +1612,27 @@ public class userShow {
                 doShowRoutes(null, srv.getShowRou(6, i), 1);
                 return null;
             }
-            if (!a.equals("port-counters")) {
+            if (a.equals("port-counters")) {
+                a = cmd.word();
+                cfgIfc ifc = cfgAll.ifcFind(a, 0);
+                if (ifc == null) {
+                    cmd.error("no such interface");
+                    return null;
+                }
+                rdr.putStrTab(srv.getShowIface(ifc));
                 return null;
             }
-            a = cmd.word();
-            cfgIfc ifc = cfgAll.ifcFind(a, 0);
-            if (ifc == null) {
-                cmd.error("no such interface");
+            if (a.equals("port-xcvrs")) {
+                a = cmd.word();
+                cfgIfc ifc = cfgAll.ifcFind(a, 0);
+                if (ifc == null) {
+                    cmd.error("no such interface");
+                    return null;
+                }
+                a = cmd.word();
+                rdr.putStrTab(srv.getShowXcvr(ifc, a));
                 return null;
             }
-            rdr.putStrTab(srv.getShowIface(ifc));
             return null;
         }
         if (a.equals("stack")) {
@@ -2921,7 +2933,7 @@ public class userShow {
                 return null;
             }
             if (a.equals("counter")) {
-                doShowRouteCount(4);
+                doShowRoutes(4, 6);
                 return null;
             }
             if (a.equals("compress")) {
@@ -2937,11 +2949,11 @@ public class userShow {
                 return null;
             }
             if (a.equals("changes")) {
-                doShowRouteChngs(4);
+                doShowRoutes(4, 10);
                 return null;
             }
             if (a.equals("route")) {
-                doShowRouteUni(4);
+                doShowRoutes(4, 1);
                 return null;
             }
             if (a.equals("hostwatch")) {
@@ -2949,11 +2961,15 @@ public class userShow {
                 return null;
             }
             if (a.equals("ecmp")) {
-                doShowRouteEcmp(4);
+                doShowRoutes(4, 9);
+                return null;
+            }
+            if (a.equals("tags")) {
+                doShowRoutes(4, 15);
                 return null;
             }
             if (a.equals("labels")) {
-                doShowRouteLab(4);
+                doShowRoutes(4, 3);
                 return null;
             }
             if (a.equals("just-network")) {
@@ -3001,7 +3017,7 @@ public class userShow {
                 return null;
             }
             if (a.equals("segrout")) {
-                doShowRouteSR(4);
+                doShowRoutes(4, 7);
                 return null;
             }
             if (a.equals("srindex")) {
@@ -3009,7 +3025,7 @@ public class userShow {
                 return null;
             }
             if (a.equals("bier")) {
-                doShowRouteBR(4);
+                doShowRoutes(4, 8);
                 return null;
             }
             if (a.equals("rpf")) {
@@ -3325,7 +3341,7 @@ public class userShow {
                 return null;
             }
             if (a.equals("counter")) {
-                doShowRouteCount(6);
+                doShowRoutes(6, 6);
                 return null;
             }
             if (a.equals("compress")) {
@@ -3341,11 +3357,11 @@ public class userShow {
                 return null;
             }
             if (a.equals("changes")) {
-                doShowRouteChngs(6);
+                doShowRoutes(6, 10);
                 return null;
             }
             if (a.equals("route")) {
-                doShowRouteUni(6);
+                doShowRoutes(6, 1);
                 return null;
             }
             if (a.equals("hostwatch")) {
@@ -3353,11 +3369,15 @@ public class userShow {
                 return null;
             }
             if (a.equals("ecmp")) {
-                doShowRouteEcmp(6);
+                doShowRoutes(6, 9);
+                return null;
+            }
+            if (a.equals("tags")) {
+                doShowRoutes(6, 15);
                 return null;
             }
             if (a.equals("labels")) {
-                doShowRouteLab(6);
+                doShowRoutes(6, 3);
                 return null;
             }
             if (a.equals("just-network")) {
@@ -3405,7 +3425,7 @@ public class userShow {
                 return null;
             }
             if (a.equals("segrout")) {
-                doShowRouteSR(6);
+                doShowRoutes(6, 7);
                 return null;
             }
             if (a.equals("srindex")) {
@@ -3413,7 +3433,7 @@ public class userShow {
                 return null;
             }
             if (a.equals("bier")) {
-                doShowRouteBR(6);
+                doShowRoutes(6, 8);
                 return null;
             }
             if (a.equals("rpf")) {
@@ -4466,7 +4486,7 @@ public class userShow {
                 return;
             }
             tabRouteAttr<addrIP> ntry = new tabRouteAttr<addrIP>();
-            ntry.pathSeq = tabRouteUtil.string2intList(cmd.getRemaining());
+            ntry.pathSeq = smalist.string2list(cmd);
             int ver;
             if (pfx.network.isIPv4()) {
                 ver = 4;
@@ -4477,7 +4497,7 @@ public class userShow {
             tabGen<tabRpkiAspa> aspas = r.rpki.getFinalTabAspa();
             tabRpkiRoa rv = tabRpkiUtil.lookupRoa(roas, pfx);
             int o = tabRpkiUtil.calcValidityRoa(pfx, ntry, rv);
-            int p = tabRpkiUtil.calcValidityAspa(ntry, aspas, loc);
+            int p = tabRpkiUtil.calcValidityAspa(ntry, aspas, loc, -1);
             cmd.error("asn=" + clntWhois.asn2mixed(loc, true) + " pfx=" + addrPrefix.ip2str(pfx));
             cmd.error("path=" + ntry.asMixedStr());
             cmd.error("roa=" + tabRpkiUtil.validity2string(o) + " aspa=" + tabRpkiUtil.validity2string(p));
@@ -5174,6 +5194,10 @@ public class userShow {
             rdr.putStrTab(r.bgp.getPathAround(idx, bits.str2num(a)));
             return;
         }
+        if (a.equals("pathkind")) {
+            rdr.putStrTab(r.bgp.getPathKind(idx));
+            return;
+        }
         if (a.equals("pathstat")) {
             rdr.putStrTab(r.bgp.getPathStat(idx));
             return;
@@ -5488,12 +5512,6 @@ public class userShow {
             rdr.putStrArr(l);
             return;
         }
-        if (a.equals("hacked")) {
-            String str = cmd.word();
-            String rd = cmd.word();
-            doShowRoutesHacked(str, rd, r.bgp.fwdCore, tab, dsp);
-            return;
-        }
         if (a.equals("database")) {
             doShowRoutes(r.bgp.fwdCore, tab, dsp);
             return;
@@ -5616,7 +5634,7 @@ public class userShow {
                 ntry = ntry.copyBytes(tabRoute.addType.better);
                 tabRpkiRoa rv = tabRpkiUtil.lookupRoa(ro, ntry.prefix);
                 int o = tabRpkiUtil.calcValidityRoa(ntry.prefix, ntry.best, rv);
-                int p = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs);
+                int p = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs, -1);
                 tabRpkiUtil.updateJustValidity(ntry, o, p);
                 res.add(tabRoute.addType.better, ntry, false, false);
             }
@@ -5647,7 +5665,7 @@ public class userShow {
                 o = tabRouteUtil.getValidExtCommRoa(ntry.best.extComm);
                 roaE[o]++;
                 roaV[ntry.best.validRoa]++;
-                o = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs);
+                o = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs, -1);
                 aspaC[o]++;
                 o = tabRouteUtil.getValidExtCommAspa(ntry.best.extComm);
                 aspaE[o]++;
@@ -5676,7 +5694,7 @@ public class userShow {
                 ntry = ntry.copyBytes(tabRoute.addType.better);
                 tabRpkiRoa rv = tabRpkiUtil.lookupRoa(ro, ntry.prefix);
                 int o = tabRpkiUtil.calcValidityRoa(ntry.prefix, ntry.best, rv);
-                int p = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs);
+                int p = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs, -1);
                 tabRpkiUtil.updateJustValidity(ntry, o, p);
                 res.add(tabRoute.addType.better, ntry, false, false);
             }
@@ -5703,7 +5721,7 @@ public class userShow {
                     res.add(tabRoute.addType.better, ntry, false, false);
                     continue;
                 }
-                o = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs);
+                o = tabRpkiUtil.calcValidityAspa(ntry.best, ra, r.bgp.localAs, -1);
                 p = tabRouteUtil.getValidExtCommAspa(ntry.best.extComm);
                 if (o != p) {
                     res.add(tabRoute.addType.better, ntry, false, false);
@@ -5893,14 +5911,6 @@ public class userShow {
         rdr.putStrTab(l);
     }
 
-    private void doShowRouteCount(int ver) {
-        ipFwd fwd = findVrf(ver);
-        if (fwd == null) {
-            return;
-        }
-        doShowRoutes(fwd, fwd.actualU, 6);
-    }
-
     private void doShowHostWatch(int ver) {
         cfgIfc ifc = cfgAll.ifcFind(cmd.word(), 0);
         if (ifc == null) {
@@ -5922,14 +5932,6 @@ public class userShow {
             return;
         }
         rdr.putStrTab(fwd.hostWatch.getShow());
-    }
-
-    private void doShowRouteUni(int ver) {
-        ipFwd fwd = findVrf(ver);
-        if (fwd == null) {
-            return;
-        }
-        doShowRoutes(fwd, fwd.actualU, 1);
     }
 
     private void doShowRouteCompr(int ver) {
@@ -5960,22 +5962,6 @@ public class userShow {
         List<String> res = new ArrayList<String>();
         tabRouteUtil.unusedPrefixes(fwd.actualU, res);
         rdr.putStrArr(res);
-    }
-
-    private void doShowRouteChngs(int ver) {
-        ipFwd fwd = findVrf(ver);
-        if (fwd == null) {
-            return;
-        }
-        doShowRoutes(fwd, fwd.actualU, 10);
-    }
-
-    private void doShowRouteLab(int ver) {
-        ipFwd fwd = findVrf(ver);
-        if (fwd == null) {
-            return;
-        }
-        doShowRoutes(fwd, fwd.actualU, 3);
     }
 
     private void doShowRouteNet(int ver) {
@@ -6082,14 +6068,6 @@ public class userShow {
         doShowRoutes(fwd, res, 1);
     }
 
-    private void doShowRouteEcmp(int ver) {
-        ipFwd fwd = findVrf(ver);
-        if (fwd == null) {
-            return;
-        }
-        doShowRoutes(fwd, fwd.actualU, 9);
-    }
-
     private void doShowPrefLens(int ver) {
         ipFwd fwd = findVrf(ver);
         if (fwd == null) {
@@ -6138,14 +6116,6 @@ public class userShow {
         rdr.putStrTab(rtrLogger.lookupPrefixPaths(fwd.actualU, ipr));
     }
 
-    private void doShowRouteSR(int ver) {
-        ipFwd fwd = findVrf(ver);
-        if (fwd == null) {
-            return;
-        }
-        doShowRoutes(fwd, fwd.actualU, 7);
-    }
-
     private void doShowSRindex(int ver) {
         ipFwd fwd = findVrf(ver);
         if (fwd == null) {
@@ -6153,14 +6123,6 @@ public class userShow {
         }
         userFormat lst = tabIndex.formatTable(fwd.actualIU);
         rdr.putStrTab(lst);
-    }
-
-    private void doShowRouteBR(int ver) {
-        ipFwd fwd = findVrf(ver);
-        if (fwd == null) {
-            return;
-        }
-        doShowRoutes(fwd, fwd.actualU, 8);
     }
 
     private void doShowRouteMul(int ver) {
@@ -6177,33 +6139,6 @@ public class userShow {
             return;
         }
         doShowRoutes(fwd, fwd.actualF, 5);
-    }
-
-    private void doShowRoutesHacked(String str, String rd, ipFwd fwd, tabRoute<addrIP> tab, int typ) {
-        if (str.length() < 1) {
-            int tabSiz = tab.size();
-            if (tabSiz > 0xffff) {
-                rdr.putStrArr(bits.str2lst(cmds.errbeg + "too big " + tabSiz));
-                return;
-            }
-            userFormat lst = tabRoute.convertTableFull(tab, typ);
-            if (lst == null) {
-                rdr.putStrArr(bits.str2lst(cmds.errbeg + "bad table format"));
-                return;
-            }
-            List<String> res = lst.formatAll(cmd.pipe.settingsGet(pipeSetting.tabMod, userFormat.tableMode.normal));
-            res = enc7bit.toHackedLst(res);
-            rdr.putStrArr(res);
-            return;
-        }
-        rdr.putStrArr(bits.str2lst(cmds.errbeg + "looking up" + " pfx=" + str + " rd=" + rd + " on len=" + tab.size()));
-        List<String> res = doShowRouteDetail("hckd-", str, rd, fwd, tab);
-        if (res == null) {
-            rdr.putStrArr(bits.str2lst(cmds.errbeg + "no such prefix"));
-            return;
-        }
-        res = enc7bit.toHackedLst(res);
-        rdr.putStrArr(res);
     }
 
     private tabRouteEntry<addrIP> doFindOneRoute(String str, String rd, tabRoute<addrIP> tab) {
@@ -6313,6 +6248,14 @@ public class userShow {
             }
             rdr.resetFilter();
         }
+    }
+
+    private void doShowRoutes(int ver, int typ) {
+        ipFwd fwd = findVrf(ver);
+        if (fwd == null) {
+            return;
+        }
+        doShowRoutes(fwd, fwd.actualU, typ);
     }
 
     private void doShowRoutes(ipFwd fwd, tabRoute<addrIP> tab, int typ) {

@@ -1,6 +1,6 @@
 #!/bin/sh
 stty raw -echo < /dev/tty
-java -cp /nfs/own/web/player mixer \
+java -cp /nfs/web/player mixer \
  5 3 rtp \
  232.2.3.2 10.5.255.1 1236 100 \
  232.2.3.2 10.2.255.1 1234 100 100 \

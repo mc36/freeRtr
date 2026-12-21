@@ -183,6 +183,9 @@ public class servP4langConn implements Runnable {
         lower.statsPrt = -4;
         lower.statsTxt = null;
         lower.statsNtf = null;
+        lower.xcvrsPrt = -4;
+        lower.xcvrsTxt = null;
+        lower.xcvrsNtf = null;
         lower.frontnam.clear();
         lower.fwderrcr.clear();
         lower.autonegs.clear();
@@ -995,6 +998,57 @@ public class servP4langConn implements Runnable {
                     continue;
                 }
                 lower.statsNtf.wakeup();
+                continue;
+            }
+            if (s.equals("xcvrs_beg")) {
+                int i = bits.str2num(cmd.word());
+                if (lower.xcvrsPrt != i) {
+                    if (debugger.servP4langErr) {
+                        logger.debug("got unneeded report: " + cmd.getOriginal());
+                    }
+                    continue;
+                }
+                if (lower.xcvrsTxt != null) {
+                    if (debugger.servP4langErr) {
+                        logger.debug("got unneeded report: " + cmd.getOriginal());
+                    }
+                    continue;
+                }
+                lower.xcvrsTxt = new ArrayList<String>();
+                continue;
+            }
+            if (s.equals("xcvrs_txt")) {
+                int i = bits.str2num(cmd.word());
+                if (lower.xcvrsPrt != i) {
+                    if (debugger.servP4langErr) {
+                        logger.debug("got unneeded report: " + cmd.getOriginal());
+                    }
+                    continue;
+                }
+                if (lower.xcvrsTxt == null) {
+                    if (debugger.servP4langErr) {
+                        logger.debug("got unneeded report: " + cmd.getOriginal());
+                    }
+                    continue;
+                }
+                lower.xcvrsTxt.add(cmd.getRemaining());
+                continue;
+            }
+            if (s.equals("xcvrs_end")) {
+                int i = bits.str2num(cmd.word());
+                if (lower.xcvrsPrt != i) {
+                    if (debugger.servP4langErr) {
+                        logger.debug("got unneeded report: " + cmd.getOriginal());
+                    }
+                    continue;
+                }
+                if (lower.xcvrsNtf == null) {
+                    if (debugger.servP4langErr) {
+                        logger.debug("got unneeded report: " + cmd.getOriginal());
+                    }
+                    continue;
+                }
+                lower.xcvrsNtf.wakeup();
                 continue;
             }
             if (debugger.servP4langErr) {

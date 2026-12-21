@@ -432,7 +432,7 @@ public class secInfoWrk implements Runnable {
             sizeR = rpkiV.size();
             sizeA = aspaV.size();
             rpkiR = tabRpkiUtil.calcValidityRoa(ntry.prefix, ntry.best, tabRpkiUtil.lookupRoa(rpkiV, ntry.prefix));
-            rpkiA = tabRpkiUtil.calcValidityAspa(ntry.best, aspaV, 0);
+            rpkiA = tabRpkiUtil.calcValidityAspa(ntry.best, aspaV, 0, -1);
         } catch (Exception e) {
             logger.traceback(e);
         }

@@ -6,6 +6,7 @@ import java.io.FileOutputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.io.RandomAccessFile;
+import java.security.SecureRandom;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -27,17 +28,21 @@ public class bits {
     private bits() {
     }
 
-    private static Random randomSeed = new Random();
+    private static Random randomSeed = null;
 
-    private static int randomUsed = 0;
+    private static int randomLeft = 0;
 
     private static void randomUpdate() {
-        randomUsed++;
-        if (randomUsed < 10240000) {
+        randomLeft--;
+        if (randomLeft > 0) {
             return;
         }
-        randomUsed = 0;
-        randomSeed = new Random();
+        try {
+            randomSeed = new SecureRandom();
+        } catch (Exception e) {
+            randomSeed = new Random();
+        }
+        randomLeft = 10240000;
     }
 
     /**
@@ -939,6 +944,23 @@ public class bits {
             s = s.toUpperCase();
         }
         return s;
+    }
+
+    /**
+     * convert bit to displayable format
+     *
+     * @param val value to test
+     * @param mask value of bit to test
+     * @param clr clear name of the bit
+     * @param set set name of the bit
+     * @return uppercase name if set, lowercase if not
+     */
+    public static String bit2str(int val, int mask, String clr, String set) {
+        if ((val & mask) == 0) {
+            return clr;
+        } else {
+            return set;
+        }
     }
 
     /**

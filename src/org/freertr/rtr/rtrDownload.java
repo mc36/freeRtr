@@ -230,9 +230,13 @@ public class rtrDownload extends ipRtr {
             if (s == null) {
                 continue;
             }
+            if (s.length() < 1) {
+                continue;
+            }
             cmds cmd = new cmds("dl", s);
             ipFwdRoute red = new ipFwdRoute();
             if (red.fromString(proto, cmd)) {
+                logger.warn("error parsing " + cmd.getOriginal());
                 continue;
             }
             tabRouteEntry<addrIP> ntry = red.getPrefix();
@@ -244,7 +248,7 @@ public class rtrDownload extends ipRtr {
             res.add(tabRoute.addType.better, ntry, false, false);
         }
         routerDoAggregates(rtrBgpUtil.sfiUnicast, res, res, fwdCore.commonLabel, null, 0);
-        if (res.preserveTime(routerComputedU)) {
+        if (res.preserveTime(getDiffMode(), routerComputedU)) {
             return;
         }
         routerComputedU = res;

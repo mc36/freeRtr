@@ -88,6 +88,11 @@ public class rtrRift extends ipRtr implements Runnable {
     public long nodeID;
 
     /**
+     * reference bandwidth
+     */
+    public long referenceBw;
+
+    /**
      * node level
      */
     public int level;
@@ -615,7 +620,7 @@ public class rtrRift extends ipRtr implements Runnable {
         rou = calcSpf(1);
         rou.mergeFrom(tabRoute.addType.ecmp, calcSpf(2), tabRouteAttr.distanLim);
         rou.setProto(routerProtoTyp, routerProcNum);
-        if (rou.preserveTime(routerComputedU)) {
+        if (rou.preserveTime(getDiffMode(), routerComputedU)) {
             return;
         }
         routerComputedU = rou;
@@ -936,6 +941,8 @@ public class rtrRift extends ipRtr implements Runnable {
         l.add(null, false, 2, new int[]{-1}, "<num>", "level");
         l.add(null, false, 1, new int[]{2}, "lifetime", "specify tie lifetime");
         l.add(null, false, 2, new int[]{-1}, "<num>", "ms");
+        l.add(null, false, 1, new int[]{2}, "reference-bw", "reference bandiwdth");
+        l.add(null, false, 2, new int[]{-1}, "<num>", "megabits per second");
         l.add(null, false, 1, new int[]{-1}, "suppress-prefix", "do not advertise interfaces");
         l.add(null, false, 1, new int[]{-1}, "default-originate", "advertise default route");
         l.add(null, false, 1, new int[]{-1}, "spf-bidir", "spf bidir check");
@@ -967,6 +974,7 @@ public class rtrRift extends ipRtr implements Runnable {
      */
     public void routerGetConfig(List<String> l, String beg, int filter) {
         l.add(beg + "router-id " + nodeID);
+        l.add(beg + "reference-bw " + referenceBw / 1000000);
         l.add(beg + "level " + level);
         l.add(beg + "distance " + distance);
         l.add(beg + "lifetime " + lifeTime);
@@ -999,6 +1007,13 @@ public class rtrRift extends ipRtr implements Runnable {
             nodeID = bits.str2long(cmd.word());
             if (negated) {
                 nodeID = 0;
+            }
+            return false;
+        }
+        if (s.equals("reference-bw")) {
+            referenceBw = bits.str2long(cmd.word()) * 1000000;
+            if (negated) {
+                referenceBw = 0;
             }
             return false;
         }

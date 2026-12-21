@@ -279,6 +279,16 @@ int doOneCommand(struct packetContext *ctx, unsigned char* buf) {
     if (strcmp(arg[0], "quit") == 0) {
         return 1;
     }
+    if (strcmp(arg[0], "xcvrs") == 0) {
+        i = atoi(arg[1]);
+        if (i < 0) return 0;
+        if (i >= dataPorts) return 0;
+        portStatsLen = snprintf((char*)&portStatsBuf, 128, "xcvrs_beg %i\r\n", i);
+        snprintf((char*)&buf2, 128, "xcvrs_txt %i ", i);
+        getXcvrs(i, &portStatsBuf[0], &buf2[0], &portStatsLen);
+        portStatsLen += snprintf((char*)&portStatsBuf[portStatsLen], 128, "xcvrs_end %i\r\n", i);
+        return 0;
+    }
     if (strcmp(arg[0], "stats") == 0) {
         i = atoi(arg[1]);
         if (i < 0) return 0;
@@ -552,13 +562,25 @@ int doOneCommand(struct packetContext *ctx, unsigned char* buf) {
     if (strcmp(arg[0], "pmtud4in") == 0) {
         port2vrf_ntry.port = atoi(arg[2]);
         port2vrf_res = port2vrf_init(&port2vrf_ntry);
-        port2vrf_res->pmtud4 = atoi(arg[3]);
+        port2vrf_res->pmtud4in = atoi(arg[3]);
         return 0;
     }
     if (strcmp(arg[0], "pmtud6in") == 0) {
         port2vrf_ntry.port = atoi(arg[2]);
         port2vrf_res = port2vrf_init(&port2vrf_ntry);
-        port2vrf_res->pmtud6 = atoi(arg[3]);
+        port2vrf_res->pmtud6in = atoi(arg[3]);
+        return 0;
+    }
+    if (strcmp(arg[0], "pmtud4out") == 0) {
+        port2vrf_ntry.port = atoi(arg[2]);
+        port2vrf_res = port2vrf_init(&port2vrf_ntry);
+        port2vrf_res->pmtud4out = atoi(arg[3]);
+        return 0;
+    }
+    if (strcmp(arg[0], "pmtud6out") == 0) {
+        port2vrf_ntry.port = atoi(arg[2]);
+        port2vrf_res = port2vrf_init(&port2vrf_ntry);
+        port2vrf_res->pmtud6out = atoi(arg[3]);
         return 0;
     }
     if (strcmp(arg[0], "mplsttl4") == 0) {

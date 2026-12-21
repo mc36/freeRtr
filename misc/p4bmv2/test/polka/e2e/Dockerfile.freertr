@@ -1,0 +1,13 @@
+# freeRtr router for the PolKA end-to-end lab: this checkout's rtr.jar plus
+# rawInt, which bridges each freeRtr interface to a Linux interface.
+FROM gcc:14 AS build
+COPY iface/rawInt.c /src/iface/rawInt.c
+COPY forward/utils.h /src/forward/utils.h
+RUN gcc -O2 -static -o /rawInt.bin /src/iface/rawInt.c -lpthread
+
+FROM eclipse-temurin:25-jre
+RUN apt-get update && apt-get install -y --no-install-recommends iproute2 && rm -rf /var/lib/apt/lists/*
+COPY --from=build /rawInt.bin /opt/freertr/rawInt.bin
+COPY rtr.jar /opt/freertr/rtr.jar
+COPY freertr-entry.sh /opt/freertr/entry.sh
+ENTRYPOINT ["/opt/freertr/entry.sh"]

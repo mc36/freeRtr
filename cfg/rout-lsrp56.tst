@@ -1,4 +1,4 @@
-description integrated lsrp route filtering with routemap
+description integrated lsrp route filtering with prefixlist
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -6,31 +6,27 @@ int eth1 eth 0000.0000.1111 $1a$ $1b$
 vrf def v1
  rd 1:1
  exit
-route-map p4
- sequence 10 act deny
-  match network 2.2.2.12/32
- sequence 20 act perm
-  match network 0.0.0.0/0 le 32
+prefix-list p4
+ sequence 10 deny 2.2.2.12/32
+ sequence 20 permit 0.0.0.0/0 le 32
  exit
-route-map p6
- sequence 10 act deny
-  match network 4321::12/128
- sequence 20 act perm
-  match network ::/0 le 128
+prefix-list p6
+ sequence 10 deny 4321::12/128
+ sequence 20 permit ::/0 le 128
  exit
 router lsrp4 1
  vrf v1
  router 4.4.4.1
- afi-other route-map p6
  afi-other enable
  afi-other red conn
+ afi-other prefix-list p6
  exit
 router lsrp6 1
  vrf v1
  router 6.6.6.1
- afi-other route-map p4
  afi-other enable
  afi-other red conn
+ afi-other prefix-list p4
  exit
 int lo0
  vrf for v1

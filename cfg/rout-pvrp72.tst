@@ -1,4 +1,4 @@
-description egress label filtering with integrated pvrp
+description ingress label filtering with integrated pvrp
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -14,6 +14,14 @@ access-list test4
 access-list test6
  deny all 4321:: ffff:: all 4321:: ffff:: all
  permit all any all any all
+ exit
+prefix-list p4
+ sequence 10 deny 2.2.2.3/32
+ sequence 20 permit 0.0.0.0/0 le 32
+ exit
+prefix-list p6
+ sequence 10 deny 4321::3/128
+ sequence 20 permit ::/0 le 128
  exit
 router pvrp4 1
  vrf v1
@@ -45,6 +53,8 @@ int eth1
  router pvrp4 1 other-ena
  router pvrp6 1 ena
  router pvrp6 1 other-ena
+ router pvrp4 1 other-label-in p6
+ router pvrp6 1 other-label-in p4
  exit
 !
 
@@ -62,14 +72,6 @@ access-list test4
 access-list test6
  deny all 4321:: ffff:: all 4321:: ffff:: all
  permit all any all any all
- exit
-prefix-list p4
- sequence 10 deny 2.2.2.3/32
- sequence 20 permit 0.0.0.0/0 le 32
- exit
-prefix-list p6
- sequence 10 deny 4321::3/128
- sequence 20 permit ::/0 le 128
  exit
 router pvrp4 1
  vrf v1
@@ -111,8 +113,6 @@ int eth1
  router pvrp4 1 other-ena
  router pvrp6 1 ena
  router pvrp6 1 other-ena
- router pvrp4 1 other-label-out p6
- router pvrp6 1 other-label-out p4
  exit
 !
 

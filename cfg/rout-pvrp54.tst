@@ -1,4 +1,4 @@
-description pvrp auto summarization
+description pvrp with polka
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -9,48 +9,46 @@ vrf def v1
 router pvrp4 1
  vrf v1
  router 4.4.4.1
+ segrout 10 1
  red conn
  exit
 router pvrp6 1
  vrf v1
  router 6.6.6.1
+ segrout 10 1
  red conn
  exit
-int lo0
+int lo1
  vrf for v1
  ipv4 addr 2.2.2.1 255.255.255.255
  ipv6 addr 4321::1 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
  exit
-int lo1
- vrf for v1
- ipv4 addr 2.2.2.11 255.255.255.255
- ipv6 addr 4321::11 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
- exit
-int lo2
- vrf for v1
- ipv4 addr 2.2.2.21 255.255.255.255
- ipv6 addr 4321::21 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
- exit
-route-map p4
- sequence 10 act deny
-  match network 2.2.2.12/32
- sequence 20 act perm
-  match network 0.0.0.0/0 le 32
- exit
-route-map p6
- sequence 10 act deny
-  match network 4321::12/128
- sequence 20 act perm
-  match network ::/0 le 128
- exit
 int eth1
  vrf for v1
- ipv4 addr 1.1.1.1 255.255.255.252
- ipv6 addr 1234:1::1 ffff:ffff::
+ ipv4 addr 1.1.1.1 255.255.255.0
+ ipv6 addr 1234::1 ffff::
+ mpls enable
+ polka enable 1 65536 10
  router pvrp4 1 ena
  router pvrp6 1 ena
- router pvrp4 1 route-map-in p4
- router pvrp6 1 route-map-in p6
+ exit
+interface tun1
+ tunnel vrf v1
+ tunnel source loopback1
+ tunnel destination 2.2.2.3
+ tunnel domain-name 2.2.2.2
+ tunnel mode polka
+ vrf forwarding v1
+ ipv4 address 3.3.3.1 255.255.255.252
+ exit
+interface tun2
+ tunnel vrf v1
+ tunnel source loopback1
+ tunnel destination 4321::3
+ tunnel domain-name 4321::2
+ tunnel mode polka
+ vrf forwarding v1
+ ipv6 address 3333::1 ffff::
  exit
 !
 
@@ -64,31 +62,35 @@ vrf def v1
 router pvrp4 1
  vrf v1
  router 4.4.4.2
- autosumm
+ segrout 10 2
  red conn
  exit
 router pvrp6 1
  vrf v1
  router 6.6.6.2
- autosumm
+ segrout 10 2
  red conn
  exit
-int lo0
+int lo1
  vrf for v1
  ipv4 addr 2.2.2.2 255.255.255.255
  ipv6 addr 4321::2 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
  exit
 int eth1
  vrf for v1
- ipv4 addr 1.1.1.2 255.255.255.252
- ipv6 addr 1234:1::2 ffff:ffff::
+ ipv4 addr 1.1.1.2 255.255.255.0
+ ipv6 addr 1234::2 ffff::
+ mpls enable
+ polka enable 2 65536 10
  router pvrp4 1 ena
  router pvrp6 1 ena
  exit
 int eth2
  vrf for v1
- ipv4 addr 1.1.1.5 255.255.255.252
- ipv6 addr 1234:2::1 ffff:ffff::
+ ipv4 addr 1.1.2.2 255.255.255.0
+ ipv6 addr 1235::2 ffff::
+ mpls enable
+ polka enable 2 65536 10
  router pvrp4 1 ena
  router pvrp6 1 ena
  exit
@@ -103,50 +105,68 @@ vrf def v1
 router pvrp4 1
  vrf v1
  router 4.4.4.3
+ segrout 10 3
  red conn
  exit
 router pvrp6 1
  vrf v1
  router 6.6.6.3
+ segrout 10 3
  red conn
  exit
-int lo0
+int lo1
  vrf for v1
  ipv4 addr 2.2.2.3 255.255.255.255
  ipv6 addr 4321::3 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
  exit
-int lo1
- vrf for v1
- ipv4 addr 2.2.2.12 255.255.255.255
- ipv6 addr 4321::12 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
- exit
-int lo2
- vrf for v1
- ipv4 addr 2.2.2.13 255.255.255.255
- ipv6 addr 4321::13 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
- exit
 int eth1
  vrf for v1
- ipv4 addr 1.1.1.6 255.255.255.252
- ipv6 addr 1234:2::2 ffff:ffff::
+ ipv4 addr 1.1.2.3 255.255.255.0
+ ipv6 addr 1235::3 ffff::
+ mpls enable
+ polka enable 3 65536 10
  router pvrp4 1 ena
  router pvrp6 1 ena
  exit
+interface tun1
+ tunnel vrf v1
+ tunnel source loopback1
+ tunnel destination 2.2.2.1
+ tunnel domain-name 2.2.2.2
+ tunnel mode polka
+ vrf forwarding v1
+ ipv4 address 3.3.3.2 255.255.255.252
+ exit
+interface tun2
+ tunnel vrf v1
+ tunnel source loopback1
+ tunnel destination 4321::1
+ tunnel domain-name 4321::2
+ tunnel mode polka
+ vrf forwarding v1
+ ipv6 address 3333::2 ffff::
+ exit
 !
 
-r1 tping 100 20 2.2.2.2 vrf v1
-r1 tping 100 20 4321::2 vrf v1
-r1 tping 100 20 2.2.2.3 vrf v1
-r1 tping 100 20 4321::3 vrf v1
-r1 tping 100 20 2.2.2.12 vrf v1
-r1 tping 100 20 4321::12 vrf v1
 
-r2 tping 100 20 2.2.2.1 vrf v1
-r2 tping 100 20 4321::1 vrf v1
-r2 tping 100 20 2.2.2.11 vrf v1
-r2 tping 100 20 4321::11 vrf v1
-r2 tping 100 20 2.2.2.21 vrf v1
-r2 tping 100 20 4321::21 vrf v1
+r1 tping 100 20 2.2.2.2 vrf v1 sou lo1
+r1 tping 100 20 2.2.2.3 vrf v1 sou lo1
+r2 tping 100 20 2.2.2.1 vrf v1 sou lo1
+r2 tping 100 20 2.2.2.3 vrf v1 sou lo1
+r3 tping 100 20 2.2.2.1 vrf v1 sou lo1
+r3 tping 100 20 2.2.2.2 vrf v1 sou lo1
+r1 tping 100 20 4321::2 vrf v1 sou lo1
+r1 tping 100 20 4321::3 vrf v1 sou lo1
+r2 tping 100 20 4321::1 vrf v1 sou lo1
+r2 tping 100 20 4321::3 vrf v1 sou lo1
+r3 tping 100 20 4321::1 vrf v1 sou lo1
+r3 tping 100 20 4321::2 vrf v1 sou lo1
+
+r1 tping 100 20 3.3.3.2 vrf v1 sou tun1
+r3 tping 100 20 3.3.3.1 vrf v1 sou tun1
+
+r1 tping 100 20 3333::2 vrf v1 sou tun2
+r3 tping 100 20 3333::1 vrf v1 sou tun2
 
 r2 output show ipv4 pvrp 1 sum
 r2 output show ipv6 pvrp 1 sum

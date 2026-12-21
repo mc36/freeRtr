@@ -1,21 +1,23 @@
-description isis with pmtud
+description integrated isis flexalgo
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
-int eth2 eth 0000.0000.1111 $2a$ $2b$
 !
 vrf def v1
+ rd 1:1
+ exit
+vrf def v2
  rd 1:1
  exit
 router isis4 1
  vrf v1
  net 48.4444.0000.1111.00
  red conn
- exit
-router isis6 1
- vrf v1
- net 48.6666.0000.1111.00
- red conn
+ segrout 10
+ both segrout
+ afi-other enable
+ afi-other red conn
+ flexalgo 128 v2
  exit
 int lo1
  vrf for v1
@@ -25,33 +27,30 @@ int lo1
 int eth1
  vrf for v1
  ipv4 addr 1.1.1.1 255.255.255.0
- router isis4 1 ena
- router isis4 1 ipinfo pmtud 512 1024 666
- exit
-int eth2
- vrf for v1
  ipv6 addr 1234::1 ffff::
- router isis6 1 ena
- router isis6 1 ipinfo pmtud 512 1024 666
+ router isis4 1 ena
+ router isis4 1 other-ena
  exit
 !
 
 addrouter r2
 int eth1 eth 0000.0000.2222 $1b$ $1a$
-int eth2 eth 0000.0000.2222 $2b$ $2a$
 !
 vrf def v1
  rd 1:1
  exit
-router isis4 1
- vrf v1
- net 48.4444.0000.2222.00
- red conn
+vrf def v2
+ rd 1:1
  exit
 router isis6 1
  vrf v1
  net 48.6666.0000.2222.00
  red conn
+ segrout 10
+ both segrout
+ afi-other enable
+ afi-other red conn
+ flexalgo 128 v2
  exit
 int lo1
  vrf for v1
@@ -61,14 +60,9 @@ int lo1
 int eth1
  vrf for v1
  ipv4 addr 1.1.1.2 255.255.255.0
- router isis4 1 ena
- router isis4 1 ipinfo pmtud 512 1024 666
- exit
-int eth2
- vrf for v1
  ipv6 addr 1234::2 ffff::
  router isis6 1 ena
- router isis6 1 ipinfo pmtud 512 1024 666
+ router isis6 1 other-ena
  exit
 !
 
@@ -86,3 +80,5 @@ r2 output show ipv4 isis 1 tre 2
 r2 output show ipv6 isis 1 tre 2
 r2 output show ipv4 route v1
 r2 output show ipv6 route v1
+r2 output show ipv4 route v2
+r2 output show ipv6 route v2

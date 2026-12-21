@@ -1,4 +1,4 @@
-description integrated pvrp unstub interface
+description integrated pvrp stub interface
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -45,14 +45,12 @@ router pvrp4 1
  vrf v1
  router 4.4.4.2
  afi-other enable
- afi-other stub
  afi-other red conn
  exit
 router pvrp6 1
  vrf v1
  router 6.6.6.2
  afi-other enable
- afi-other stub
  afi-other red conn
  exit
 int lo1
@@ -68,8 +66,8 @@ int eth1
  router pvrp4 1 other-ena
  router pvrp6 1 ena
  router pvrp6 1 other-ena
- router pvrp4 1 other-unstub
- router pvrp6 1 other-unstub
+ router pvrp4 1 other-stub
+ router pvrp6 1 other-stub
  exit
 int eth2
  vrf for v1
@@ -79,8 +77,8 @@ int eth2
  router pvrp4 1 other-ena
  router pvrp6 1 ena
  router pvrp6 1 other-ena
- router pvrp4 1 other-unstub
- router pvrp6 1 other-unstub
+ router pvrp4 1 other-stub
+ router pvrp6 1 other-stub
  exit
 !
 
@@ -171,23 +169,23 @@ r2 tping 100 40 4321::3 vrf v1
 r2 tping 100 40 4321::4 vrf v1
 
 r1 tping 100 40 2.2.2.2 vrf v1
-r1 tping 100 40 2.2.2.3 vrf v1
-r1 tping 100 40 2.2.2.4 vrf v1
+r1 tping 0 40 2.2.2.3 vrf v1
+r1 tping 0 40 2.2.2.4 vrf v1
 r1 tping 100 40 4321::2 vrf v1
-r1 tping 100 40 4321::3 vrf v1
-r1 tping 100 40 4321::4 vrf v1
+r1 tping 0 40 4321::3 vrf v1
+r1 tping 0 40 4321::4 vrf v1
 
-r3 tping 100 40 2.2.2.1 vrf v1
+r3 tping 0 40 2.2.2.1 vrf v1
 r3 tping 100 40 2.2.2.2 vrf v1
 r3 tping 100 40 2.2.2.4 vrf v1
-r3 tping 100 40 4321::1 vrf v1
+r3 tping 0 40 4321::1 vrf v1
 r3 tping 100 40 4321::2 vrf v1
 r3 tping 100 40 4321::4 vrf v1
 
-r4 tping 100 40 2.2.2.1 vrf v1
+r4 tping 0 40 2.2.2.1 vrf v1
 r4 tping 100 40 2.2.2.2 vrf v1
 r4 tping 100 40 2.2.2.3 vrf v1
-r4 tping 100 40 4321::1 vrf v1
+r4 tping 0 40 4321::1 vrf v1
 r4 tping 100 40 4321::2 vrf v1
 r4 tping 100 40 4321::3 vrf v1
 

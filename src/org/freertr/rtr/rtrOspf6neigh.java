@@ -835,6 +835,9 @@ public class rtrOspf6neigh implements Runnable, rtrBfdClnt, Comparable<rtrOspf6n
                     twm.trg.fromIPv6addr(peer);
                     twm.doWork();
                     break;
+                case 4:
+                    echoCalc.addValue((int) (lower.referenceBw / iface.iface.lower.getBandwidth()));
+                    break;
             }
             echoTime = tim - 1;
         }

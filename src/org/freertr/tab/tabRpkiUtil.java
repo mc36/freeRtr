@@ -7,6 +7,7 @@ import org.freertr.addr.addrIPv4;
 import org.freertr.addr.addrPrefix;
 import org.freertr.cfg.cfgAll;
 import org.freertr.clnt.clntWhois;
+import org.freertr.rtr.rtrBgpUtil;
 import org.freertr.spf.spfLayout;
 import org.freertr.user.userFormat;
 import org.freertr.util.cmds;
@@ -701,48 +702,75 @@ public class tabRpkiUtil {
      * @param attr attribute to set
      * @param tab provider authorization
      * @param numP local asn
+     * @param role peer role
      * @return calculated value
      */
-    public final static int calcValidityAspa(tabRouteAttr<addrIP> attr, tabGen<tabRpkiAspa> tab, int numP) {
+    public final static int calcValidityAspa(tabRouteAttr<addrIP> attr, tabGen<tabRpkiAspa> tab, int numP, int role) {
         if (attr.pathSeq == null) {
             return 2;
         }
-        tabRpkiAspa resP = lookupAspa(tab, numP);
         int len = attr.pathSeq.size();
+        if (len < 1) {
+            return 2;
+        }
+        tabRpkiAspa resP = lookupAspa(tab, numP);
         int maxUp = len;
         int minUp = len;
         int maxDn = len;
         int minDn = len;
-        for (int i = 0; i < len; i++) {
-            int numC = attr.pathSeq.get(i);
+        int cur = 0;
+        if (resP == null) {
+            numP = attr.pathSeq.get(0);
+            resP = lookupAspa(tab, numP);
+            cur = 1;
+        }
+        for (; cur < len; cur++) {
+            int numC = attr.pathSeq.get(cur);
             if (numC == numP) {
                 continue;
             }
             tabRpkiAspa resC = lookupAspa(tab, numC);
             if (resC == null) {
-                minUp = len - i;
+                minUp = len - cur;
             } else {
                 if (resC.provs.binarySearch(numP) < 0) {
-                    minUp = len - i;
-                    maxUp = len - i;
+                    minUp = len - cur;
+                    maxUp = len - cur;
                 }
             }
             if (resP == null) {
                 if (minDn == len) {
-                    minDn = i;
+                    minDn = cur;
                 }
             } else {
                 if (resP.provs.binarySearch(numC) < 0) {
                     if (minDn == len) {
-                        minDn = i;
+                        minDn = cur;
                     }
                     if (maxDn == len) {
-                        maxDn = i;
+                        maxDn = cur;
                     }
                 }
             }
             numP = numC;
             resP = resC;
+        }
+        switch (role) {
+            case rtrBgpUtil.roleCust:
+            case rtrBgpUtil.roleSrv:
+            case rtrBgpUtil.roleRsc:
+            case rtrBgpUtil.rolePeer:
+                if (maxUp < len) {
+                    return 3;
+                }
+                if (minUp < len) {
+                    return 2;
+                }
+                return 1;
+            case rtrBgpUtil.roleProv:
+                break;
+            default:
+                break;
         }
         if ((maxUp + maxDn) < len) {
             return 3;
@@ -797,12 +825,13 @@ public class tabRpkiUtil {
      * set validity
      *
      * @param asn local asn
+     * @param role peer role
      * @param ntry entry to update
      * @param roas route authorizations
      * @param aspas provider authorizations
      * @param mod mode to use
      */
-    public static void setValidityRoute(int asn, tabRouteEntry<addrIP> ntry, tabGen<tabRpkiRoa> roas, tabGen<tabRpkiAspa> aspas, int mod) {
+    public static void setValidityRoute(int asn, int role, tabRouteEntry<addrIP> ntry, tabGen<tabRpkiRoa> roas, tabGen<tabRpkiAspa> aspas, int mod) {
         switch (mod) {
             case 0:
                 return;
@@ -839,7 +868,7 @@ public class tabRpkiUtil {
             switch (mod) {
                 case 2:
                     int o = calcValidityRoa(ntry.prefix, attr, res);
-                    int p = calcValidityAspa(attr, aspas, asn);
+                    int p = calcValidityAspa(attr, aspas, asn, role);
                     setValidityFixed(attr, o, p);
                     break;
                 case 3:
@@ -849,7 +878,7 @@ public class tabRpkiUtil {
                         o = calcValidityRoa(ntry.prefix, attr, res);
                     }
                     if (p < 1) {
-                        p = calcValidityAspa(attr, aspas, asn);
+                        p = calcValidityAspa(attr, aspas, asn, role);
                     }
                     setValidityFixed(attr, o, p);
                     break;
@@ -864,12 +893,13 @@ public class tabRpkiUtil {
      * set validity
      *
      * @param asn local asn
+     * @param role peer role
      * @param tab table to update
      * @param roas route authorizations
      * @param aspas provider authorizations
      * @param mod rpki mode to use
      */
-    public static void setValidityTable(int asn, tabRoute<addrIP> tab, tabGen<tabRpkiRoa> roas, tabGen<tabRpkiAspa> aspas, int mod) {
+    public static void setValidityTable(int asn, int role, tabRoute<addrIP> tab, tabGen<tabRpkiRoa> roas, tabGen<tabRpkiAspa> aspas, int mod) {
         switch (mod) {
             case 0:
                 return;
@@ -897,7 +927,7 @@ public class tabRpkiUtil {
             if (ntry == null) {
                 continue;
             }
-            setValidityRoute(asn, ntry, roas, aspas, mod);
+            setValidityRoute(asn, role, ntry, roas, aspas, mod);
         }
     }
 

@@ -1243,6 +1243,46 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
         return false;
     }
 
+    /**
+     * host watch change
+     *
+     * @param adr address
+     */
+    public void hostWatchDel(addrIP adr) {
+        rtrBgpNeigh ntry = new rtrBgpNeigh(this, adr);
+        ntry = neighs.find(ntry);
+        if (ntry == null) {
+            return;
+        }
+        if (!ntry.hidden) {
+            return;
+        }
+        ntry.stopNow();
+        neighs.del(ntry);
+    }
+
+    /**
+     * host watch change
+     *
+     * @param adr address
+     * @param tmp template
+     */
+    public void hostWatchNew(addrIP adr, String tmp) {
+        rtrBgpTemp t = findTemp(tmp);
+        if (t == null) {
+            return;
+        }
+        rtrBgpNeigh ntry = new rtrBgpNeigh(this, adr);
+        if (neighs.add(ntry) != null) {
+            return;
+        }
+        ntry.hidden = true;
+        ntry.copyFrom(t);
+        ntry.template = t;
+        ntry.updatePeer();
+        ntry.startNow();
+    }
+
     private int countClones(tabGen<rtrBgpNeigh> lst, rtrBgpTemp tmp) {
         int o = 0;
         for (int i = lst.size() - 1; i >= 0; i--) {
@@ -2358,6 +2398,9 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
         for (int i = 0; i < neighs.size(); i++) {
             rtrBgpNeigh nei = neighs.get(i);
             if (nei == null) {
+                continue;
+            }
+            if (nei.hidden) {
                 continue;
             }
             nei.getConfig(l, beg, filter);
@@ -3668,7 +3711,7 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
                 l = new userFormat("|", "neighbor|as|open|norem|noloc");
                 break;
             case 2:
-                l = new userFormat("|", "neighbor|as|group|mode|uptime");
+                l = new userFormat("|", "neighbor|as|group|sock|type|uptime");
                 break;
             case 3:
                 l = new userFormat("|", "neighbor|as|reach|chg|num|sess|uptime");
@@ -4272,6 +4315,27 @@ public class rtrBgp extends ipRtr implements prtServS, Runnable, prtRedunClnt {
         }
         for (int i = 0; i < lstnNei.size(); i++) {
             rtrBgpDump.updatePathContain(asn, res, lstnNei.get(i), idx);
+        }
+        userFormat lst = new userFormat("|", "count|path");
+        for (int i = 0; i < res.size(); i++) {
+            lst.add(res.get(i).dumpContain());
+        }
+        return lst;
+    }
+
+    /**
+     * as path statistics
+     *
+     * @param idx safi to query
+     * @return text
+     */
+    public userFormat getPathKind(int idx) {
+        tabGen<rtrBgpFlapLst> res = new tabGen<rtrBgpFlapLst>();
+        for (int i = 0; i < neighs.size(); i++) {
+            rtrBgpDump.updatePathKind(res, neighs.get(i), idx);
+        }
+        for (int i = 0; i < lstnNei.size(); i++) {
+            rtrBgpDump.updatePathKind(res, lstnNei.get(i), idx);
         }
         userFormat lst = new userFormat("|", "count|path");
         for (int i = 0; i < res.size(); i++) {

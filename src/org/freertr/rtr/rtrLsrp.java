@@ -104,6 +104,11 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
     public addrIPv4 routerID;
 
     /**
+     * reference bandwidth
+     */
+    public long referenceBw;
+
+    /**
      * ha mode
      */
     public boolean haMode;
@@ -1034,9 +1039,9 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
         lastSpf = spf;
         tab2.setProto(routerProtoTyp, routerProcNum);
         tab3.setProto(routerProtoTyp, routerProcNum);
-        boolean same = tab2.preserveTime(routerComputedU);
+        boolean same = tab2.preserveTime(getDiffMode(), routerComputedU);
         same &= !tabIndex.compareTables(routerComputedI, segrouUsd);
-        same &= tab3.preserveTime(other.routerComputedU);
+        same &= tab3.preserveTime(other.getDiffMode(), other.routerComputedU);
         if (same) {
             return;
         }
@@ -1176,6 +1181,8 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
         l.add(null, false, 1, new int[]{-1}, "ha-mode", "save state");
         l.add(null, false, 1, new int[]{-1}, "stub", "stub router");
         l.add(null, false, 1, new int[]{-1}, "suppress-prefix", "do not advertise interfaces");
+        l.add(null, false, 1, new int[]{2}, "reference-bw", "reference bandiwdth");
+        l.add(null, false, 2, new int[]{-1}, "<num>", "megabits per second");
         l.add(null, false, 1, new int[]{2}, "segrout", "segment routing parameters");
         l.add(null, false, 2, new int[]{3}, "<num>", "maximum index");
         l.add(null, false, 3, new int[]{4, -1}, "<num>", "this node index");
@@ -1223,6 +1230,7 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
         l.add(beg + "distance " + distance);
         l.add(beg + "refresh " + refresh);
         l.add(beg + "lifetime " + lifetime);
+        l.add(beg + "reference-bw " + referenceBw / 1000000);
         cmds.cfgLine(l, !haMode, beg, "ha-mode", "");
         l.add(beg + "spf-log " + lastSpf.logSize);
         cmds.cfgLine(l, lastSpf.topoLog.get() == 0, beg, "spf-topolog", lastSpf.getTopoLogMode());
@@ -1396,6 +1404,13 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
             stub = !negated;
             todo.set(0);
             notif.wakeup();
+            return false;
+        }
+        if (s.equals("reference-bw")) {
+            referenceBw = bits.str2long(cmd.word()) * 1000000;
+            if (negated) {
+                referenceBw = 0;
+            }
             return false;
         }
         if (s.equals("suppress-prefix")) {

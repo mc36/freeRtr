@@ -6,6 +6,7 @@
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#define ALLOW_EXPERIMENTAL_API
 #include <dpdk/rte_config.h>
 #include <dpdk/rte_common.h>
 #include <dpdk/rte_version.h>
@@ -92,6 +93,25 @@ void getStats(int port, unsigned char*buf, unsigned char*pre, int*len) {
         if (rte_eth_xstats_get_by_id(port, &xstat_id, &xstat_val, 1) != 1) return;
         if (rte_eth_xstats_get_names_by_id(port, &xstat_nam, 1, &xstat_id) != 1) return;
         *len += snprintf((char*)&buf[*len], 128, "%s %s %li\r\n", (char*)pre, xstat_nam.name, (long)xstat_val);
+    }
+}
+
+
+void getXcvrs(int port, unsigned char*buf, unsigned char*pre, int*len) {
+    struct rte_eth_dev_module_info modul;
+    struct rte_dev_eeprom_info eprom;
+    unsigned char data[1024];
+    memset(&data, 0, sizeof(data));
+    if (rte_eth_dev_get_module_info(port, &modul) != 0) return;
+    int size = modul.eeprom_len;
+    if (size < 1) return;
+    if (size > sizeof(data)) size = sizeof(data);
+    eprom.offset = 0;
+    eprom.length = size;
+    eprom.data = &data;
+    if (rte_eth_dev_get_module_eeprom(port, &eprom) != 0) return;
+    for (int i = 0; i < size; i += 16) {
+        *len += snprintf((char*)&buf[*len], 128, "%s %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x\r\n", (char*)pre, data[i+0], data[i+1], data[i+2], data[i+3], data[i+4], data[i+5], data[i+6], data[i+7], data[i+8], data[i+9], data[i+10], data[i+11], data[i+12], data[i+13], data[i+14], data[i+15]);
     }
 }
 

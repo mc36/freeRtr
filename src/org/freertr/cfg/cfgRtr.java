@@ -214,6 +214,7 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         new userFilter("router .*", cmds.tabulator + cmds.negated + cmds.tabulator + "description", null),
         // router rift
         new userFilter("router rift[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "suppress-prefix", null),
+        new userFilter("router rift[46] .*", cmds.tabulator + "reference-bw 0", null),
         new userFilter("router rift[46] .*", cmds.tabulator + "level 24", null),
         new userFilter("router rift[46] .*", cmds.tabulator + "distance 100", null),
         new userFilter("router rift[46] .*", cmds.tabulator + "lifetime 604800000", null),
@@ -227,6 +228,7 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         new userFilter("router rift[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "route-map", null),
         new userFilter("router rift[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "route-policy", null),
         // router pvrp
+        new userFilter("router pvrp[46] .*", cmds.tabulator + "reference-bw 0", null),
         new userFilter("router pvrp[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "suppress-prefix", null),
         new userFilter("router pvrp[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "labels", null),
         new userFilter("router pvrp[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "stub", null),
@@ -239,6 +241,7 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         new userFilter("router pvrp[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "afi-other segrout", null),
         new userFilter("router pvrp[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "afi-other bier", null),
         // router lsrp
+        new userFilter("router lsrp[46] .*", cmds.tabulator + "reference-bw 0", null),
         new userFilter("router lsrp[46] .*", cmds.tabulator + "spf-log 0", null),
         new userFilter("router lsrp[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "spf-topolog", null),
         new userFilter("router lsrp[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "spf-bidir", null),
@@ -281,6 +284,7 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         new userFilter("router rip[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "suppress-prefix", null),
         // router ospf
         new userFilter("router ospf[46] .*", cmds.tabulator + "distance 110 110 110", null),
+        new userFilter("router ospf[46] .*", cmds.tabulator + "reference-bw 0", null),
         new userFilter("router ospf[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "ha-mode", null),
         new userFilter("router ospf[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "segrout", null),
         new userFilter("router ospf[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "bier", null),
@@ -308,6 +312,7 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         new userFilter("router ospf[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "area .* route-policy-into", null),
         // router isis
         new userFilter("router isis[46] .*", cmds.tabulator + "max-area-addrs 3", null),
+        new userFilter("router isis[46] .*", cmds.tabulator + "reference-bw 0", null),
         new userFilter("router isis[46] .*", cmds.tabulator + "distance 115 115", null),
         new userFilter("router isis[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "ha-mode", null),
         new userFilter("router isis[46] .*", cmds.tabulator + cmds.negated + cmds.tabulator + "afi-other enable", null),

@@ -180,6 +180,12 @@ public class playerSong implements Comparator<playerSong> {
                 continue;
             }
             if (a.startsWith("title")) {
+                if (cur.file == null) {
+                    continue;
+                }
+                if (cur.genre == null) {
+                    cur.genre = "";
+                }
                 cur.title = b;
                 res.add(cur);
                 cur = new playerSong();
@@ -223,6 +229,12 @@ public class playerSong implements Comparator<playerSong> {
                 continue;
             }
             if (!a.startsWith("#")) {
+                if (cur.title == null) {
+                    continue;
+                }
+                if (cur.genre == null) {
+                    cur.genre = "";
+                }
                 cur.file = a;
                 res.add(cur);
                 cur = new playerSong();

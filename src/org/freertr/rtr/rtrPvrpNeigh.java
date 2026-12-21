@@ -690,6 +690,9 @@ public class rtrPvrpNeigh implements Runnable, rtrBfdClnt, Comparable<rtrPvrpNei
                         twm.trg = peer;
                         twm.doWork();
                         break;
+                    case 5:
+                        echoCalc.addValue((int) (lower.referenceBw / iface.iface.lower.getBandwidth()));
+                        break;
                 }
                 echoTime = tim - 1;
             }

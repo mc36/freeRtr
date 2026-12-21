@@ -1,0 +1,226 @@
+name: VixESrtr CI
+
+# Build and regression gate for VixESrtr pull requests.
+# Job names are stable: they are used as required status checks on master.
+# Jobs that do not apply to a change are skipped, which counts as passing.
+
+on:
+  push:
+    branches: [ master, 'integration/**' ]
+  pull_request:
+    branches: [ master, 'integration/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vixesrtr-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      java: ${{ steps.diff.outputs.java }}
+      native: ${{ steps.diff.outputs.native }}
+      bmv2: ${{ steps.diff.outputs.bmv2 }}
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Classify changed paths
+      id: diff
+      env:
+        EVENT: ${{ github.event_name }}
+        PR_BASE: ${{ github.event.pull_request.base.sha }}
+        PUSH_BEFORE: ${{ github.event.before }}
+      run: |
+        base=""
+        if [ "$EVENT" = "pull_request" ]; then
+          base="$PR_BASE"
+        elif [ "$EVENT" = "push" ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+          base="$PUSH_BEFORE"
+        fi
+        if [ -z "$base" ] || ! git fetch --no-tags --depth=1 origin "$base"; then
+          echo "No usable base commit; running every job."
+          echo "java=true" >> "$GITHUB_OUTPUT"
+          echo "native=true" >> "$GITHUB_OUTPUT"
+          echo "bmv2=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        files=$(git diff --name-only "$base" HEAD)
+        echo "Changed files:"
+        echo "$files"
+        java=false
+        native=false
+        if echo "$files" | grep -qE '^(src/|cfg/|\.github/workflows/vixesrtr-ci\.yml$)'; then java=true; fi
+        if echo "$files" | grep -qE '^(misc/(forward|iface|native|utils|serial)/|cfg/p4lang|\.github/workflows/vixesrtr-ci\.yml$)'; then native=true; fi
+        bmv2=false
+        if echo "$files" | grep -qE '^(misc/p4bmv2/|cfg/p4lang1\.ini$|\.github/workflows/vixesrtr-ci\.yml$)'; then bmv2=true; fi
+        echo "java=$java" >> "$GITHUB_OUTPUT"
+        echo "native=$native" >> "$GITHUB_OUTPUT"
+        echo "bmv2=$bmv2" >> "$GITHUB_OUTPUT"
+
+  java-build:
+    name: Java build
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Setup java
+      uses: actions/setup-java@v5
+      with:
+        distribution: 'temurin'
+        java-version: '25'
+
+    - name: Compile and package
+      working-directory: src
+      run: |
+        javac --version
+        ./d.sh
+        ./cj.sh
+        ./cp.sh
+        test -s rtr.jar
+        java -Xmx1024m -jar rtr.jar show version number | head -n 1
+
+  selftest-polka:
+    name: PolKA self-tests (Java)
+    needs: [ changes ]
+    if: needs.changes.outputs.java == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Setup java
+      uses: actions/setup-java@v5
+      with:
+        distribution: 'temurin'
+        java-version: '25'
+
+    - name: Build router
+      working-directory: src
+      run: |
+        ./d.sh
+        ./cj.sh
+        ./cp.sh
+
+    - name: Run mpls-polka self-tests
+      working-directory: src
+      run: |
+        # The router console closes its output when stdin reaches EOF, so keep stdin open
+        # with a process substitution (bash does not wait for it once java exits).
+        java -Xmx1024m -jar rtr.jar test tester mpls-polka retry 3 < <(sleep 86400) 2>&1 | tee tester.log
+        ../.github/scripts/tester-result.sh tester.log
+
+  native-build:
+    name: Native dataplane build
+    needs: [ changes ]
+    if: needs.changes.outputs.native == 'true'
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Install native dependencies
+      run: |
+        sudo apt-get -y update
+        sudo apt-get -y install clang llvm libpcap-dev dpdk-dev libbpf-dev libxdp-dev liburing-dev libmnl-dev libssl-dev
+        clang --version
+
+    - name: Build native dataplanes
+      working-directory: misc/native
+      run: ./c.sh
+
+    - name: Check expected binaries
+      run: |
+        # The build scripts continue after a failed compile, so check outputs explicitly.
+        missing=0
+        for f in p4emu.bin p4udp.bin p4dpdk.bin p4xdp_kern.bin p4xdp_user.bin pcapInt.bin; do
+          if [ -s "binTmp/$f" ]; then
+            echo "ok      $f"
+          else
+            echo "MISSING $f"
+            missing=1
+          fi
+        done
+        exit $missing
+
+  selftest-p4emu:
+    name: PolKA dataplane self-tests (p4emu)
+    needs: [ changes ]
+    if: needs.changes.outputs.java == 'true' || needs.changes.outputs.native == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Setup java
+      uses: actions/setup-java@v5
+      with:
+        distribution: 'temurin'
+        java-version: '25'
+
+    - name: Install native dependencies
+      run: |
+        sudo apt-get -y update
+        sudo apt-get -y install clang llvm libpcap-dev libssl-dev
+
+    - name: Build router and p4emu
+      run: |
+        cd src
+        ./d.sh
+        ./cj.sh
+        ./cp.sh
+        cd ../misc/forward
+        ./c.sh
+        test -s ../../binTmp/p4udp.bin
+
+    - name: Run p4lang PolKA self-tests over p4emu (UDP)
+      working-directory: src
+      run: |
+        # p4lang-rout180..185 are PolKA and mPolKA; 186..189 are GTP and not part of this gate.
+        # The router console closes its output when stdin reaches EOF, so keep stdin open
+        # with a process substitution (bash does not wait for it once java exits).
+        java -Xmx1024m -jar rtr.jar test tester p4lang-rout18 other p4lang5.ini discard 'p4lang-rout18[6-9]\.tst' retry 3 < <(sleep 86400) 2>&1 | tee tester.log
+        ../.github/scripts/tester-result.sh tester.log
+
+  bmv2-compile:
+    name: BMv2 P4 compile
+    needs: [ changes ]
+    if: needs.changes.outputs.bmv2 == 'true'
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Compile router.p4 with p4c
+      working-directory: misc/p4bmv2
+      run: |
+        # same command as misc/p4bmv2/c.sh, in the official p4c image
+        docker run --rm -v "$PWD:/p4" -w /p4 p4lang/p4c \
+          p4c-bm2-ss --Wwarn --std p4-16 --target bmv2 --arch v1model --p4runtime-files router.txtpb -o router.json router.p4
+        test -s router.json
+        test -s router.txtpb
+
+    - name: Check forwarder against the compiled program
+      working-directory: misc/p4bmv2
+      run: |
+        python3 -m py_compile forwarder.py
+        # the forwarder sets the PolKA polynomial on the only crc16_custom calculation
+        python3 - <<'PYEOF'
+        import json
+        prog = json.load(open("router.json"))
+        calcs = [c["name"] for c in prog.get("calculations", []) if c.get("algo") == "crc16_custom"]
+        assert len(calcs) == 1, calcs
+        print("crc16_custom calculation:", calcs[0])
+        info = open("router.txtpb").read()
+        for name in ("act_ipv4_polka_encap_set_nexthop", "act_ipv6_polka_encap_set_nexthop", "ig_ctl_polka.tbl_polka"):
+            assert name in info, name
+            print("found", name)
+        PYEOF

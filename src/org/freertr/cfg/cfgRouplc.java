@@ -13,6 +13,7 @@ import org.freertr.user.userFilter;
 import org.freertr.user.userHelp;
 import org.freertr.util.bits;
 import org.freertr.util.cmds;
+import org.freertr.util.smalist;
 
 /**
  * route policy configuration
@@ -198,6 +199,9 @@ public class cfgRouplc implements Comparable<cfgRouplc>, cfgGeneric {
         l.add(null, false, 3, new int[]{-1}, "all", "any value");
         l.add(null, false, 2, new int[]{3}, "tag", "match tag");
         l.add(null, false, 3, new int[]{-1}, "<num>", "tag");
+        l.add(null, false, 3, new int[]{-1}, "all", "any value");
+        l.add(null, false, 2, new int[]{3}, "hops", "match hop count");
+        l.add(null, false, 3, new int[]{-1}, "<num>", "hop count");
         l.add(null, false, 3, new int[]{-1}, "all", "any value");
         l.add(null, false, 2, new int[]{3}, "label-local", "match local label");
         l.add(null, false, 3, new int[]{-1}, "<num>", "label");
@@ -665,6 +669,14 @@ public class cfgRouplc implements Comparable<cfgRouplc>, cfgGeneric {
             }
             return;
         }
+        if (a.equals("hops")) {
+            ntry.ifMode = tabRtrplcN.ifType.hops;
+            if (ntry.intMatch.fromString(cmd.getRemaining())) {
+                cmd.error("invalid action");
+                return;
+            }
+            return;
+        }
         if (a.equals("label-local")) {
             ntry.ifMode = tabRtrplcN.ifType.labloc;
             if (ntry.intMatch.fromString(cmd.getRemaining())) {
@@ -956,12 +968,12 @@ public class cfgRouplc implements Comparable<cfgRouplc>, cfgGeneric {
             }
             if (a.equals("aspath")) {
                 ntry.doMode = tabRtrplcN.doType.setAspath;
-                ntry.intLst = tabRouteUtil.string2intList(cmd.getRemaining());
+                ntry.intLst = smalist.string2list(cmd);
                 return;
             }
             if (a.equals("asconfed")) {
                 ntry.doMode = tabRtrplcN.doType.setAsconf;
-                ntry.intLst = tabRouteUtil.string2intList(cmd.getRemaining());
+                ntry.intLst = smalist.string2list(cmd);
                 return;
             }
             if (a.equals("distance")) {

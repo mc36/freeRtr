@@ -1,4 +1,4 @@
-description pvrp with selective sr
+description pvrp with srgb sr
 
 addrouter r1
 int eth1 eth 0000.0000.1111 $1a$ $1b$
@@ -17,23 +17,19 @@ access-list test6
 router pvrp4 1
  vrf v1
  router 4.4.4.1
- segrout 10 0
+ segrout 10 1 base 100
  red conn
  exit
 router pvrp6 1
  vrf v1
  router 6.6.6.1
- segrout 10 0
+ segrout 10 1 base 200
  red conn
  exit
 int lo1
  vrf for v1
  ipv4 addr 2.2.2.1 255.255.255.255
  ipv6 addr 4321::1 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
- router pvrp4 1 ena
- router pvrp6 1 ena
- router pvrp4 1 segrou 1
- router pvrp6 1 segrou 1
  exit
 int eth1
  vrf for v1
@@ -65,23 +61,19 @@ access-list test6
 router pvrp4 1
  vrf v1
  router 4.4.4.2
- segrout 10 0
+ segrout 10 2 base 100
  red conn
  exit
 router pvrp6 1
  vrf v1
  router 6.6.6.2
- segrout 10 0
+ segrout 10 2 base 200
  red conn
  exit
 int lo1
  vrf for v1
  ipv4 addr 2.2.2.2 255.255.255.255
  ipv6 addr 4321::2 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
- router pvrp4 1 ena
- router pvrp6 1 ena
- router pvrp4 1 segrou 2
- router pvrp6 1 segrou 2
  exit
 int eth1
  vrf for v1
@@ -122,23 +114,19 @@ access-list test6
 router pvrp4 1
  vrf v1
  router 4.4.4.3
- segrout 10 0
+ segrout 10 3 base 100
  red conn
  exit
 router pvrp6 1
  vrf v1
  router 6.6.6.3
- segrout 10 0
+ segrout 10 3 base 200
  red conn
  exit
 int lo1
  vrf for v1
  ipv4 addr 2.2.2.3 255.255.255.255
  ipv6 addr 4321::3 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
- router pvrp4 1 ena
- router pvrp6 1 ena
- router pvrp4 1 segrou 3
- router pvrp6 1 segrou 3
  exit
 int eth1
  vrf for v1
