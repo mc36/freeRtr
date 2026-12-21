@@ -1253,6 +1253,12 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         if (red.ecmp) {
             a += " ecmp";
         }
+        if (red.autoTag) {
+            a += " auto-tag";
+        }
+        if (red.autoUntag) {
+            a += " auto-untag";
+        }
         return a;
     }
 
@@ -1360,6 +1366,14 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
             }
             if (s.equals("ecmp")) {
                 red.ecmp = true;
+                continue;
+            }
+            if (s.equals("auto-tag")) {
+                red.autoTag = true;
+                continue;
+            }
+            if (s.equals("auto-untag")) {
+                red.autoUntag = true;
                 continue;
             }
             if (s.equals("limit")) {
@@ -2198,6 +2212,8 @@ public class cfgRtr implements Comparable<cfgRtr>, cfgGeneric {
         getRouterList(l, p, " routes");
         l.add(null, false, p + 3, new int[]{p + 4, -1}, "<num:rtr>", "process id");
         l.add(null, false, p + 4, new int[]{p + 4, -1}, "ecmp", "process ecmp alternatives also");
+        l.add(null, false, p + 4, new int[]{p + 4, -1}, "auto-tag", "set tag from aspath");
+        l.add(null, false, p + 4, new int[]{p + 4, -1}, "auto-untag", "set aspath from tag");
         l.add(null, false, p + 4, new int[]{p + 5}, "route-map", "process prefixes on importing");
         l.add(null, false, p + 5, new int[]{p + 4, -1}, "<name:rm>", "name of route map");
         l.add(null, false, p + 4, new int[]{p + 5}, "route-policy", "process prefixes on importing");

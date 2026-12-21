@@ -9,6 +9,7 @@ import org.freertr.tab.tabRouteAttr;
 import org.freertr.tab.tabRouteEntry;
 import org.freertr.tab.tabRtrmapN;
 import org.freertr.tab.tabRtrplcN;
+import org.freertr.util.smalist;
 
 /**
  * protocol import into routers
@@ -56,6 +57,16 @@ public class ipRtrRed implements Comparable<ipRtrRed> {
      * ecmp mode
      */
     public boolean ecmp;
+
+    /**
+     * auto tag
+     */
+    public boolean autoTag;
+
+    /**
+     * auto untag
+     */
+    public boolean autoUntag;
 
     /**
      * limit
@@ -111,6 +122,17 @@ public class ipRtrRed implements Comparable<ipRtrRed> {
             if (metric != null) {
                 ntry = ntry.copyBytes(tabRoute.addType.notyet);
                 ntry.best.metric = metric.update(ntry.best.metric);
+            }
+            if (autoUntag) {
+                if (ntry.best.tag != 0) {
+                    ntry.best.pathSeq = smalist.prependLabel(ntry.best.pathSeq, ntry.best.tag);
+                }
+            }
+            if (autoTag) {
+                int o = ntry.best.asPathEnd();
+                if (o != -1) {
+                    ntry.best.tag = o;
+                }
             }
             if (tag != null) {
                 ntry = ntry.copyBytes(tabRoute.addType.notyet);
