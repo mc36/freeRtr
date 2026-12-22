@@ -19071,3 +19071,6 @@ qc pass: redistribution with integrated spf bgp
 ---------------------------------- 2026-12-21 14:39:44 26.12.21
 qc pass: redistribution with auto tag
 qc pass: redistribution with auto untag
+---------------------------------- 2026-12-22 10:58:55 26.12.22
+no qc pass: wireguard over asymmetric ports
+failed: wireguard over asymmetric ports
