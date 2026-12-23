@@ -369,7 +369,7 @@ public class tabRouteUtil {
      * @return converted string
      */
     public static String extComm2string(long i) {
-        return (i >>> 48) + ":" + ((i >>> 32) & 65535) + ":" + (int) (i & 4294967295L);
+        return (i >>> 48) + ":" + ((i >>> 32) & 65535) + ":" + bits.num2str((int) (i & 4294967295L));
     }
 
     /**
@@ -677,7 +677,7 @@ public class tabRouteUtil {
      * @return converted string
      */
     public static String rd2string(long i) {
-        return (i >>> 32) + ":" + (int) (i & 4294967295L);
+        return (i >>> 32) + ":" + bits.num2str((int) (i & 4294967295L));
     }
 
     /**
