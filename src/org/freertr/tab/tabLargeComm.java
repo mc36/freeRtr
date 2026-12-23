@@ -31,7 +31,7 @@ public class tabLargeComm implements Comparable<tabLargeComm> {
     public int d2;
 
     public String toString() {
-        return bits.num2str(as) + ":" + d1 + ":" + d2;
+        return bits.num2str(as) + ":" + bits.num2str(d1) + ":" + bits.num2str(d2);
     }
 
     /**
