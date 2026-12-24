@@ -661,7 +661,7 @@ public class rtrOspfDump {
                 case rtrOspfRi.typNodMsd:
                     String a = "";
                     for (int i = 0; i < tlv.valSiz; i += 2) {
-                        a += " typ=" + tlv.valDat[i] + " len=" + tlv.valDat[i + 1];
+                        a += " typ=" + (tlv.valDat[i] & 0xff) + " val=" + (tlv.valDat[i + 1] & 0xff);
                     }
                     l.add("node msd: " + a);
                     break;
@@ -782,7 +782,7 @@ public class rtrOspfDump {
                 case 6:
                     String a = "";
                     for (int i = 0; i < tlv.valSiz; i += 2) {
-                        a += " typ=" + tlv.valDat[i] + " len=" + tlv.valDat[i + 1];
+                        a += " typ=" + (tlv.valDat[i] & 0xff) + " val=" + (tlv.valDat[i + 1] & 0xff);
                     }
                     l.add("link msd: " + a);
                     break;
