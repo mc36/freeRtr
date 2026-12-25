@@ -580,15 +580,15 @@ public class userShow {
                 rdr.putStrTab(prtRedun.doShowHash(prtRedun.fnStart));
                 return null;
             }
-            if (a.equals("state-hash")) {
+            if (a.equals("hash")) {
                 rdr.putStrTab(prtRedun.doShowHash(prtRedun.fnState));
                 return null;
             }
-            if (a.equals("state-save")) {
+            if (a.equals("save")) {
                 rdr.putStrArr(bits.txt2buf(cfgInit.myStateFile()));
                 return null;
             }
-            if (a.equals("state-data")) {
+            if (a.equals("data")) {
                 rdr.putStrArr(prtRedun.stateData());
                 return null;
             }
