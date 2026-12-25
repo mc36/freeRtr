@@ -1,6 +1,6 @@
 download 3
 reget-time 8
-kern http://nycdn.netbsd.org/pub/NetBSD-daily/HEAD-llvm/
+kern http://nycdn.netbsd.org/pub/NetBSD-daily/HEAD/
 
 mkdir %tmp%
 binary-down %dwn%/%arch%-nbsd.html %kern%
