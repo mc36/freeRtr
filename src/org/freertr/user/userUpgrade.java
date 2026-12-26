@@ -496,11 +496,14 @@ public class userUpgrade {
         cons.debugRes("old files:" + old.getFilelist(true));
         cons.debugRes("new files:" + blb.getFilelist(true));
         userUpgradeBlob diff = blb.copyBytes();
-        diff.delFiles(old.files);
+        diff.delFiles(old.files, false);
         cons.debugRes("extra files:" + diff.getFilelist(false));
         diff = old.copyBytes();
-        diff.delFiles(blb.files);
+        diff.delFiles(blb.files, false);
         cons.debugRes("excess files:" + diff.getFilelist(false));
+        diff = blb.copyBytes();
+        diff.delFiles(old.files, true);
+        cons.debugRes("changed files:" + diff.getFilelist(false));
         if (old.time > blb.time) {
             cons.debugRes("no downgrade allowed!");
             if (needStop(0x200)) {
@@ -558,7 +561,7 @@ public class userUpgrade {
             }
         }
         diff = old.copyBytes();
-        diff.delFiles(blb.files);
+        diff.delFiles(blb.files, false);
         for (i = 0; i < diff.files.size(); i++) {
             userUpgradeNtry ntry = diff.files.get(i);
             a = cfgInit.getRWpath() + ntry.name;
@@ -862,12 +865,19 @@ class userUpgradeBlob {
         }
     }
 
-    public void delFiles(List<userUpgradeNtry> f) {
+    public void delFiles(List<userUpgradeNtry> f, boolean eq) {
         for (int i = 0; i < f.size(); i++) {
             userUpgradeNtry ntry = f.get(i);
             int o = findFile(ntry);
             if (o < 0) {
                 continue;
+            }
+            if (eq) {
+                String a = "" + ntry;
+                String b = "" + f.get(o);
+                if (!a.equals(b)) {
+                    continue;
+                }
             }
             files.remove(o);
         }
