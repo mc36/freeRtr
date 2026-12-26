@@ -873,9 +873,7 @@ class userUpgradeBlob {
                 continue;
             }
             if (eq) {
-                String a = "" + ntry;
-                String b = "" + f.get(o);
-                if (!a.equals(b)) {
+                if (!ntry.chk.equals(files.get(o).chk)) {
                     continue;
                 }
             }
