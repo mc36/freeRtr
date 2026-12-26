@@ -1535,8 +1535,9 @@ public class userExec {
         hl.add(null, false, 3, new int[]{-1}, "description", "interface description");
         hl.add(null, false, 3, new int[]{-1}, "core", "core hash");
         hl.add(null, false, 3, new int[]{-1}, "client", "state clients");
+        hl.add(null, false, 3, new int[]{-1}, "counter", "interface counters");
         hl.add(null, false, 3, new int[]{-1}, "hash", "state hash");
-        hl.add(null, false, 3, new int[]{-1}, "save", "saved state data");
+        hl.add(null, false, 3, new int[]{-1}, "saved", "saved state data");
         hl.add(null, false, 3, new int[]{-1}, "data", "current state data");
         hl.add(null, false, 3, new int[]{-1}, "config", "config hash");
         hl.add(null, false, 3, new int[]{4}, "remote", "remote command");

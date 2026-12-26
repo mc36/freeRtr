@@ -314,6 +314,21 @@ public class prtRedun implements Runnable {
      *
      * @return output
      */
+    public static userFormat doShowCounter() {
+        userFormat l = new userFormat("|", "iface|tx|rx|dr|tx|rx|dr", "1|3pack|3byte");
+        for (int i = 0; i < ifaces.size(); i++) {
+            prtRedunIfc ifc = ifaces.get(i);
+            counter cnt = ifc.getCounter();
+            l.add(ifc.name + "|" + cnt.getShPsum() + "|" + cnt.getShBsum());
+        }
+        return l;
+    }
+
+    /**
+     * generate show output
+     *
+     * @return output
+     */
     public static userFormat doShowClient() {
         userFormat l = new userFormat("|", "client|lines");
         List<String> t = new ArrayList<String>();
@@ -739,7 +754,7 @@ class prtRedunIfc implements ifcUp, Comparable<prtRedunIfc> {
 
     private final ifcThread lower;
 
-    private counter cntr = new counter();
+    private final counter cntr = new counter();
 
     private addrMac hwaddr;
 
@@ -807,6 +822,7 @@ class prtRedunIfc implements ifcUp, Comparable<prtRedunIfc> {
     }
 
     public void recvPack(packHolder pckB) {
+        cntr.rx(pckB);
         prtRedunPack pckP = new prtRedunPack();
         int i = pckB.msbGetW(0);
         if (i != ipIfc4arp.type) {
@@ -1009,6 +1025,7 @@ class prtRedunIfc implements ifcUp, Comparable<prtRedunIfc> {
         }
         pckB.ETHsrc.setAddr(hwaddr);
         pckB.ETHtrg.setAddr(addrMac.getBroadcast());
+        cntr.tx(pckB);
         lower.sendPack(pckB);
     }
 

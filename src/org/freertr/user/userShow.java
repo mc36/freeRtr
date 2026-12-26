@@ -564,6 +564,10 @@ public class userShow {
                 rdr.putStrTab(prtRedun.doShowClient());
                 return null;
             }
+            if (a.equals("counter")) {
+                rdr.putStrTab(prtRedun.doShowCounter());
+                return null;
+            }
             if (a.equals("status")) {
                 rdr.putStrTab(prtRedun.doShowStatus());
                 return null;
@@ -584,7 +588,7 @@ public class userShow {
                 rdr.putStrTab(prtRedun.doShowHash(prtRedun.fnState));
                 return null;
             }
-            if (a.equals("save")) {
+            if (a.equals("saved")) {
                 rdr.putStrArr(bits.txt2buf(cfgInit.myStateFile()));
                 return null;
             }
