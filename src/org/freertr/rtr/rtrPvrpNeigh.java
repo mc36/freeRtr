@@ -1037,52 +1037,10 @@ class rtrPvrpNeighRcvr implements Runnable {
                 lower.gotBierMax = bits.str2num(cmd.word());
                 continue;
             }
-            if (a.equals("reachable")) {
-                tabRouteEntry<addrIP> ntry = parsePrefix(cmd);
-                if (ntry == null) {
-                    continue;
-                }
-                int cnt;
-                boolean ipv4 = ntry.prefix.network.isIPv4();
-                if (ipv4 == lower.lower.isIpv4) {
-                    if (lower.checkPrefix(lower.iface.labelIn, ntry.prefix)) {
-                        ntry.best.labelRem = null;
-                    }
-                    cnt = tabRoute.delUpdatedEntry(lower.learned, rtrBgpUtil.sfiUnicast, 0, ntry, lower.iface.roumapIn, lower.iface.roupolIn, lower.iface.prflstIn);
-                } else {
-                    if (lower.checkPrefix(lower.iface.othLabIn, ntry.prefix)) {
-                        ntry.best.labelRem = null;
-                    }
-                    cnt = tabRoute.delUpdatedEntry(lower.othLrnd, rtrBgpUtil.sfiUnicast, 0, ntry, lower.iface.othRmapIn, lower.iface.othRpolIn, lower.iface.othPrfIn);
-                }
-                addrIP adr = new addrIP();
-                adr.fromIPv4addr(lower.lower.routerID);
-                if (tabRouteUtil.findAddrList(ntry.best.clustList, adr) >= 0) {
-                    if (cnt > 0) {
-                        lower.lower.notif.wakeup();
-                    }
-                    continue;
-                }
-                ntry.best.metric += lower.getMetric();
-                ntry.best.distance = lower.iface.distance;
-                ntry.best.srcRtr = lower.peer.copyBytes();
-                if (ipv4 == lower.lower.isIpv4) {
-                    ntry.best.nextHop = lower.peer.copyBytes();
-                    ntry.best.iface = lower.iface.iface;
-                    cnt += tabRoute.addUpdatedEntry(tabRoute.addType.always, lower.learned, rtrBgpUtil.sfiUnicast, 0, ntry, true, lower.iface.roumapIn, lower.iface.roupolIn, lower.iface.prflstIn);
-                } else {
-                    ntry.best.nextHop = lower.opeer.copyBytes();
-                    ntry.best.iface = lower.iface.oface;
-                    cnt += tabRoute.addUpdatedEntry(tabRoute.addType.always, lower.othLrnd, rtrBgpUtil.sfiUnicast, 0, ntry, true, lower.iface.othRmapIn, lower.iface.othRpolIn, lower.iface.othPrfIn);
-                }
-                if (cnt > 0) {
-                    lower.lower.notif.wakeup();
-                }
-                continue;
-            }
             if (a.equals("withdraw")) {
                 tabRouteEntry<addrIP> ntry = parsePrefix(cmd);
                 if (ntry == null) {
+                    lower.sendWrn("badPrefix");
                     continue;
                 }
                 int cnt;
@@ -1097,7 +1055,52 @@ class rtrPvrpNeighRcvr implements Runnable {
                 }
                 continue;
             }
-            lower.sendWrn("badCommand " + a);
+            if (!a.equals("reachable")) {
+                lower.sendWrn("badCommand " + a);
+                continue;
+            }
+            tabRouteEntry<addrIP> ntry = parsePrefix(cmd);
+            if (ntry == null) {
+                lower.sendWrn("badPrefix");
+                continue;
+            }
+            int cnt;
+            boolean ipv4 = ntry.prefix.network.isIPv4();
+            if (ipv4 == lower.lower.isIpv4) {
+                if (lower.checkPrefix(lower.iface.labelIn, ntry.prefix)) {
+                    ntry.best.labelRem = null;
+                }
+                cnt = tabRoute.delUpdatedEntry(lower.learned, rtrBgpUtil.sfiUnicast, 0, ntry, lower.iface.roumapIn, lower.iface.roupolIn, lower.iface.prflstIn);
+            } else {
+                if (lower.checkPrefix(lower.iface.othLabIn, ntry.prefix)) {
+                    ntry.best.labelRem = null;
+                }
+                cnt = tabRoute.delUpdatedEntry(lower.othLrnd, rtrBgpUtil.sfiUnicast, 0, ntry, lower.iface.othRmapIn, lower.iface.othRpolIn, lower.iface.othPrfIn);
+            }
+            addrIP adr = new addrIP();
+            adr.fromIPv4addr(lower.lower.routerID);
+            if (tabRouteUtil.findAddrList(ntry.best.clustList, adr) >= 0) {
+                if (cnt > 0) {
+                    lower.lower.notif.wakeup();
+                }
+                continue;
+            }
+            ntry.best.metric += lower.getMetric();
+            ntry.best.distance = lower.iface.distance;
+            ntry.best.srcRtr = lower.peer.copyBytes();
+            if (ipv4 == lower.lower.isIpv4) {
+                ntry.best.nextHop = lower.peer.copyBytes();
+                ntry.best.iface = lower.iface.iface;
+                cnt += tabRoute.addUpdatedEntry(tabRoute.addType.always, lower.learned, rtrBgpUtil.sfiUnicast, 0, ntry, true, lower.iface.roumapIn, lower.iface.roupolIn, lower.iface.prflstIn);
+            } else {
+                ntry.best.nextHop = lower.opeer.copyBytes();
+                ntry.best.iface = lower.iface.oface;
+                cnt += tabRoute.addUpdatedEntry(tabRoute.addType.always, lower.othLrnd, rtrBgpUtil.sfiUnicast, 0, ntry, true, lower.iface.othRmapIn, lower.iface.othRpolIn, lower.iface.othPrfIn);
+            }
+            if (cnt > 0) {
+                lower.lower.notif.wakeup();
+            }
         }
     }
+
 }
