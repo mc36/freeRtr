@@ -52,7 +52,7 @@ public class servHttpStrmC implements Runnable {
                     break;
                 }
             } catch (Exception e) {
-                logger.traceback(e);
+                logger.traceback(logger.getCause(e));
                 break;
             }
             int i = cfg.allowClassC.size() - 1;
@@ -76,7 +76,7 @@ public class servHttpStrmC implements Runnable {
         try {
             cfg.allowClassM.invoke(cfg.allowClassO, null, null, null, null, null, null, null);
         } catch (Exception e) {
-            logger.traceback(e);
+            logger.traceback(logger.getCause(e));
         }
         if (debugger.servHttpTraf) {
             logger.debug("stopped");

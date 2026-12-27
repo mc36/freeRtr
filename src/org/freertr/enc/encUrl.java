@@ -336,6 +336,19 @@ public class encUrl {
     }
 
     /**
+     * get parameters
+     *
+     * @return strings
+     */
+    public String[] getParams() {
+        String[] par = new String[param.size()];
+        for (int i = 0; i < par.length; i++) {
+            par[i] = "" + param.get(i);
+        }
+        return par;
+    }
+
+    /**
      * follow link
      *
      * @param n url to follow

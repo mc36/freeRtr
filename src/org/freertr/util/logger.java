@@ -420,6 +420,24 @@ public class logger {
     }
 
     /**
+     * get cause
+     *
+     * @param e exception
+     * @return cause
+     */
+    public static Throwable getCause(Throwable e) {
+        if (e == null) {
+            return null;
+        }
+        Throwable c = e.getCause();
+        if (c == null) {
+            return e;
+        } else {
+            return c;
+        }
+    }
+
+    /**
      * not so critical exception detected
      *
      * @param e exception

@@ -912,15 +912,17 @@ public class servHttpUtil {
             Class<?>[] mpl = {String.class, String.class, String.class, String.class, String.class, String[].class, ByteArrayOutputStream.class};
             mth = cls.getDeclaredMethod("httpRequest", mpl);
             obj = cls.getDeclaredConstructor().newInstance();
-            String[] par = new String[cn.gotUrl.param.size()];
-            for (int i = 0; i < par.length; i++) {
-                par[i] = "" + cn.gotUrl.param.get(i);
-            }
+        } catch (Exception e) {
+            logger.traceback(e);
+            return true;
+        }
+        try {
+            String[] par = cn.gotUrl.getParams();
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
             s = (String) mth.invoke(obj, cn.gotUrl.toURL(true, false, false, true), cn.gotHost.path + s, "" + cn.peer, cn.gotAgent, cn.gotAuth, par, buf);
             res = buf.toByteArray();
         } catch (Exception e) {
-            logger.traceback(e);
+            logger.traceback(logger.getCause(e));
             return true;
         }
         if (debugger.servHttpTraf) {
