@@ -948,7 +948,7 @@ class prtRedunIfc implements ifcUp, Comparable<prtRedunIfc> {
                     logger.error("got invalid filename");
                     break;
                 }
-                logger.info("received file " + a + " as " + b);
+                logger.info("received file " + a + " as " + b + " on " + name);
                 userFlash.copy(filNm, b, true);
                 userFlash.delete(filNm);
                 doAck(-3);
@@ -960,11 +960,10 @@ class prtRedunIfc implements ifcUp, Comparable<prtRedunIfc> {
                     logger.error("got invalid filename");
                     break;
                 }
-                logger.info("hash file " + a + " as " + b);
+                logger.info("hash file " + a + " as " + b + " on " + name);
                 b = prtRedun.getFileHash(b);
                 if (b.startsWith(cmds.comment)) {
                     b = b.substring(1, b.length());
-                    logger.info(b);
                 }
                 pckB.clear();
                 pckB.putAsciiZ(0, prtRedun.dataMax, b, 0);
@@ -976,12 +975,12 @@ class prtRedunIfc implements ifcUp, Comparable<prtRedunIfc> {
                 break;
             case prtRedun.typSetPri:
                 cfgInit.redunPrio = pckB.msbGetD(0);
-                logger.info("priority changed to " + cfgInit.redunPrio);
+                logger.info("priority changed to " + cfgInit.redunPrio + " on " + name);
                 doAck(-5);
                 break;
             case prtRedun.typExecCmd:
                 a = pckB.getAsciiZ(0, prtRedun.dataMax, 0);
-                logger.info("exec command " + a);
+                logger.info("exec command " + a + " on " + name);
                 doAck(-6);
                 new prtRedunExec(this, a);
                 break;
@@ -992,7 +991,7 @@ class prtRedunIfc implements ifcUp, Comparable<prtRedunIfc> {
                     logger.error("got invalid filename");
                     break;
                 }
-                logger.info("transfer request " + a + " as " + b);
+                logger.info("transfer request " + a + " as " + b + " on " + name);
                 doAck(-7);
                 new prtRedunXfer(this, b, a);
                 break;
@@ -1105,7 +1104,7 @@ class prtRedunIfc implements ifcUp, Comparable<prtRedunIfc> {
         if (b == null) {
             return true;
         }
-        logger.info("requesting file " + fn + " as " + b);
+        logger.info("requesting file " + fn + " as " + b + " on " + name);
         long lst = getFileTime(b);
         packHolder pck = new packHolder(true, true);
         pck.putAsciiZ(0, prtRedun.dataMax, fn, 0);
@@ -1131,7 +1130,7 @@ class prtRedunIfc implements ifcUp, Comparable<prtRedunIfc> {
     }
 
     public boolean doFile(String fn, String rfn) {
-        logger.info("syncing " + fn + " as " + rfn);
+        logger.info("syncing " + fn + " as " + rfn + " on " + name);
         RandomAccessFile fr;
         long siz = -1;
         try {

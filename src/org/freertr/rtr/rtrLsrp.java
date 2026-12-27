@@ -14,13 +14,18 @@ import org.freertr.cfg.cfgRoump;
 import org.freertr.cfg.cfgRouplc;
 import org.freertr.cfg.cfgRtr;
 import org.freertr.cfg.cfgVrf;
+import org.freertr.enc.encBase64;
 import org.freertr.ip.ipCor4;
 import org.freertr.ip.ipCor6;
 import org.freertr.ip.ipFwd;
 import org.freertr.ip.ipFwdIface;
 import org.freertr.ip.ipFwdTab;
 import org.freertr.ip.ipRtr;
+import org.freertr.pipe.pipeLine;
+import org.freertr.pipe.pipeSetting;
 import org.freertr.pipe.pipeShell;
+import org.freertr.pipe.pipeSide;
+import org.freertr.pipe.pipeText;
 import org.freertr.prt.prtRedun;
 import org.freertr.prt.prtRedunClnt;
 import org.freertr.prt.prtTcp;
@@ -47,6 +52,8 @@ import org.freertr.util.logger;
 import org.freertr.util.notifier;
 import org.freertr.spf.spfCalc;
 import org.freertr.spf.spfLnkst;
+import org.freertr.user.userExec;
+import org.freertr.user.userReader;
 import org.freertr.util.keyword;
 import org.freertr.util.state;
 import org.freertr.util.syncInt;
@@ -258,6 +265,16 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
      */
     protected spfCalc<addrIPv4> lastSpf;
 
+    /**
+     * commands text
+     */
+    protected List<String> cmdsTxt;
+
+    /**
+     * commands notifier
+     */
+    protected notifier cmdsNtf;
+
     private boolean need2run = true;
 
     /**
@@ -454,6 +471,137 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
             l.add(ifc.iface + "|" + ifc.neighs.size());
         }
         return l;
+    }
+
+    /**
+     * perform remote command
+     *
+     * @param rem remote
+     * @param cmd command
+     * @return result
+     */
+    public List<String> showRemote(addrIP rem, String cmd) {
+        cmdsTxt = null;
+        cmdsNtf = new notifier();
+        gotCommand(null, rem, 255, "req", cmd);
+        cmdsNtf.misleep(10000);
+        List<String> txt = cmdsTxt;
+        cmdsTxt = null;
+        cmdsNtf = null;
+        if (txt == null) {
+            return bits.str2lst("no answer from remote");
+        }
+        return txt;
+    }
+
+    /**
+     * got remote command
+     *
+     * @param src source
+     * @param trg target
+     * @param ttl ttl
+     * @param typ type
+     * @param dat data
+     */
+    protected void gotCommand(addrIP src, addrIP trg, int ttl, String typ, String dat) {
+        boolean req = typ.equals("req");
+        if (src == null) {
+            ipFwdIface ifc = ipFwdTab.findStableIface(fwdCore);
+            if (ifc == null) {
+                return;
+            }
+            src = new addrIP();
+            src.setAddr(ifc.addr);
+        }
+        ttl--;
+        if (ttl < 1) {
+            if (!req) {
+                return;
+            }
+            gotCommand(null, src, 255, "err", "ttl expired");
+            return;
+        }
+        tabRouteEntry<addrIP> ntry = routerRedistedU.route(trg);
+        if (ntry != null) {
+            if (ntry.best.rouTyp == tabRouteAttr.routeType.conn) {
+                if (req) {
+                    logger.info("exec command " + dat + " from " + src);
+                    pipeLine pl = new pipeLine(1024 * 1024, false);
+                    pipeSide pip = pl.getSide();
+                    pip.lineTx = pipeSide.modTyp.modeCRLF;
+                    pip.lineRx = pipeSide.modTyp.modeCRorLF;
+                    userReader rdr = new userReader(pip, null);
+                    pip.settingsPut(pipeSetting.height, 0);
+                    userExec exe = new userExec(pip, rdr);
+                    exe.privileged = false;
+                    pip.setTime(120000);
+                    String a = exe.repairCommand(dat);
+                    exe.executeCommand(a);
+                    pip = pl.getSide();
+                    pl.setClose();
+                    pip.lineTx = pipeSide.modTyp.modeCRLF;
+                    pip.lineRx = pipeSide.modTyp.modeCRtryLF;
+                    a = pip.strGet(pip.getBufSize());
+                    a = encBase64.encodeString(a);
+                    gotCommand(null, src, 255, "rep", a);
+                    return;
+                }
+                if (cmdsNtf == null) {
+                    return;
+                }
+                req = typ.equals("rep");
+                if (!req) {
+                    cmdsTxt = bits.str2lst("got " + typ + " from " + src);
+                    cmdsTxt.add(dat);
+                    cmdsNtf.wakeup();
+                    return;
+                }
+                byte[] buf = encBase64.decodeBytes(dat);
+                if (buf == null) {
+                    cmdsTxt = bits.str2lst("error decoding from " + src);
+                    cmdsNtf.wakeup();
+                    return;
+                }
+                pipeLine pl = new pipeLine(1024 * 1024, false);
+                pipeSide pip = pl.getSide();
+                pip.lineTx = pipeSide.modTyp.modeCRLF;
+                pip.lineRx = pipeSide.modTyp.modeCRorLF;
+                pip.morePut(buf, 0, buf.length);
+                pip = pl.getSide();
+                pl.setClose();
+                pip.lineTx = pipeSide.modTyp.modeCRLF;
+                pip.lineRx = pipeSide.modTyp.modeCRtryLF;
+                cmdsTxt = new ArrayList<String>();
+                pipeText pt = new pipeText(pip);
+                pt.recvAll(cmdsTxt);
+                cmdsNtf.wakeup();
+                return;
+            }
+        }
+        ntry = routerComputedU.route(trg);
+        if (ntry == null) {
+            if (!req) {
+                return;
+            }
+            gotCommand(null, src, 255, "err", "no such route");
+            return;
+        }
+        if (ntry.best.nextHop == null) {
+            if (!req) {
+                return;
+            }
+            gotCommand(null, src, 255, "err", "no nexthop set");
+            return;
+        }
+        rtrLsrpNeigh nei = findNeigh(ntry.best.nextHop);
+        if (nei == null) {
+            if (!req) {
+                return;
+            }
+            gotCommand(null, src, 255, "err", "no such neighbor");
+            return;
+        }
+        nei.sendLn("command " + src + " " + trg + " " + ttl + " " + typ + " " + dat);
     }
 
     /**

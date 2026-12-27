@@ -3645,6 +3645,16 @@ public class userShow {
             rdr.putStrTab(r.lsrp.showIfaces());
             return;
         }
+        if (a.equals("command")) {
+            addrIP adr = new addrIP();
+            if (adr.fromString(cmd.word())) {
+                cmd.error("bad address");
+                return;
+            }
+            a = cmd.getRemaining();
+            rdr.putStrArr(r.lsrp.showRemote(adr, a));
+            return;
+        }
         if (a.equals("statistics")) {
             cfgIfc ifc = cfgAll.ifcFind(cmd.word(), 0);
             if (ifc == null) {
@@ -3906,6 +3916,16 @@ public class userShow {
         }
         if (a.equals("interface")) {
             rdr.putStrTab(r.pvrp.showIfaces());
+            return;
+        }
+        if (a.equals("command")) {
+            addrIP adr = new addrIP();
+            if (adr.fromString(cmd.word())) {
+                cmd.error("bad address");
+                return;
+            }
+            a = cmd.getRemaining();
+            rdr.putStrArr(r.pvrp.showRemote(adr, a));
             return;
         }
         if (a.equals("statistics")) {

@@ -812,6 +812,22 @@ class rtrLsrpNeighRcvr implements Runnable {
                 lower.lower.notif.wakeup();
                 continue;
             }
+            if (a.equals("command")) {
+                addrIP src = new addrIP();
+                if (src.fromString(cmd.word())) {
+                    lower.sendWrn("badSource");
+                    continue;
+                }
+                addrIP trg = new addrIP();
+                if (trg.fromString(cmd.word())) {
+                    lower.sendWrn("badTarget");
+                    continue;
+                }
+                int ttl = bits.str2num(cmd.word());
+                a = cmd.word();
+                lower.lower.gotCommand(src, trg, ttl, a, cmd.getRemaining());
+                continue;
+            }
             if (a.equals("nomore")) {
                 lower.noMore = true;
                 lower.lower.todo.set(0);
