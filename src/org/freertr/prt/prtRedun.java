@@ -633,7 +633,7 @@ public class prtRedun implements Runnable {
     }
 
     /**
-     * sync config from peer
+     * sync core from peer
      *
      * @param ifc name of interface
      * @return true on error, false on success
@@ -1129,7 +1129,7 @@ class prtRedunIfc implements ifcUp, Comparable<prtRedunIfc> {
         return false;
     }
 
-    public boolean doFile(String fn, String rfn) {
+    public synchronized boolean doFile(String fn, String rfn) {
         logger.info("syncing " + fn + " as " + rfn + " on " + name);
         RandomAccessFile fr;
         long siz = -1;
