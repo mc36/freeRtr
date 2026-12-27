@@ -2603,6 +2603,9 @@ public class userShow {
                         tab = rtr.routerRedistedF;
                         dsp = 5;
                         break;
+                    default:
+                        tab = rtr.routerRedistedU;
+                        break;
                 }
             } else {
                 switch (tabtyp) {
@@ -2615,6 +2618,9 @@ public class userShow {
                     case 3:
                         tab = rtr.routerComputedF;
                         dsp = 5;
+                        break;
+                    default:
+                        tab = rtr.routerComputedU;
                         break;
                 }
             }

@@ -843,261 +843,261 @@ public class rtrPvrpNeigh implements Runnable, rtrBfdClnt, Comparable<rtrPvrpNei
         sendLn(s + " prefix=" + addrPrefix.ip2str(ntry.prefix) + a + " metric=" + (ntry.best.metric + iface.metricOut) + " tag=" + ntry.best.tag + " external=" + ((ntry.best.rouSrc & 1) != 0) + " path= " + lower.routerID + " " + tabRouteUtil.dumpAddrList(ntry.best.clustList));
     }
 
-    class rtrPvrpNeighRcvr implements Runnable {
+}
 
-        private final rtrPvrpNeigh lower;
+class rtrPvrpNeighRcvr implements Runnable {
 
-        public rtrPvrpNeighRcvr(rtrPvrpNeigh parent) {
-            lower = parent;
-        }
+    private final rtrPvrpNeigh lower;
 
-        public tabRouteEntry<addrIP> parsePrefix(cmds cmd) {
-            tabRouteEntry<addrIP> ntry = new tabRouteEntry<addrIP>();
-            for (;;) {
-                String a = cmd.word();
-                if (a.length() < 1) {
-                    break;
-                }
-                int i = a.indexOf("=");
-                String s = "";
-                if (i >= 0) {
-                    s = a.substring(i + 1, a.length());
-                    a = a.substring(0, i);
-                }
-                a = a.toLowerCase().trim();
-                if (a.equals("prefix")) {
-                    ntry.prefix = addrPrefix.str2ip(s);
-                    continue;
-                }
-                if (a.equals("external")) {
-                    ntry.best.rouSrc = s.toLowerCase().equals("true") ? 1 : 0;
-                    continue;
-                }
-                if (a.equals("metric")) {
-                    ntry.best.metric = bits.str2num(s);
-                    continue;
-                }
-                if (a.equals("label")) {
-                    if (!lower.lower.labels) {
-                        continue;
-                    }
-                    ntry.best.labelRem = smalist.int2labels(bits.str2num(s));
-                    continue;
-                }
-                if (a.equals("segrou")) {
-                    if (lower.lower.segrouLab == null) {
-                        continue;
-                    }
-                    ntry.best.segrouIdx = bits.str2num(s);
-                    ntry.best.segrouBeg = lower.gotSegrouBeg;
-                    ntry.best.segrouSiz = lower.gotSegrouMax;
-                    ntry.best.labelRem = smalist.int2labels(ntry.best.segrouBeg + ntry.best.segrouIdx);
-                    continue;
-                }
-                if (a.equals("bieri")) {
-                    if (lower.lower.bierLab == null) {
-                        continue;
-                    }
-                    ntry.best.bierIdx = bits.str2num(s);
-                    ntry.best.bierBeg = lower.gotBierBeg;
-                    ntry.best.bierHdr = lower.gotBierLen;
-                    ntry.best.bierSiz = lower.gotBierMax;
-                    continue;
-                }
-                if (a.equals("biers")) {
-                    if (ntry.best.bierIdx < 1) {
-                        continue;
-                    }
-                    ntry.best.bierSub = bits.str2num(s);
-                    continue;
-                }
-                if (a.equals("tag")) {
-                    ntry.best.tag = bits.str2num(s);
-                    continue;
-                }
-                if (a.equals("path")) {
-                    break;
-                }
-            }
-            if (ntry.prefix == null) {
-                return null;
-            }
-            ntry.best.clustList = new ArrayList<addrIP>();
-            for (;;) {
-                String a = cmd.word();
-                if (a.length() < 1) {
-                    break;
-                }
-                addrIP adr = new addrIP();
-                adr.fromString(a);
-                ntry.best.clustList.add(adr);
-            }
-            return ntry;
-        }
-
-        public void startWork() {
-            logger.startThread(this);
-        }
-
-        public void run() {
-            try {
-                doRun();
-            } catch (Exception e) {
-                logger.traceback(e);
-            }
-            lower.stopWork();
-        }
-
-        private void doRun() {
-            for (;;) {
-                cmds cmd = lower.recvLn();
-                if (cmd == null) {
-                    return;
-                }
-                String a = cmd.word();
-                if (a.length() < 1) {
-                    continue;
-                }
-                lower.lastHeard = bits.getTime();
-                if (a.equals("error")) {
-                    logger.info("got error (" + cmd.getRemaining() + ") from " + lower.peer);
-                    lower.stopWork();
-                    continue;
-                }
-                if (a.equals("warning")) {
-                    logger.info("got warning (" + cmd.getRemaining() + ") from " + lower.peer);
-                    continue;
-                }
-                if (a.equals("discard")) {
-                    continue;
-                }
-                if (a.equals("echoed")) {
-                    if (lower.echoData != bits.str2num(cmd.word())) {
-                        continue;
-                    }
-                    lower.echoCalc.addValue((int) (bits.getTime() - lower.echoTime));
-                    continue;
-                }
-                if (a.equals("echo")) {
-                    lower.sendLn("echoed " + cmd.getRemaining());
-                    continue;
-                }
-                if (a.equals("close")) {
-                    lower.stopWork();
-                    continue;
-                }
-                if (a.equals("request")) {
-                    tabRouteEntry<addrIP> ntry = new tabRouteEntry<addrIP>();
-                    ntry.prefix = addrPrefix.str2ip(cmd.word());
-                    lower.adverted.del(ntry);
-                    continue;
-                }
-                if (a.equals("resending")) {
-                    lower.learned.clear();
-                    lower.othLrnd.clear();
-                    lower.lower.notif.wakeup();
-                    continue;
-                }
-                if (a.equals("resend")) {
-                    lower.sendLn("resending");
-                    lower.sentMet = -1;
-                    lower.sentMed = false;
-                    lower.sentSegrou = -1;
-                    lower.sentBier = -1;
-                    lower.adverted.clear();
-                    lower.othAdvtd.clear();
-                    lower.notif.wakeup();
-                    continue;
-                }
-                if (a.equals("nomore")) {
-                    continue;
-                }
-                if (a.equals("keepalive")) {
-                    lower.lastHeard += bits.str2num(cmd.word());
-                    continue;
-                }
-                if (a.equals("measme")) {
-                    lower.gotMeasure = cmd.word().equals("true");
-                    continue;
-                }
-                if (a.equals("metric")) {
-                    lower.gotMetric = bits.str2num(cmd.word());
-                    continue;
-                }
-                if (a.equals("segrou")) {
-                    lower.gotSegrouBeg = bits.str2num(cmd.word());
-                    lower.gotSegrouMax = bits.str2num(cmd.word());
-                    continue;
-                }
-                if (a.equals("bier")) {
-                    lower.gotBierBeg = bits.str2num(cmd.word());
-                    lower.gotBierLen = tabLabelBier.num2bsl(bits.str2num(cmd.word()));
-                    lower.gotBierMax = bits.str2num(cmd.word());
-                    continue;
-                }
-                if (a.equals("reachable")) {
-                    tabRouteEntry<addrIP> ntry = parsePrefix(cmd);
-                    if (ntry == null) {
-                        continue;
-                    }
-                    int cnt;
-                    boolean ipv4 = ntry.prefix.network.isIPv4();
-                    if (ipv4 == lower.lower.isIpv4) {
-                        if (lower.checkPrefix(lower.iface.labelIn, ntry.prefix)) {
-                            ntry.best.labelRem = null;
-                        }
-                        cnt = tabRoute.delUpdatedEntry(lower.learned, rtrBgpUtil.sfiUnicast, 0, ntry, lower.iface.roumapIn, lower.iface.roupolIn, lower.iface.prflstIn);
-                    } else {
-                        if (lower.checkPrefix(lower.iface.othLabIn, ntry.prefix)) {
-                            ntry.best.labelRem = null;
-                        }
-                        cnt = tabRoute.delUpdatedEntry(lower.othLrnd, rtrBgpUtil.sfiUnicast, 0, ntry, lower.iface.othRmapIn, lower.iface.othRpolIn, lower.iface.othPrfIn);
-                    }
-                    addrIP adr = new addrIP();
-                    adr.fromIPv4addr(lower.lower.routerID);
-                    if (tabRouteUtil.findAddrList(ntry.best.clustList, adr) >= 0) {
-                        if (cnt > 0) {
-                            lower.lower.notif.wakeup();
-                        }
-                        continue;
-                    }
-                    ntry.best.metric += lower.getMetric();
-                    ntry.best.distance = lower.iface.distance;
-                    ntry.best.srcRtr = lower.peer.copyBytes();
-                    if (ipv4 == lower.lower.isIpv4) {
-                        ntry.best.nextHop = lower.peer.copyBytes();
-                        ntry.best.iface = lower.iface.iface;
-                        cnt += tabRoute.addUpdatedEntry(tabRoute.addType.always, lower.learned, rtrBgpUtil.sfiUnicast, 0, ntry, true, lower.iface.roumapIn, lower.iface.roupolIn, lower.iface.prflstIn);
-                    } else {
-                        ntry.best.nextHop = lower.opeer.copyBytes();
-                        ntry.best.iface = lower.iface.oface;
-                        cnt += tabRoute.addUpdatedEntry(tabRoute.addType.always, lower.othLrnd, rtrBgpUtil.sfiUnicast, 0, ntry, true, lower.iface.othRmapIn, lower.iface.othRpolIn, lower.iface.othPrfIn);
-                    }
-                    if (cnt > 0) {
-                        lower.lower.notif.wakeup();
-                    }
-                    continue;
-                }
-                if (a.equals("withdraw")) {
-                    tabRouteEntry<addrIP> ntry = parsePrefix(cmd);
-                    if (ntry == null) {
-                        continue;
-                    }
-                    int cnt;
-                    boolean ipv4 = ntry.prefix.network.isIPv4();
-                    if (ipv4 == lower.lower.isIpv4) {
-                        cnt = tabRoute.delUpdatedEntry(lower.learned, rtrBgpUtil.sfiUnicast, 0, ntry, lower.iface.roumapIn, lower.iface.roupolIn, lower.iface.prflstIn);
-                    } else {
-                        cnt = tabRoute.delUpdatedEntry(lower.othLrnd, rtrBgpUtil.sfiUnicast, 0, ntry, lower.iface.othRmapIn, lower.iface.othRpolIn, lower.iface.othPrfIn);
-                    }
-                    if (cnt > 0) {
-                        lower.lower.notif.wakeup();
-                    }
-                    continue;
-                }
-                lower.sendWrn("badCommand " + a);
-            }
-        }
+    public rtrPvrpNeighRcvr(rtrPvrpNeigh parent) {
+        lower = parent;
     }
 
+    public tabRouteEntry<addrIP> parsePrefix(cmds cmd) {
+        tabRouteEntry<addrIP> ntry = new tabRouteEntry<addrIP>();
+        for (;;) {
+            String a = cmd.word();
+            if (a.length() < 1) {
+                break;
+            }
+            int i = a.indexOf("=");
+            String s = "";
+            if (i >= 0) {
+                s = a.substring(i + 1, a.length());
+                a = a.substring(0, i);
+            }
+            a = a.toLowerCase().trim();
+            if (a.equals("prefix")) {
+                ntry.prefix = addrPrefix.str2ip(s);
+                continue;
+            }
+            if (a.equals("external")) {
+                ntry.best.rouSrc = s.toLowerCase().equals("true") ? 1 : 0;
+                continue;
+            }
+            if (a.equals("metric")) {
+                ntry.best.metric = bits.str2num(s);
+                continue;
+            }
+            if (a.equals("label")) {
+                if (!lower.lower.labels) {
+                    continue;
+                }
+                ntry.best.labelRem = smalist.int2labels(bits.str2num(s));
+                continue;
+            }
+            if (a.equals("segrou")) {
+                if (lower.lower.segrouLab == null) {
+                    continue;
+                }
+                ntry.best.segrouIdx = bits.str2num(s);
+                ntry.best.segrouBeg = lower.gotSegrouBeg;
+                ntry.best.segrouSiz = lower.gotSegrouMax;
+                ntry.best.labelRem = smalist.int2labels(ntry.best.segrouBeg + ntry.best.segrouIdx);
+                continue;
+            }
+            if (a.equals("bieri")) {
+                if (lower.lower.bierLab == null) {
+                    continue;
+                }
+                ntry.best.bierIdx = bits.str2num(s);
+                ntry.best.bierBeg = lower.gotBierBeg;
+                ntry.best.bierHdr = lower.gotBierLen;
+                ntry.best.bierSiz = lower.gotBierMax;
+                continue;
+            }
+            if (a.equals("biers")) {
+                if (ntry.best.bierIdx < 1) {
+                    continue;
+                }
+                ntry.best.bierSub = bits.str2num(s);
+                continue;
+            }
+            if (a.equals("tag")) {
+                ntry.best.tag = bits.str2num(s);
+                continue;
+            }
+            if (a.equals("path")) {
+                break;
+            }
+        }
+        if (ntry.prefix == null) {
+            return null;
+        }
+        ntry.best.clustList = new ArrayList<addrIP>();
+        for (;;) {
+            String a = cmd.word();
+            if (a.length() < 1) {
+                break;
+            }
+            addrIP adr = new addrIP();
+            adr.fromString(a);
+            ntry.best.clustList.add(adr);
+        }
+        return ntry;
+    }
+
+    public void startWork() {
+        logger.startThread(this);
+    }
+
+    public void run() {
+        try {
+            doRun();
+        } catch (Exception e) {
+            logger.traceback(e);
+        }
+        lower.stopWork();
+    }
+
+    private void doRun() {
+        for (;;) {
+            cmds cmd = lower.recvLn();
+            if (cmd == null) {
+                return;
+            }
+            String a = cmd.word();
+            if (a.length() < 1) {
+                continue;
+            }
+            lower.lastHeard = bits.getTime();
+            if (a.equals("error")) {
+                logger.info("got error (" + cmd.getRemaining() + ") from " + lower.peer);
+                lower.stopWork();
+                continue;
+            }
+            if (a.equals("warning")) {
+                logger.info("got warning (" + cmd.getRemaining() + ") from " + lower.peer);
+                continue;
+            }
+            if (a.equals("discard")) {
+                continue;
+            }
+            if (a.equals("echoed")) {
+                if (lower.echoData != bits.str2num(cmd.word())) {
+                    continue;
+                }
+                lower.echoCalc.addValue((int) (bits.getTime() - lower.echoTime));
+                continue;
+            }
+            if (a.equals("echo")) {
+                lower.sendLn("echoed " + cmd.getRemaining());
+                continue;
+            }
+            if (a.equals("close")) {
+                lower.stopWork();
+                continue;
+            }
+            if (a.equals("request")) {
+                tabRouteEntry<addrIP> ntry = new tabRouteEntry<addrIP>();
+                ntry.prefix = addrPrefix.str2ip(cmd.word());
+                lower.adverted.del(ntry);
+                continue;
+            }
+            if (a.equals("resending")) {
+                lower.learned.clear();
+                lower.othLrnd.clear();
+                lower.lower.notif.wakeup();
+                continue;
+            }
+            if (a.equals("resend")) {
+                lower.sendLn("resending");
+                lower.sentMet = -1;
+                lower.sentMed = false;
+                lower.sentSegrou = -1;
+                lower.sentBier = -1;
+                lower.adverted.clear();
+                lower.othAdvtd.clear();
+                lower.notif.wakeup();
+                continue;
+            }
+            if (a.equals("nomore")) {
+                continue;
+            }
+            if (a.equals("keepalive")) {
+                lower.lastHeard += bits.str2num(cmd.word());
+                continue;
+            }
+            if (a.equals("measme")) {
+                lower.gotMeasure = cmd.word().equals("true");
+                continue;
+            }
+            if (a.equals("metric")) {
+                lower.gotMetric = bits.str2num(cmd.word());
+                continue;
+            }
+            if (a.equals("segrou")) {
+                lower.gotSegrouBeg = bits.str2num(cmd.word());
+                lower.gotSegrouMax = bits.str2num(cmd.word());
+                continue;
+            }
+            if (a.equals("bier")) {
+                lower.gotBierBeg = bits.str2num(cmd.word());
+                lower.gotBierLen = tabLabelBier.num2bsl(bits.str2num(cmd.word()));
+                lower.gotBierMax = bits.str2num(cmd.word());
+                continue;
+            }
+            if (a.equals("reachable")) {
+                tabRouteEntry<addrIP> ntry = parsePrefix(cmd);
+                if (ntry == null) {
+                    continue;
+                }
+                int cnt;
+                boolean ipv4 = ntry.prefix.network.isIPv4();
+                if (ipv4 == lower.lower.isIpv4) {
+                    if (lower.checkPrefix(lower.iface.labelIn, ntry.prefix)) {
+                        ntry.best.labelRem = null;
+                    }
+                    cnt = tabRoute.delUpdatedEntry(lower.learned, rtrBgpUtil.sfiUnicast, 0, ntry, lower.iface.roumapIn, lower.iface.roupolIn, lower.iface.prflstIn);
+                } else {
+                    if (lower.checkPrefix(lower.iface.othLabIn, ntry.prefix)) {
+                        ntry.best.labelRem = null;
+                    }
+                    cnt = tabRoute.delUpdatedEntry(lower.othLrnd, rtrBgpUtil.sfiUnicast, 0, ntry, lower.iface.othRmapIn, lower.iface.othRpolIn, lower.iface.othPrfIn);
+                }
+                addrIP adr = new addrIP();
+                adr.fromIPv4addr(lower.lower.routerID);
+                if (tabRouteUtil.findAddrList(ntry.best.clustList, adr) >= 0) {
+                    if (cnt > 0) {
+                        lower.lower.notif.wakeup();
+                    }
+                    continue;
+                }
+                ntry.best.metric += lower.getMetric();
+                ntry.best.distance = lower.iface.distance;
+                ntry.best.srcRtr = lower.peer.copyBytes();
+                if (ipv4 == lower.lower.isIpv4) {
+                    ntry.best.nextHop = lower.peer.copyBytes();
+                    ntry.best.iface = lower.iface.iface;
+                    cnt += tabRoute.addUpdatedEntry(tabRoute.addType.always, lower.learned, rtrBgpUtil.sfiUnicast, 0, ntry, true, lower.iface.roumapIn, lower.iface.roupolIn, lower.iface.prflstIn);
+                } else {
+                    ntry.best.nextHop = lower.opeer.copyBytes();
+                    ntry.best.iface = lower.iface.oface;
+                    cnt += tabRoute.addUpdatedEntry(tabRoute.addType.always, lower.othLrnd, rtrBgpUtil.sfiUnicast, 0, ntry, true, lower.iface.othRmapIn, lower.iface.othRpolIn, lower.iface.othPrfIn);
+                }
+                if (cnt > 0) {
+                    lower.lower.notif.wakeup();
+                }
+                continue;
+            }
+            if (a.equals("withdraw")) {
+                tabRouteEntry<addrIP> ntry = parsePrefix(cmd);
+                if (ntry == null) {
+                    continue;
+                }
+                int cnt;
+                boolean ipv4 = ntry.prefix.network.isIPv4();
+                if (ipv4 == lower.lower.isIpv4) {
+                    cnt = tabRoute.delUpdatedEntry(lower.learned, rtrBgpUtil.sfiUnicast, 0, ntry, lower.iface.roumapIn, lower.iface.roupolIn, lower.iface.prflstIn);
+                } else {
+                    cnt = tabRoute.delUpdatedEntry(lower.othLrnd, rtrBgpUtil.sfiUnicast, 0, ntry, lower.iface.othRmapIn, lower.iface.othRpolIn, lower.iface.othPrfIn);
+                }
+                if (cnt > 0) {
+                    lower.lower.notif.wakeup();
+                }
+                continue;
+            }
+            lower.sendWrn("badCommand " + a);
+        }
+    }
 }

@@ -403,7 +403,7 @@ public class prtRedun implements Runnable {
         for (int i = 0; i < ifaces.size(); i++) {
             prtRedunIfc ifc = ifaces.get(i);
             l.add("");
-            l.add(cmds.errbeg + " command " + cmd + " on " + ifc.name + ", " + ifc.descr + ":");
+            l.add(cmds.errbeg + "command " + cmd + " on " + ifc.name + ", " + ifc.descr + ":");
             List<String> got = ifc.doCmd(cmd);
             if (got == null) {
                 l.add("nothing");

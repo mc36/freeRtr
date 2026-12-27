@@ -2081,8 +2081,8 @@ public class userExec {
         hl.add(null, false, 2, new int[]{3}, "router", "routing protocol information");
         cfgRtr.getRouterList(hl, 1, " to show");
         hl.add(null, false, 4, new int[]{5}, "<num:rtr>", "process id");
-        hl.add(null, false, 5, new int[]{6}, "redisted", "advertised routes");
-        hl.add(null, false, 5, new int[]{6}, "computed", "computed routes");
+        hl.add(null, false, 5, new int[]{6, -1}, "redisted", "advertised routes");
+        hl.add(null, false, 5, new int[]{6, -1}, "computed", "computed routes");
         hl.add(null, false, 6, new int[]{7, -1}, "unicast", "unicast routes");
         hl.add(null, false, 6, new int[]{7, -1}, "multicast", "multicast routes");
         hl.add(null, false, 6, new int[]{7, -1}, "flowspec", "flowspec routes");
