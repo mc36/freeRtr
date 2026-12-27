@@ -1,5 +1,6 @@
 package org.freertr.serv;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.freertr.addr.addrIP;
 import org.freertr.addr.addrIPv4;
@@ -7,9 +8,11 @@ import org.freertr.addr.addrIPv6;
 import org.freertr.addr.addrPool;
 import org.freertr.cfg.cfgAll;
 import org.freertr.cfg.cfgPool;
+import org.freertr.enc.encBase64;
 import org.freertr.pipe.pipeLine;
 import org.freertr.pipe.pipeSetting;
 import org.freertr.pipe.pipeSide;
+import org.freertr.pipe.pipeText;
 import org.freertr.prt.prtGenConn;
 import org.freertr.prt.prtServS;
 import org.freertr.tab.tabGen;
@@ -20,6 +23,7 @@ import org.freertr.util.bits;
 import org.freertr.util.cmds;
 import org.freertr.util.debugger;
 import org.freertr.util.logger;
+import org.freertr.util.notifier;
 
 /**
  * sdwan server
@@ -63,6 +67,16 @@ public class servSdwan extends servGeneric implements prtServS {
      * list of users
      */
     protected tabGen<servSdwanConn> conns = new tabGen<servSdwanConn>();
+
+    /**
+     * commands text
+     */
+    protected List<String> cmdsTxt;
+
+    /**
+     * commands notifier
+     */
+    protected notifier cmdsNtf;
 
     /**
      * report natted addresses
@@ -243,6 +257,41 @@ public class servSdwan extends servGeneric implements prtServS {
             ntry.getShow(res);
         }
         return res;
+    }
+
+    /**
+     * get show
+     *
+     * @param peer peer ip
+     * @param cmd command
+     * @return result
+     */
+    public List<String> getShow(addrIP peer, String cmd) {
+        servSdwanConn sel = null;
+        for (int i = 0; i < conns.size(); i++) {
+            servSdwanConn ntry = conns.get(i);
+            if (ntry == null) {
+                continue;
+            }
+            if (peer.compareTo(ntry.connA) != 0) {
+                continue;
+            }
+            sel = ntry;
+        }
+        if (sel == null) {
+            return bits.str2lst("no such peer");
+        }
+        cmdsTxt = null;
+        cmdsNtf = new notifier();
+        sel.sendLn("command " + cmd);
+        cmdsNtf.misleep(10000);
+        List<String> txt = cmdsTxt;
+        cmdsTxt = null;
+        cmdsNtf = null;
+        if (txt == null) {
+            return bits.str2lst("no answer from peer");
+        }
+        return txt;
     }
 
     /**
@@ -578,6 +627,31 @@ class servSdwanConn implements Runnable, Comparable<servSdwanConn> {
             return false;
         }
         if (a.equals("echoed")) {
+            return false;
+        }
+        if (a.equals("command")) {
+            if (lower.cmdsNtf == null) {
+                return false;
+            }
+            byte[] buf = encBase64.decodeBytes(cmd.getRemaining());
+            if (buf == null) {
+                lower.cmdsTxt = bits.str2lst("error decoding from " + connA);
+                lower.cmdsNtf.wakeup();
+                return false;
+            }
+            pipeLine pl = new pipeLine(1024 * 1024, false);
+            pipeSide pip = pl.getSide();
+            pip.lineTx = pipeSide.modTyp.modeCRLF;
+            pip.lineRx = pipeSide.modTyp.modeCRorLF;
+            pip.morePut(buf, 0, buf.length);
+            pip = pl.getSide();
+            pl.setClose();
+            pip.lineTx = pipeSide.modTyp.modeCRLF;
+            pip.lineRx = pipeSide.modTyp.modeCRtryLF;
+            lower.cmdsTxt = new ArrayList<String>();
+            pipeText pt = new pipeText(pip);
+            pt.recvAll(lower.cmdsTxt);
+            lower.cmdsNtf.wakeup();
             return false;
         }
         return false;

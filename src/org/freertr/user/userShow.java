@@ -1224,7 +1224,12 @@ public class userShow {
             }
             addrIP adr = new addrIP();
             adr.fromString(a);
-            rdr.putStrTab(srv.getShow(adr));
+            a = cmd.getRemaining();
+            if (a.length() < 1) {
+                rdr.putStrTab(srv.getShow(adr));
+                return null;
+            }
+            rdr.putStrArr(srv.getShow(adr, a));
             return null;
         }
         if (a.equals("http")) {

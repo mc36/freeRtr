@@ -12,6 +12,7 @@ import org.freertr.cfg.cfgIfc;
 import org.freertr.cfg.cfgInit;
 import org.freertr.cfg.cfgIpsec;
 import org.freertr.cfg.cfgVrf;
+import org.freertr.enc.encBase64;
 import org.freertr.ifc.ifcDn;
 import org.freertr.ifc.ifcUp;
 import org.freertr.ip.ipFwd;
@@ -19,6 +20,7 @@ import org.freertr.ip.ipFwdIface;
 import org.freertr.ip.ipFwdTab;
 import org.freertr.pack.packHolder;
 import org.freertr.pipe.pipeLine;
+import org.freertr.pipe.pipeSetting;
 import org.freertr.pipe.pipeSide;
 import org.freertr.prt.prtTcp;
 import org.freertr.prt.prtUdp;
@@ -26,7 +28,9 @@ import org.freertr.sec.secClient;
 import org.freertr.serv.servGeneric;
 import org.freertr.serv.servSdwan;
 import org.freertr.tab.tabGen;
+import org.freertr.user.userExec;
 import org.freertr.user.userFormat;
+import org.freertr.user.userReader;
 import org.freertr.util.bits;
 import org.freertr.util.cmds;
 import org.freertr.util.counter;
@@ -613,6 +617,29 @@ public class clntSdwan implements Runnable, ifcDn {
         }
         if (a.equals("echo")) {
             sendLn("echoed " + cmd.getRemaining());
+            return false;
+        }
+        if (a.equals("command")) {
+            a = cmd.getRemaining();
+            logger.info("exec command " + a + " from " + ctrlAddr);
+            pipeLine pl = new pipeLine(1024 * 1024, false);
+            pipeSide pip = pl.getSide();
+            pip.lineTx = pipeSide.modTyp.modeCRLF;
+            pip.lineRx = pipeSide.modTyp.modeCRorLF;
+            userReader rdr = new userReader(pip, null);
+            pip.settingsPut(pipeSetting.height, 0);
+            userExec exe = new userExec(pip, rdr);
+            exe.privileged = false;
+            pip.setTime(120000);
+            a = exe.repairCommand(a);
+            exe.executeCommand(a);
+            pip = pl.getSide();
+            pl.setClose();
+            pip.lineTx = pipeSide.modTyp.modeCRLF;
+            pip.lineRx = pipeSide.modTyp.modeCRtryLF;
+            a = pip.strGet(pip.getBufSize());
+            a = encBase64.encodeString(a);
+            sendLn("command " + a);
             return false;
         }
         if (a.equals("endpoint_add")) {
