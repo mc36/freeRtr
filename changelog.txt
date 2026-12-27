@@ -19083,3 +19083,6 @@ failed: integrated pvrp with labels
 ---------------------------------- 2026-12-24 08:08:53 26.12.24
 no failed: integrated pvrp with labels
 qc pass: integrated pvrp with labels
+---------------------------------- 2026-12-27 00:11:12 26.12.27
+no qc pass: wireguard over wireguard
+failed: wireguard over wireguard
