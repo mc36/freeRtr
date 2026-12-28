@@ -1071,6 +1071,33 @@ public class userGame {
         }
     }
 
+    private void doXmasBlink() {
+        int cols[] = new int[]{pipeScreen.colBrRed, pipeScreen.colBrYellow, pipeScreen.colBrBlue, pipeScreen.colBrMagenta, pipeScreen.colBrGreen, pipeScreen.colBrWhite};
+        int chrs[] = new int[]{'O', 'o', '0'};
+        for (;;) {
+            if (console.keyPress()) {
+                return;
+            }
+            console.doClear();
+            for (int o = 0; o < console.sizY; o++) {
+                int beg = (console.sizX / 2) - o;
+                for (int i = 0; i < o; i++) {
+                    int ch = '*';
+                    int cl = pipeScreen.colGreen;
+                    if (bits.randomB() > 80) {
+                        ch = bits.random(0, chrs.length);
+                        cl = bits.random(0, cols.length);
+                        ch = chrs[ch];
+                        cl = cols[cl];
+                    }
+                    console.putInt(beg + (i * 2), o, pipeScreen.colBlack, cl, false, ch);
+                }
+            }
+            console.refresh();
+            bits.sleep(5000);
+        }
+    }
+
     private void doAntBall() {
         console.doClear();
         for (;;) {
@@ -1861,6 +1888,10 @@ public class userGame {
             doAntBall();
             return;
         }
+        if (a.equals("xmasblink")) {
+            doXmasBlink();
+            return;
+        }
         List<String> txt = cfgInit.secretsFind(a);
         if (txt == null) {
             cmd.badCmd();
@@ -2085,7 +2116,7 @@ class userGameGomoku {
                     continue;
                 }
                 if (temp == score) {
-                    if (bits.randomB() < 128) {
+                    if (bits.randomB() < 70) {
                         continue;
                     }
                 }

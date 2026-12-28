@@ -2476,6 +2476,7 @@ public class userExec {
         hl.add(null, false, 2, new int[]{-1}, "donut", "view demo");
         hl.add(null, false, 2, new int[]{-1}, "fractal", "view demo");
         hl.add(null, false, 2, new int[]{-1}, "life", "view demo");
+        hl.add(null, false, 2, new int[]{-1}, "xmasblink", "view demo");
         hl.add(null, false, 2, new int[]{-1}, "antball", "view demo");
         hl.add(null, false, 2, new int[]{3}, "zenmaster", "play demo");
         hl.add(cfgAll.dmnQuote.listServers(), false, 3, new int[]{-1}, "<name:loc>", "name of server");
