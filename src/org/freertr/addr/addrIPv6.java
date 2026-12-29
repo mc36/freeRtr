@@ -143,7 +143,7 @@ public class addrIPv6 extends addrType {
             bstLen = curLen;
             bstPos = curPos;
         }
-        if (bstLen < 1) {
+        if (bstLen <= 2) {
             return toPartString(0, size / 2);
         }
         return toPartString(0, (bstPos - bstLen) / 2) + "::" + toPartString(bstPos / 2, size / 2);
