@@ -134,8 +134,10 @@ public class addrIPv6 extends addrType {
         int curBeg = 0;
         for (int curPos = 0; curPos <= size; curPos += 2) {
             int curLen = curPos - curBeg - 1;
-            if (checkPartZero(curPos)) {
-                curBeg = curPos + 1;
+            if (curPos < size) {
+                if ((addr[curPos] != 0) || (addr[curPos + 1] != 0)) {
+                    curBeg = curPos + 1;
+                }
             }
             if (curLen <= bstLen) {
                 continue;
@@ -144,41 +146,29 @@ public class addrIPv6 extends addrType {
             bstPos = curPos;
         }
         if (bstLen < 1) {
-            return toPartString(0, size / 2);
+            return toString(0, size / 2);
         }
-        return toPartString(0, (bstPos - bstLen) / 2) + "::" + toPartString(bstPos / 2, size / 2);
+        return toString(0, (bstPos - bstLen) / 2) + "::" + toString(bstPos / 2, size / 2);
     }
 
-    private boolean checkPartZero(int curPos) {
-        if (curPos >= size) {
-            return false;
-        }
-        return (addr[curPos] != 0) || (addr[curPos + 1] != 0);
-    }
-
-    private String toPartString(int min, int max) {
+    private String toString(int min, int max) {
         if (min >= max) {
             return "";
         }
-        String s = "";
-        for (int i = min; i < max; i++) {
-            String a = bits.toHexB(addr[i * 2]) + bits.toHexB(addr[(i * 2) + 1]);
-            for (;;) {
-                if (a.length() < 1) {
-                    a = "0";
-                    break;
-                }
-                if (!a.substring(0, 1).equals("0")) {
-                    break;
-                }
-                a = a.substring(1, a.length());
-            }
-            s += ":" + a;
+        byte[] res = new byte[64];
+        int pos = res.length;
+        for (int i = max - 1; i >= min; i--) {
+            byte[] buf = bits.toHexQ(bits.msbGetW(addr, i * 2), false).getBytes();
+            pos -= buf.length;
+            bits.byteCopy(buf, 0, res, pos, buf.length);
+            pos--;
+            res[pos] = ':';
         }
-        return s.substring(1, s.length());
+        pos++;
+        return new String(res, pos, res.length - pos);
     }
 
-    private int fromPartString(byte[] buf, String s) {
+    private int fromString(byte[] buf, String s) {
         if (s.length() == 0) {
             return 0;
         }
@@ -212,7 +202,7 @@ public class addrIPv6 extends addrType {
         int o = s.indexOf("::");
         if (o < 0) {
             byte[] b = new byte[size];
-            int i = fromPartString(b, s);
+            int i = fromString(b, s);
             if (i != size) {
                 return true;
             }
@@ -222,11 +212,11 @@ public class addrIPv6 extends addrType {
         byte[] b1 = new byte[size];
         byte[] b2 = new byte[size];
         bits.byteFill(b1, 0, size, 0);
-        int s1 = fromPartString(b1, s.substring(0, o));
+        int s1 = fromString(b1, s.substring(0, o));
         if (s1 < 0) {
             return true;
         }
-        int s2 = fromPartString(b2, s.substring(o + 2, s.length()));
+        int s2 = fromString(b2, s.substring(o + 2, s.length()));
         if (s2 < 0) {
             return true;
         }

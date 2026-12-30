@@ -384,10 +384,14 @@ public class bits {
      * convert u64 to hex string
      *
      * @param val value to convert
+     * @param pad true to pad up
      * @return hex representation of value
      */
-    public static String toHexQ(long val) {
+    public static String toHexQ(long val, boolean pad) {
         String a = Long.toHexString(val);
+        if (!pad) {
+            return a;
+        }
         for (; a.length() < 16;) {
             a = "0" + a;
         }

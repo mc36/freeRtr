@@ -30,7 +30,7 @@ public class pipeText {
      */
     public boolean dottedSend(String s) {
         if (s.length() > 0) {
-            if (s.substring(0, 1).equals(".")) {
+            if (s.startsWith(".")) {
                 s = "." + s;
             }
         }
@@ -54,7 +54,7 @@ public class pipeText {
         if (s.equals(".")) {
             return null;
         }
-        if (s.substring(0, 1).equals(".")) {
+        if (s.startsWith(".")) {
             s = s.substring(1, s.length());
         }
         return s;
