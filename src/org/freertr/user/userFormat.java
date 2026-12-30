@@ -800,7 +800,7 @@ public class userFormat {
     }
 
     private int getLineSize(userFormatLine dat) {
-        int i = dat.cells.size();
+        int i = dat.cells.length;
         int o = size.size();
         if (i < o) {
             return i;
@@ -810,11 +810,11 @@ public class userFormat {
     }
 
     private void updateSizes(userFormatLine res) {
-        for (int i = size.size(); i < res.cells.size(); i++) {
+        for (int i = size.size(); i < res.cells.length; i++) {
             size.add(0);
         }
         for (int i = 0; i < getLineSize(res); i++) {
-            int o = res.cells.get(i).length();
+            int o = res.cells[i].length();
             if (o < size.get(i)) {
                 continue;
             }
@@ -823,16 +823,20 @@ public class userFormat {
     }
 
     private userFormatLine string2line(String s) {
-        userFormatLine res = new userFormatLine();
         cmds cmd = new cmds("tab", s);
+        List<String> cl = new ArrayList<String>();
         for (;;) {
             if (cmd.size() < 1) {
                 break;
             }
             s = cmd.word(separator);
-            res.cells.add(s.trim());
+            cl.add(s.trim());
         }
-        return res;
+        String ca[] = new String[cl.size()];
+        for (int i = 0; i < ca.length; i++) {
+            ca[i] = cl.get(i);
+        }
+        return new userFormatLine(ca);
     }
 
     private String formatSep(tableMode sep, String fil) {
@@ -878,8 +882,8 @@ public class userFormat {
                 break;
         }
         int p = 0;
-        for (int i = 0; i < dat.cells.size(); i++) {
-            String a = dat.cells.get(i);
+        for (int i = 0; i < dat.cells.length; i++) {
+            String a = dat.cells[i];
             int o = bits.str2num(a.substring(0, 1));
             a = a.substring(1, a.length());
             int q = 0;
@@ -984,8 +988,8 @@ public class userFormat {
         }
         for (int i = 0; i < size.size(); i++) {
             String a;
-            if (i < dat.cells.size()) {
-                a = dat.cells.get(i);
+            if (i < dat.cells.length) {
+                a = dat.cells[i];
             } else {
                 a = "";
             }
@@ -1093,6 +1097,10 @@ public class userFormat {
 
 class userFormatLine {
 
-    public List<String> cells = new ArrayList<String>();
+    public final String[] cells;
+
+    public userFormatLine(String[] c) {
+        cells = c;
+    }
 
 }

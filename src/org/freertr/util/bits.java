@@ -332,10 +332,7 @@ public class bits {
      */
     public static String toHexB(int val) {
         String a = Integer.toHexString(val & 0xff);
-        for (; a.length() < 2;) {
-            a = "0" + a;
-        }
-        return a;
+        return padBeg(a, 2, "0");
     }
 
     /**
@@ -346,10 +343,7 @@ public class bits {
      */
     public static String toBinB(int val) {
         String a = Integer.toBinaryString(val & 0xff);
-        for (; a.length() < 8;) {
-            a = "0" + a;
-        }
-        return a;
+        return padBeg(a, 8, "0");
     }
 
     /**
@@ -360,10 +354,7 @@ public class bits {
      */
     public static String toHexW(int val) {
         String a = Integer.toHexString(val & 0xffff);
-        for (; a.length() < 4;) {
-            a = "0" + a;
-        }
-        return a;
+        return padBeg(a, 4, "0");
     }
 
     /**
@@ -374,10 +365,7 @@ public class bits {
      */
     public static String toHexD(int val) {
         String a = Integer.toHexString(val);
-        for (; a.length() < 8;) {
-            a = "0" + a;
-        }
-        return a;
+        return padBeg(a, 8, "0");
     }
 
     /**
@@ -392,10 +380,7 @@ public class bits {
         if (!pad) {
             return a;
         }
-        for (; a.length() < 16;) {
-            a = "0" + a;
-        }
-        return a;
+        return padBeg(a, 16, "0");
     }
 
     /**
@@ -976,10 +961,20 @@ public class bits {
      * @return padded string
      */
     public static String padEnd(String str, int min, String pad) {
-        for (; str.length() < min;) {
-            str = str + pad;
+        if (str.length() >= min) {
+            return str;
         }
-        return str;
+        if (pad.length() != 1) {
+            for (; str.length() < min;) {
+                str = str + pad;
+            }
+            return str;
+        }
+        byte[] res = new byte[min];
+        byte[] buf = str.getBytes();
+        bits.byteCopy(buf, 0, res, 0, buf.length);
+        bits.byteFill(res, buf.length, res.length - buf.length, pad.getBytes()[0]);
+        return new String(res);
     }
 
     /**
@@ -991,10 +986,20 @@ public class bits {
      * @return padded string
      */
     public static String padBeg(String str, int min, String pad) {
-        for (; str.length() < min;) {
-            str = pad + str;
+        if (str.length() >= min) {
+            return str;
         }
-        return str;
+        if (pad.length() != 1) {
+            for (; str.length() < min;) {
+                str = pad + str;
+            }
+            return str;
+        }
+        byte[] res = new byte[min];
+        byte[] buf = str.getBytes();
+        bits.byteCopy(buf, 0, res, res.length - buf.length, buf.length);
+        bits.byteFill(res, 0, res.length - buf.length, pad.getBytes()[0]);
+        return new String(res);
     }
 
     /**
@@ -1004,10 +1009,21 @@ public class bits {
      * @return trimed string
      */
     public static String trimE(String s) {
-        for (; s.endsWith(" ");) {
-            s = s.substring(0, s.length() - 1);
+        byte[] res = s.getBytes();
+        int pos = res.length;
+        for (;;) {
+            if (pos <= 0) {
+                break;
+            }
+            if (res[pos - 1] != ' ') {
+                break;
+            }
+            pos--;
         }
-        return s;
+        if (pos >= res.length) {
+            return s;
+        }
+        return new String(res, 0, pos);
     }
 
     /**
@@ -1017,10 +1033,21 @@ public class bits {
      * @return trimed string
      */
     public static String trimB(String s) {
-        for (; s.startsWith(" ");) {
-            s = s.substring(1, s.length());
+        byte[] res = s.getBytes();
+        int pos = 0;
+        for (;;) {
+            if (pos >= res.length) {
+                break;
+            }
+            if (res[pos] != ' ') {
+                break;
+            }
+            pos++;
         }
-        return s;
+        if (pos <= 0) {
+            return s;
+        }
+        return new String(res, pos, res.length - pos);
     }
 
     /**
