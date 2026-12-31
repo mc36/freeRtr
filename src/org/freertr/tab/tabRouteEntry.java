@@ -5,6 +5,8 @@ import java.util.List;
 import org.freertr.addr.addrIP;
 import org.freertr.addr.addrPrefix;
 import org.freertr.addr.addrType;
+import org.freertr.cfg.cfgAll;
+import org.freertr.clnt.clntWhois;
 import org.freertr.ip.ipFwd;
 import org.freertr.user.userFormat;
 import org.freertr.util.bits;
@@ -502,7 +504,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         String a = addrPrefix.ip2str(prf.prefix);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + "|" + attr.toShLdp());
+            l.add(new String[]{a, "" + attr.labelLoc, tabRouteUtil.dumpIntList(attr.labelRem, "", ""), "" + attr.nextHop});
         }
     }
 
@@ -516,7 +518,10 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         String a = toShBgpFirst(prf);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + "|" + attr.toShRpki());
+            int o = attr.asPathEnd();
+            int p = tabRouteUtil.getValidExtCommRoa(attr.extComm);
+            int q = tabRouteUtil.getValidExtCommAspa(attr.extComm);
+            l.add(new String[]{a, bits.num2str(o), clntWhois.asn2name(o, true), tabRpkiUtil.validity2string(attr.validRoa), tabRpkiUtil.validity2string(p), tabRpkiUtil.validity2string(attr.validAspa), tabRpkiUtil.validity2string(q), bits.timePast(attr.time), bits.time2str(cfgAll.timeZoneName, attr.time + cfgAll.timeServerOffset, 3)});
         }
     }
 
