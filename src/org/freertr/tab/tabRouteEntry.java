@@ -11,6 +11,7 @@ import org.freertr.ip.ipFwd;
 import org.freertr.user.userFormat;
 import org.freertr.util.bits;
 import org.freertr.util.counter;
+import org.freertr.util.smalist;
 
 /**
  * represents one route table entry
@@ -352,7 +353,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         String a = toShBgpFirst(prf);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + attr.toShAtrribs());
+            l.add(new String[]{a, "" + attr.asPathLen(), "" + tabRouteUtil.listSize(attr.clustList), "" + attr.atomicAggr, bits.num2str(attr.aggrAs), "" + smalist.size(attr.stdComm), "" + tabRouteUtil.listSize(attr.extComm), "" + tabRouteUtil.listSize(attr.lrgComm), bits.num2str(attr.onlyCust)});
         }
     }
 
@@ -366,7 +367,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         String a = toShBgpFirst(prf);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + attr.toShAsName());
+            l.add(new String[]{a, "" + attr.nextHop, attr.toShBgpMetric(), attr.asNameStr()});
         }
     }
 
@@ -394,7 +395,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         String a = toShBgpFirst(prf);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + attr.toShAsInfo());
+            l.add(new String[]{a, "" + attr.nextHop, attr.toShBgpMetric(), attr.asInfoStr()});
         }
     }
 
