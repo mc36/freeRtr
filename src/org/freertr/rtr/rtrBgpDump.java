@@ -845,7 +845,7 @@ public class rtrBgpDump {
         }
         dumpPacketSum(res, target, b + a, spkr.currDel, "");
         b += rtrBgpUtil.attrType2string(rtrBgpUtil.attrReachable);
-        a = "|" + ntry.best.nextHop + "|" + ntry.best.toShBgpMetric() + "|" + ntry.best.asPathStr();
+        a = "|" + ntry.best.nextHop + "|" + ntry.best.bgpMetrics() + "|" + ntry.best.asPathStr();
         dumpPacketSum(res, target, b, spkr.currAdd, a);
         for (;;) {
             if (pck.dataSize() < 1) {

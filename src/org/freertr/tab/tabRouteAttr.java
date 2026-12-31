@@ -2299,7 +2299,7 @@ public class tabRouteAttr<T extends addrType> {
      *
      * @return converted
      */
-    public String toShIfcVrf() {
+    public String viaIfcVrf() {
         if (rouTab == null) {
             return "" + iface;
         }
@@ -2311,17 +2311,8 @@ public class tabRouteAttr<T extends addrType> {
      *
      * @return converted
      */
-    public String toShBgpMetric() {
+    public String bgpMetrics() {
         return distance + "/" + locPref + "/" + originType + "/" + metric;
-    }
-
-    /**
-     * convert to bgp format
-     *
-     * @return converted
-     */
-    public String toShBgpLast() {
-        return "|" + nextHop + "|" + toShBgpMetric() + "|" + asPathStr();
     }
 
 }

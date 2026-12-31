@@ -76,6 +76,19 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
     }
 
     /**
+     * add rd if exists
+     *
+     * @param a string to append
+     * @return added
+     */
+    public String addRdIf(String a) {
+        if (rouDst == 0) {
+            return a;
+        }
+        return a + " " + tabRouteUtil.rd2string(rouDst);
+    }
+
+    /**
      * select best route
      */
     public void selectBest() {
@@ -307,7 +320,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
      * @param l list to append
      * @param prf entry to dump
      */
-    public static void toShSrRoute(userFormat l, tabRouteEntry<addrIP> prf) {
+    public static void toShSegRou(userFormat l, tabRouteEntry<addrIP> prf) {
         String a = addrPrefix.ip2str(prf.prefix);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
@@ -321,7 +334,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
      * @param l list to append
      * @param prf entry to dump
      */
-    public static void toShBrRoute(userFormat l, tabRouteEntry<addrIP> prf) {
+    public static void toShBieRou(userFormat l, tabRouteEntry<addrIP> prf) {
         String a = addrPrefix.ip2str(prf.prefix);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
@@ -336,10 +349,11 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
      * @param prf entry to dump
      */
     public static void toShRoute(userFormat l, tabRouteEntry<addrIP> prf) {
-        String a = toShBgpFirst(prf);
+        String a = addrPrefix.ip2str(prf.prefix);
+        a = prf.addRdIf(a);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(new String[]{tabRouteAttr.rouTyp2string(attr), a, attr.distance + "/" + attr.metric, attr.toShIfcVrf(), "" + attr.nextHop, bits.timePast(attr.time)});
+            l.add(new String[]{tabRouteAttr.rouTyp2string(attr), a, attr.distance + "/" + attr.metric, attr.viaIfcVrf(), "" + attr.nextHop, bits.timePast(attr.time)});
         }
     }
 
@@ -350,7 +364,8 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
      * @param prf entry to dump
      */
     public static void toShAtrribs(userFormat l, tabRouteEntry<addrIP> prf) {
-        String a = toShBgpFirst(prf);
+        String a = addrPrefix.ip2str(prf.prefix);
+        a = prf.addRdIf(a);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
             l.add(new String[]{a, "" + attr.asPathLen(), "" + tabRouteUtil.listSize(attr.clustList), "" + attr.atomicAggr, bits.num2str(attr.aggrAs), "" + smalist.size(attr.stdComm), "" + tabRouteUtil.listSize(attr.extComm), "" + tabRouteUtil.listSize(attr.lrgComm), bits.num2str(attr.onlyCust)});
@@ -364,10 +379,11 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
      * @param prf entry to dump
      */
     public static void toShAsName(userFormat l, tabRouteEntry<addrIP> prf) {
-        String a = toShBgpFirst(prf);
+        String a = addrPrefix.ip2str(prf.prefix);
+        a = prf.addRdIf(a);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(new String[]{a, "" + attr.nextHop, attr.toShBgpMetric(), attr.asNameStr()});
+            l.add(new String[]{a, "" + attr.nextHop, attr.bgpMetrics(), attr.asNameStr()});
         }
     }
 
@@ -378,10 +394,11 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
      * @param prf entry to dump
      */
     public static void toShAsMixed(userFormat l, tabRouteEntry<addrIP> prf) {
-        String a = toShBgpFirst(prf);
+        String a = addrPrefix.ip2str(prf.prefix);
+        a = prf.addRdIf(a);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(new String[]{a, "" + attr.nextHop, attr.toShBgpMetric(), attr.asMixedStr()});
+            l.add(new String[]{a, "" + attr.nextHop, attr.bgpMetrics(), attr.asMixedStr()});
         }
     }
 
@@ -392,10 +409,11 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
      * @param prf entry to dump
      */
     public static void toShAsInfo(userFormat l, tabRouteEntry<addrIP> prf) {
-        String a = toShBgpFirst(prf);
+        String a = addrPrefix.ip2str(prf.prefix);
+        a = prf.addRdIf(a);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(new String[]{a, "" + attr.nextHop, attr.toShBgpMetric(), attr.asInfoStr()});
+            l.add(new String[]{a, "" + attr.nextHop, attr.bgpMetrics(), attr.asInfoStr()});
         }
     }
 
@@ -406,7 +424,8 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
      * @param prf entry to dump
      */
     public static void toShChgRoute(userFormat l, tabRouteEntry<addrIP> prf) {
-        String a = toShBgpFirst(prf);
+        String a = addrPrefix.ip2str(prf.prefix);
+        a = prf.addRdIf(a);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
             l.add(new String[]{a, "" + attr.nextHop, bits.timePast(attr.time), bits.time2str(cfgAll.timeZoneName, attr.time, 3)});
@@ -418,26 +437,19 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
      *
      * @param l list to append
      * @param prf entry to dump
+     * @param evpn evpn
      */
-    public static void toShBgp(userFormat l, tabRouteEntry<addrIP> prf) {
-        String a = toShBgpFirst(prf);
-        for (int i = 0; i < prf.alts.size(); i++) {
-            tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + attr.toShBgpLast());
+    public static void toShBgp(userFormat l, tabRouteEntry<addrIP> prf, boolean evpn) {
+        String a;
+        if (evpn) {
+            a = addrPrefix.ip2evpn(prf.prefix);
+        } else {
+            a = addrPrefix.ip2str(prf.prefix);
         }
-    }
-
-    /**
-     * convert to evpn format
-     *
-     * @param l list to append
-     * @param prf entry to dump
-     */
-    public static void toShEvpn(userFormat l, tabRouteEntry<addrIP> prf) {
-        String a = addrPrefix.ip2evpn(prf.prefix) + " " + tabRouteUtil.rd2string(prf.rouDst);
+        a = prf.addRdIf(a);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + attr.toShBgpLast());
+            l.add(new String[]{a, "" + attr.nextHop, attr.bgpMetrics(), attr.asPathStr()});
         }
     }
 
@@ -453,8 +465,9 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         if (evpn) {
             a = addrPrefix.ip2evpn(prf.prefix);
         } else {
-            a = toShBgpFirst(prf);
+            a = addrPrefix.ip2str(prf.prefix);
         }
+        a = prf.addRdIf(a);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
             l.add(new String[]{a, "" + attr.labelLoc, "" + attr.evpnLab, "" + attr.pmsiLab, tabRouteUtil.dumpIntList(attr.labelRem, "", ""), "" + attr.nextHop});
@@ -478,21 +491,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
             rp = "+" + prf.hwCntr.packRx;
             rb = "+" + prf.hwCntr.byteRx;
         }
-        l.add(addrPrefix.ip2str(prf.prefix) + "|" + prf.cntr.packTx + tp + "|" + prf.cntr.byteTx + tb + "|" + prf.cntr.packRx + rp + "|" + prf.cntr.byteRx + rb + "|" + bits.timePast(prf.best.time));
-    }
-
-    /**
-     * convert to bgp format
-     *
-     * @param prf entry to dump
-     * @return converted
-     */
-    public static String toShBgpFirst(tabRouteEntry<addrIP> prf) {
-        String s = "";
-        if (prf.rouDst != 0) {
-            s = " " + tabRouteUtil.rd2string(prf.rouDst);
-        }
-        return addrPrefix.ip2str(prf.prefix) + s;
+        l.add(new String[]{addrPrefix.ip2str(prf.prefix), prf.cntr.packTx + tp, prf.cntr.byteTx + tb, prf.cntr.packRx + rp, prf.cntr.byteRx + rb, bits.timePast(prf.best.time)});
     }
 
     /**
@@ -516,7 +515,8 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
      * @param prf entry to dump
      */
     public static void toShRpki(userFormat l, tabRouteEntry<addrIP> prf) {
-        String a = toShBgpFirst(prf);
+        String a = addrPrefix.ip2str(prf.prefix);
+        a = prf.addRdIf(a);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
             int o = attr.asPathEnd();
@@ -538,8 +538,9 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         if (evpn) {
             a = addrPrefix.ip2evpn(prf.prefix);
         } else {
-            a = toShBgpFirst(prf);
+            a = addrPrefix.ip2str(prf.prefix);
         }
+        a = prf.addRdIf(a);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
             l.add(new String[]{a, "" + prf.alts.size(), "" + attr.ident, "" + (!attr.isOtherBetter(prf.best)), "" + (attr == prf.best), attr.rouTyp + " " + attr.protoNum, "" + attr.srcRtr});
@@ -553,7 +554,8 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
      * @param prf entry to dump
      */
     public static void toShTags(userFormat l, tabRouteEntry<addrIP> prf) {
-        String a = toShBgpFirst(prf);
+        String a = addrPrefix.ip2str(prf.prefix);
+        a = prf.addRdIf(a);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
             l.add(new String[]{a, "" + attr.tag, "" + attr.hops, "" + prf.alts.size(), "" + attr.ident, attr.rouTyp + " " + attr.protoNum, "" + attr.srcRtr});

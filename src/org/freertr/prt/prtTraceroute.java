@@ -263,7 +263,7 @@ public class prtTraceroute implements prtServP, ipPrt {
         }
         routerNtry = new tabRouteAttr<addrIP>();
         ntry.best.copyBytes(routerNtry, true);
-        return "via " + addrPrefix.ip2str(ntry.prefix) + " " + ntry.best.toShIfcVrf() + " " + ntry.best.nextHop;
+        return "via " + addrPrefix.ip2str(ntry.prefix) + " " + ntry.best.viaIfcVrf() + " " + ntry.best.nextHop;
     }
 
     /**

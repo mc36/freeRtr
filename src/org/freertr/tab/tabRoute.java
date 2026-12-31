@@ -954,7 +954,8 @@ public class tabRoute<T extends addrType> {
                     tabRouteEntry.toShRoute(lst, prf);
                     break;
                 case 2:
-                    tabRouteEntry.toShBgp(lst, prf);
+                case 5:
+                    tabRouteEntry.toShBgp(lst, prf, typ == 5);
                     break;
                 case 3:
                     tabRouteEntry.toShLdp(lst, prf);
@@ -966,17 +967,14 @@ public class tabRoute<T extends addrType> {
                 case 4:
                     tabRouteEntry.toShRpki(lst, prf);
                     break;
-                case 5:
-                    tabRouteEntry.toShEvpn(lst, prf);
-                    break;
                 case 6:
                     tabRouteEntry.toShCntr(lst, prf);
                     break;
                 case 7:
-                    tabRouteEntry.toShSrRoute(lst, prf);
+                    tabRouteEntry.toShSegRou(lst, prf);
                     break;
                 case 8:
-                    tabRouteEntry.toShBrRoute(lst, prf);
+                    tabRouteEntry.toShBieRou(lst, prf);
                     break;
                 case 2002:
                 case 2005:
