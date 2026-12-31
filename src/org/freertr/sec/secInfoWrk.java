@@ -22,6 +22,7 @@ import org.freertr.tab.tabRpkiUtil;
 import org.freertr.tab.tabRouteEntry;
 import org.freertr.tab.tabRpkiAspa;
 import org.freertr.tab.tabRtrplc;
+import org.freertr.user.userFancy;
 import org.freertr.user.userFormat;
 import org.freertr.util.bits;
 import org.freertr.util.cmds;
@@ -88,7 +89,7 @@ public class secInfoWrk implements Runnable {
     /**
      * set box formatter
      */
-    public userFormat.boxerMode boxed;
+    public userFancy.boxerMode boxed;
 
     /**
      * hack route details

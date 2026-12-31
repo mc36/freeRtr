@@ -237,8 +237,8 @@ public class userReader implements Comparator<String> {
             pipe.settingsAdd(pipeSetting.logging, false);
             pipe.settingsAdd(pipeSetting.times, false);
             pipe.settingsAdd(pipeSetting.passStar, false);
-            pipe.settingsAdd(pipeSetting.colors, userFormat.colorMode.normal);
-            pipe.settingsAdd(pipeSetting.boxer, userFormat.boxerMode.normal);
+            pipe.settingsAdd(pipeSetting.colors, userFancy.colorMode.normal);
+            pipe.settingsAdd(pipeSetting.boxer, userFancy.boxerMode.normal);
             pipe.settingsAdd(pipeSetting.colNormal, pipeScreen.colWhite);
             pipe.settingsAdd(pipeSetting.colPrompt, pipeScreen.colBrGreen);
             pipe.settingsAdd(pipeSetting.colHeader, pipeScreen.colBrYellow);
@@ -787,7 +787,7 @@ public class userReader implements Comparator<String> {
             case hacked:
                 return enc7bit.toHackedLst(lst);
             case boxed:
-                userFormat.applyBoxing(lst, userFormat.boxerMode.baby, true);
+                userFancy.applyBoxing(lst, userFancy.boxerMode.baby, true);
                 return lst;
             case section:
                 return userFilter.getSection(lst, filterS);
@@ -864,7 +864,7 @@ public class userReader implements Comparator<String> {
         }
     }
 
-    private boolean doPutArr(List<String> lst, userFormat.colorMode color, boolean boxed) {
+    private boolean doPutArr(List<String> lst, userFancy.colorMode color, boolean boxed) {
         lst = doFilterList(lst);
         for (; filterN.length() > 0;) {
             setNfilter();
@@ -874,7 +874,7 @@ public class userReader implements Comparator<String> {
             pipe.linePut("");
             return false;
         }
-        userFormat.applyBoxing(lst, pipe.settingsGet(pipeSetting.boxer, userFormat.boxerMode.normal), !boxed);
+        userFancy.applyBoxing(lst, pipe.settingsGet(pipeSetting.boxer, userFancy.boxerMode.normal), !boxed);
         final int height = pipe.settingsGet(pipeSetting.height, 25);
         int p = 2;
         if (pipe.settingsGet(pipeSetting.times, false)) {
@@ -895,7 +895,7 @@ public class userReader implements Comparator<String> {
                     pipe.linePut(a);
                     pipeScreen.sendCol(pipe, ansi, pipe.settingsGet(pipeSetting.colNormal, pipeScreen.colWhite));
                     if (i >= columnL) {
-                        color = userFormat.colorMode.normal;
+                        color = userFancy.colorMode.normal;
                     }
                     break;
                 case rainbow:
@@ -924,7 +924,7 @@ public class userReader implements Comparator<String> {
                     byte[] b = a.getBytes();
                     for (int q = 0; q < b.length; q++) {
                         int ch = b[q];
-                        int s = userFormat.zeroesColor(ch, d, rainc);
+                        int s = userFancy.zeroesColor(ch, d, rainc);
                         if (s != r) {
                             pipeScreen.sendCol(pipe, ansi, pipeScreen.setForeground(d, s));
                             r = s;
@@ -1019,9 +1019,9 @@ public class userReader implements Comparator<String> {
             pipe.linePut("");
             return true;
         }
-        userFormat.colorMode color = pipe.settingsGet(pipeSetting.colors, userFormat.colorMode.normal);
-        if (color == userFormat.colorMode.header) {
-            color = userFormat.colorMode.normal;
+        userFancy.colorMode color = pipe.settingsGet(pipeSetting.colors, userFancy.colorMode.normal);
+        if (color == userFancy.colorMode.header) {
+            color = userFancy.colorMode.normal;
         }
         columnL = 0;
         return doPutArr(lst, color, false);
@@ -1043,7 +1043,7 @@ public class userReader implements Comparator<String> {
         if (mod == userFormat.tableMode.fancy) {
             columnL++;
         }
-        return doPutArr(lst.formatAll(mod), pipe.settingsGet(pipeSetting.colors, userFormat.colorMode.normal), mod == userFormat.tableMode.fancy);
+        return doPutArr(lst.formatAll(mod), pipe.settingsGet(pipeSetting.colors, userFancy.colorMode.normal), mod == userFormat.tableMode.fancy);
     }
 
     /**
@@ -1053,7 +1053,7 @@ public class userReader implements Comparator<String> {
      */
     public synchronized void putCurrLine(boolean clr) {
         final String trncd = "$";
-        final boolean color = pipe.settingsGet(pipeSetting.colors, userFormat.colorMode.normal) != userFormat.colorMode.normal;
+        final boolean color = pipe.settingsGet(pipeSetting.colors, userFancy.colorMode.normal) != userFancy.colorMode.normal;
         pipeScreen.ansiMode ansi = pipe.settingsGet(pipeSetting.ansiMode, pipeScreen.ansiMode.normal);
         final int width = pipe.settingsGet(pipeSetting.width, 80) - 1;
         clr |= rangeCheck();

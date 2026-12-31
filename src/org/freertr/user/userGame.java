@@ -1650,7 +1650,7 @@ public class userGame {
             byte[] b = s.getBytes();
             for (int i = 0; i < b.length; i++) {
                 int ch = b[i];
-                int cl = userFormat.zeroesColor(ch, pipeScreen.colBrGreen, god);
+                int cl = userFancy.zeroesColor(ch, pipeScreen.colBrGreen, god);
                 console.putInt(bx + i, by + o, false, cl, ch);
             }
         }

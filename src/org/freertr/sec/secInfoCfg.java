@@ -12,6 +12,7 @@ import org.freertr.tab.tabRateLimit;
 import org.freertr.tab.tabRouteAttr;
 import org.freertr.tab.tabRtrmapN;
 import org.freertr.tab.tabRtrplcN;
+import org.freertr.user.userFancy;
 import org.freertr.user.userFormat;
 
 /**
@@ -181,7 +182,7 @@ public class secInfoCfg {
     /**
      * set box formatter
      */
-    public userFormat.boxerMode boxed = userFormat.boxerMode.normal;
+    public userFancy.boxerMode boxed = userFancy.boxerMode.normal;
 
     /**
      * pmtud min

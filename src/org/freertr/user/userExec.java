@@ -2241,9 +2241,9 @@ public class userExec {
         hl.add(null, false, 3, new int[]{-1}, "bright-cyan", "select color");
         hl.add(null, false, 3, new int[]{-1}, "bright-white", "select color");
         hl.add(null, false, 2, new int[]{3, -1}, "boxer", "make shows cute");
-        userFormat.listBoxerModes(hl, 3);
+        userFancy.listBoxerModes(hl, 3);
         hl.add(null, false, 2, new int[]{3, -1}, "colorize", "sending to ansi terminal");
-        userFormat.listColorModes(hl, 3);
+        userFancy.listColorModes(hl, 3);
         hl.add(null, false, 2, new int[]{-1}, "spacetab", "treat space as tabulator");
         hl.add(null, false, 2, new int[]{-1}, "stars", "use stars in password prompt");
         hl.add(null, false, 2, new int[]{-1}, "title", "resend terminal title");
@@ -5767,11 +5767,11 @@ public class userExec {
             return;
         }
         if (a.equals("colorize")) {
-            pipe.settingsPut(pipeSetting.colors, userFormat.str2colmod(cmd.word()));
+            pipe.settingsPut(pipeSetting.colors, userFancy.str2colmod(cmd.word()));
             return;
         }
         if (a.equals("boxer")) {
-            pipe.settingsPut(pipeSetting.boxer, userFormat.str2boxmod(cmd.word()));
+            pipe.settingsPut(pipeSetting.boxer, userFancy.str2boxmod(cmd.word()));
             return;
         }
         if (a.equals("spacetab")) {
@@ -5862,11 +5862,11 @@ public class userExec {
             return;
         }
         if (a.equals("colorize")) {
-            pipe.settingsPut(pipeSetting.colors, userFormat.colorMode.normal);
+            pipe.settingsPut(pipeSetting.colors, userFancy.colorMode.normal);
             return;
         }
         if (a.equals("boxer")) {
-            pipe.settingsPut(pipeSetting.boxer, userFormat.boxerMode.normal);
+            pipe.settingsPut(pipeSetting.boxer, userFancy.boxerMode.normal);
             return;
         }
         if (a.equals("spacetab")) {
@@ -5975,13 +5975,13 @@ public class userExec {
         pipeTerm.setTermWdt(pip, cmd.pipe.settingsGet(pipeSetting.width, 80));
         pipeTerm.setTermLen(pip, 0);
         pip.settingsPut(pipeSetting.tabMod, cmd.pipe.settingsGet(pipeSetting.tabMod, userFormat.tableMode.normal));
-        pip.settingsPut(pipeSetting.boxer, cmd.pipe.settingsGet(pipeSetting.boxer, userFormat.boxerMode.normal));
+        pip.settingsPut(pipeSetting.boxer, cmd.pipe.settingsGet(pipeSetting.boxer, userFancy.boxerMode.normal));
         pip.settingsPut(pipeSetting.times, cmd.pipe.settingsGet(pipeSetting.times, false));
         if (col) {
-            pip.settingsPut(pipeSetting.colors, cmd.pipe.settingsGet(pipeSetting.colors, userFormat.colorMode.normal));
+            pip.settingsPut(pipeSetting.colors, cmd.pipe.settingsGet(pipeSetting.colors, userFancy.colorMode.normal));
             pip.settingsPut(pipeSetting.ansiMode, cmd.pipe.settingsGet(pipeSetting.ansiMode, pipeScreen.ansiMode.normal));
         } else {
-            pip.settingsPut(pipeSetting.colors, userFormat.colorMode.normal);
+            pip.settingsPut(pipeSetting.colors, userFancy.colorMode.normal);
             pip.settingsPut(pipeSetting.ansiMode, pipeScreen.ansiMode.normal);
         }
         userExec exe = new userExec(pip, rdr);
@@ -6006,7 +6006,7 @@ public class userExec {
 
     private void doWatch() {
         reader.keyFlush();
-        boolean color = pipe.settingsGet(pipeSetting.colors, userFormat.colorMode.normal) != userFormat.colorMode.normal;
+        boolean color = pipe.settingsGet(pipeSetting.colors, userFancy.colorMode.normal) != userFancy.colorMode.normal;
         pipeScreen.ansiMode ansi = pipe.settingsGet(pipeSetting.ansiMode, pipeScreen.ansiMode.normal);
         boolean times = pipe.settingsGet(pipeSetting.times, false);
         for (;;) {

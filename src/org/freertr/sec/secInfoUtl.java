@@ -30,6 +30,7 @@ import org.freertr.tab.tabRoute;
 import org.freertr.tab.tabRouteAttr;
 import org.freertr.tab.tabRouteEntry;
 import org.freertr.tab.tabRpkiAspa;
+import org.freertr.user.userFancy;
 import org.freertr.user.userFormat;
 import org.freertr.user.userHelp;
 import org.freertr.util.bits;
@@ -330,11 +331,11 @@ public class secInfoUtl {
         }
         if (s.equals("boxer")) {
             if (negated) {
-                cfg.boxed = userFormat.boxerMode.normal;
+                cfg.boxed = userFancy.boxerMode.normal;
                 return cfg;
             }
             s = cmd.word();
-            cfg.boxed = userFormat.str2boxmod(s);
+            cfg.boxed = userFancy.str2boxmod(s);
             doSanityChecks(cfg);
             return cfg;
         }
@@ -555,18 +556,18 @@ public class secInfoUtl {
      * @param hck hacker voiced
      * @return text representing the route
      */
-    public final static List<String> getRouteDetails(ipFwd fwd, tabRouteEntry<addrIP> ntry, userFormat.tableMode tm, userFormat.boxerMode bm, boolean hck) {
+    public final static List<String> getRouteDetails(ipFwd fwd, tabRouteEntry<addrIP> ntry, userFormat.tableMode tm, userFancy.boxerMode bm, boolean hck) {
         if (ntry == null) {
             return bits.str2lst(noRoute);
         }
         userFormat res = ntry.fullDump("", fwd);
         List<String> lst = res.formatAll(tm);
         if (!hck) {
-            userFormat.applyBoxing(lst, bm, true);
+            userFancy.applyBoxing(lst, bm, true);
             return lst;
         }
         lst = enc7bit.toHackedLst(lst);
-        userFormat.applyBoxing(lst, bm, true);
+        userFancy.applyBoxing(lst, bm, true);
         return lst;
     }
 
@@ -682,8 +683,8 @@ public class secInfoUtl {
         if (cfg.format != userFormat.tableMode.normal) {
             lst.add(beg + "format " + userFormat.tabmod2str(cfg.format));
         }
-        if (cfg.boxed != userFormat.boxerMode.normal) {
-            lst.add(beg + "boxer " + userFormat.boxmod2str(cfg.boxed));
+        if (cfg.boxed != userFancy.boxerMode.normal) {
+            lst.add(beg + "boxer " + userFancy.boxmod2str(cfg.boxed));
         }
         if (cfg.script != null) {
             lst.add(beg + "script " + cfg.script.name);
@@ -728,7 +729,7 @@ public class secInfoUtl {
         lst.add(null, false, tab + 1, new int[]{tab + 2}, beg + "style", "colorize prefix details");
         lst.add(null, false, tab + 2, new int[]{-1}, "<str>", "string to send");
         lst.add(null, false, tab + 1, new int[]{tab + 2}, beg + "boxer", "box prefix details");
-        userFormat.listBoxerModes(lst, tab + 2);
+        userFancy.listBoxerModes(lst, tab + 2);
         lst.add(null, false, tab + 1, new int[]{tab + 2}, beg + "format", "format prefix details");
         userFormat.listTableModes(lst, tab + 2);
         lst.add(null, false, tab + 1, new int[]{tab + 2}, beg + "time", "check time map");
@@ -950,7 +951,7 @@ public class secInfoUtl {
             return false;
         }
         if (a.equals("boxer")) {
-            wrk.boxed = userFormat.str2boxmod(cmd.word());
+            wrk.boxed = userFancy.str2boxmod(cmd.word());
             return false;
         }
         if (debugger.clntIpInfo) {

@@ -2,6 +2,7 @@ package org.freertr.pipe;
 
 import org.freertr.auth.authResult;
 import org.freertr.cfg.cfgAll;
+import org.freertr.user.userFancy;
 import org.freertr.user.userFormat;
 
 /**
@@ -154,8 +155,8 @@ public class pipeSetting implements Comparable<pipeSetting> {
         l.add("evalvdc|" + cfgAll.evalVdcPrivs());
         l.add("authenticate|" + pip.settingsGet(pipeSetting.authed, new authResult()));
         l.add("monitor|" + pip.settingsGet(pipeSetting.logging, false));
-        l.add("colorize|" + pip.settingsGet(pipeSetting.colors, userFormat.colorMode.normal));
-        l.add("boxer|" + pip.settingsGet(pipeSetting.boxer, userFormat.boxerMode.normal));
+        l.add("colorize|" + pip.settingsGet(pipeSetting.colors, userFancy.colorMode.normal));
+        l.add("boxer|" + pip.settingsGet(pipeSetting.boxer, userFancy.boxerMode.normal));
         l.add("background|" + pipeScreen.color2string(pip.settingsGet(pipeSetting.colNormal, pipeScreen.colWhite) >>> 16));
         l.add("foreground|" + pipeScreen.color2string(pip.settingsGet(pipeSetting.colNormal, pipeScreen.colWhite)));
         l.add("prompt|" + pipeScreen.color2string(pip.settingsGet(pipeSetting.colPrompt, pipeScreen.colBrGreen)));

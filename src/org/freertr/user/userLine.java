@@ -74,12 +74,12 @@ public class userLine {
     /**
      * colorize
      */
-    public userFormat.colorMode execColor = userFormat.colorMode.normal;
+    public userFancy.colorMode execColor = userFancy.colorMode.normal;
 
     /**
      * boxer
      */
-    public userFormat.boxerMode execBoxer = userFormat.boxerMode.normal;
+    public userFancy.boxerMode execBoxer = userFancy.boxerMode.normal;
 
     /**
      * normal color
@@ -524,8 +524,8 @@ public class userLine {
         lst.add(beg + "exec foreground " + pipeScreen.color2string(execColNrm));
         lst.add(beg + "exec prompt " + pipeScreen.color2string(execColPrm));
         lst.add(beg + "exec header " + pipeScreen.color2string(execColHdr));
-        lst.add(beg + "exec colorize " + userFormat.colmod2str(execColor));
-        lst.add(beg + "exec boxer " + userFormat.boxmod2str(execBoxer));
+        lst.add(beg + "exec colorize " + userFancy.colmod2str(execColor));
+        lst.add(beg + "exec boxer " + userFancy.boxmod2str(execBoxer));
         lst.add(beg + "exec ansimode " + pipeScreen.ansimod2str(ansiMode));
         lst.add(beg + "exec tablemode " + userFormat.tabmod2str(execTables));
         lst.add(beg + "exec welcome " + promptWelcome);
@@ -682,11 +682,11 @@ public class userLine {
                 return false;
             }
             if (s.equals("colorize")) {
-                execColor = userFormat.str2colmod(cmd.word());
+                execColor = userFancy.str2colmod(cmd.word());
                 return false;
             }
             if (s.equals("boxer")) {
-                execBoxer = userFormat.str2boxmod(cmd.word());
+                execBoxer = userFancy.str2boxmod(cmd.word());
                 return false;
             }
             if (s.equals("tablemode")) {
@@ -942,11 +942,11 @@ public class userLine {
                 return false;
             }
             if (s.equals("colorize")) {
-                execColor = userFormat.colorMode.normal;
+                execColor = userFancy.colorMode.normal;
                 return false;
             }
             if (s.equals("boxer")) {
-                execBoxer = userFormat.boxerMode.normal;
+                execBoxer = userFancy.boxerMode.normal;
                 return false;
             }
             if (s.equals("tablemode")) {
@@ -1014,9 +1014,9 @@ public class userLine {
         l.add(null, false, 2, new int[]{-1}, "logging", "enable logging");
         l.add(null, false, 2, new int[]{-1}, "timestamp", "enable timestamps");
         l.add(null, false, 2, new int[]{3, -1}, "boxer", "make shows cute");
-        userFormat.listBoxerModes(l, 3);
+        userFancy.listBoxerModes(l, 3);
         l.add(null, false, 2, new int[]{3, -1}, "colorize", "enable colorization");
-        userFormat.listColorModes(l, 3);
+        userFancy.listColorModes(l, 3);
         l.add(null, false, 2, new int[]{-1}, "spacetab", "enable space as tab");
         l.add(null, false, 2, new int[]{-1}, "capslock", "enable caps lock");
         l.add(null, false, 2, new int[]{-1}, "bells", "enable beep boops");
