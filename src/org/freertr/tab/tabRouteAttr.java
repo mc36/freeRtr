@@ -2299,33 +2299,6 @@ public class tabRouteAttr<T extends addrType> {
      *
      * @return converted
      */
-    public String toShSrRoute() {
-        return segrouIdx + "|" + segrouBeg + "|" + segrouOld + "|" + segrouPrf + "|" + segrouBeh;
-    }
-
-    /**
-     * convert to route format
-     *
-     * @return converted
-     */
-    public String toShBrRoute() {
-        return bierIdx + "|" + bierSub + "|" + bierBeg + "|" + bierOld + "|" + bierHdr + "-" + tabLabelBier.bsl2num(bierHdr);
-    }
-
-    /**
-     * convert to route format
-     *
-     * @return converted
-     */
-    public String toShChgRoute() {
-        return nextHop + "|" + bits.timePast(time) + "|" + bits.time2str(cfgAll.timeZoneName, time, 3);
-    }
-
-    /**
-     * convert to route format
-     *
-     * @return converted
-     */
     public String toShIfcVrf() {
         if (rouTab == null) {
             return "" + iface;
@@ -2349,15 +2322,6 @@ public class tabRouteAttr<T extends addrType> {
      */
     public String toShBgpLast() {
         return "|" + nextHop + "|" + toShBgpMetric() + "|" + asPathStr();
-    }
-
-    /**
-     * convert to route format
-     *
-     * @return converted
-     */
-    public String toShAsMixed() {
-        return "|" + nextHop + "|" + toShBgpMetric() + "|" + asMixedStr();
     }
 
 }

@@ -311,7 +311,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         String a = addrPrefix.ip2str(prf.prefix);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + "|" + attr.toShSrRoute());
+            l.add(new String[]{a, "" + attr.segrouIdx, "" + attr.segrouBeg, "" + attr.segrouOld, "" + attr.segrouPrf, "" + attr.segrouBeh});
         }
     }
 
@@ -325,7 +325,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         String a = addrPrefix.ip2str(prf.prefix);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + "|" + attr.toShBrRoute());
+            l.add(new String[]{a, "" + attr.bierIdx, "" + attr.bierSub, "" + attr.bierBeg, "" + attr.bierOld, attr.bierHdr + "-" + tabLabelBier.bsl2num(attr.bierHdr)});
         }
     }
 
@@ -381,7 +381,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         String a = toShBgpFirst(prf);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + attr.toShAsMixed());
+            l.add(new String[]{a, "" + attr.nextHop, attr.toShBgpMetric(), attr.asMixedStr()});
         }
     }
 
@@ -409,7 +409,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         String a = toShBgpFirst(prf);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + "|" + attr.toShChgRoute());
+            l.add(new String[]{a, "" + attr.nextHop, bits.timePast(attr.time), bits.time2str(cfgAll.timeZoneName, attr.time, 3)});
         }
     }
 
