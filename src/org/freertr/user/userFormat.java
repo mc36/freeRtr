@@ -211,6 +211,17 @@ public class userFormat {
     }
 
     /**
+     * add body line
+     *
+     * @param s string to add
+     */
+    public void add(String[] s) {
+        userFormatLine ntry = new userFormatLine(s);
+        lines.add(ntry);
+        updateSizes(ntry);
+    }
+
+    /**
      * add body lines
      *
      * @param lst lines to add

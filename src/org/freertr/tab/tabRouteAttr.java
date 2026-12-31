@@ -2409,13 +2409,4 @@ public class tabRouteAttr<T extends addrType> {
         return bits.num2str(i) + "|" + clntWhois.asn2name(i, true) + "|" + tabRpkiUtil.validity2string(validRoa) + "|" + tabRpkiUtil.validity2string(o) + "|" + tabRpkiUtil.validity2string(validAspa) + "|" + tabRpkiUtil.validity2string(p) + "|" + bits.timePast(time) + "|" + bits.time2str(cfgAll.timeZoneName, time + cfgAll.timeServerOffset, 3);
     }
 
-    /**
-     * convert to ecmp format
-     *
-     * @return converted
-     */
-    public String toShEcmp() {
-        return rouTyp + " " + protoNum + "|" + srcRtr;
-    }
-
 }
