@@ -338,7 +338,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         String a = toShBgpFirst(prf);
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(tabRouteAttr.rouTyp2string(attr) + "|" + a + "|" + attr.toShRoute());
+            l.add(new String[]{tabRouteAttr.rouTyp2string(attr), a, attr.distance + "/" + attr.metric, attr.toShIfcVrf(), "" + attr.nextHop, bits.timePast(attr.time)});
         }
     }
 
@@ -456,7 +456,7 @@ public class tabRouteEntry<T extends addrType> implements Comparable<tabRouteEnt
         }
         for (int i = 0; i < prf.alts.size(); i++) {
             tabRouteAttr<addrIP> attr = prf.alts.get(i);
-            l.add(a + "|" + attr.toShBgpLabels());
+            l.add(new String[]{a, "" + attr.labelLoc, "" + attr.evpnLab, "" + attr.pmsiLab, tabRouteUtil.dumpIntList(attr.labelRem, "", ""), "" + attr.nextHop});
         }
     }
 

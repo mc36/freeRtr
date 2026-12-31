@@ -127,11 +127,11 @@ public class userFormat {
 
     private String separator;
 
-    private List<userFormatLine> lines;
+    private List<String[]> lines;
 
-    private userFormatLine header;
+    private String[] header;
 
-    private userFormatLine summary;
+    private String[] summary;
 
     private List<Integer> size;
 
@@ -144,7 +144,7 @@ public class userFormat {
      */
     public userFormat(String sep, String head, String summ) {
         separator = "" + sep;
-        lines = new ArrayList<userFormatLine>();
+        lines = new ArrayList<String[]>();
         size = new ArrayList<Integer>();
         header = string2line(head);
         summary = string2line(summ);
@@ -159,7 +159,7 @@ public class userFormat {
      */
     public userFormat(String sep, String head) {
         separator = "" + sep;
-        lines = new ArrayList<userFormatLine>();
+        lines = new ArrayList<String[]>();
         size = new ArrayList<Integer>();
         header = string2line(head);
         summary = null;
@@ -170,7 +170,7 @@ public class userFormat {
      * clear added lines
      */
     public void clear() {
-        lines = new ArrayList<userFormatLine>();
+        lines = new ArrayList<String[]>();
         size = new ArrayList<Integer>();
         updateSizes(header);
     }
@@ -205,7 +205,7 @@ public class userFormat {
      * @param s string to add
      */
     public void add(String s) {
-        userFormatLine ntry = string2line(s);
+        String[] ntry = string2line(s);
         lines.add(ntry);
         updateSizes(ntry);
     }
@@ -213,10 +213,9 @@ public class userFormat {
     /**
      * add body line
      *
-     * @param s string to add
+     * @param ntry string to add
      */
-    public void add(String[] s) {
-        userFormatLine ntry = new userFormatLine(s);
+    public void add(String[] ntry) {
         lines.add(ntry);
         updateSizes(ntry);
     }
@@ -228,7 +227,7 @@ public class userFormat {
      */
     public void add(List<String> lst) {
         for (int i = 0; i < lst.size(); i++) {
-            userFormatLine ntry = string2line(lst.get(i));
+            String[] ntry = string2line(lst.get(i));
             lines.add(ntry);
             updateSizes(ntry);
         }
@@ -241,28 +240,27 @@ public class userFormat {
      */
     public void add(userFormat lst) {
         for (int i = 0; i < lst.lines.size(); i++) {
-            userFormatLine ntry = lst.lines.get(i);
+            String[] ntry = lst.lines.get(i);
             lines.add(ntry);
             updateSizes(ntry);
         }
     }
 
-    private int getLineSize(userFormatLine dat) {
-        int i = dat.cells.length;
+    private int getLineSize(String[] dat) {
         int o = size.size();
-        if (i < o) {
-            return i;
+        if (dat.length < o) {
+            return dat.length;
         } else {
             return o;
         }
     }
 
-    private void updateSizes(userFormatLine res) {
-        for (int i = size.size(); i < res.cells.length; i++) {
+    private void updateSizes(String[] res) {
+        for (int i = size.size(); i < res.length; i++) {
             size.add(0);
         }
         for (int i = 0; i < getLineSize(res); i++) {
-            int o = res.cells[i].length();
+            int o = res[i].length();
             if (o < size.get(i)) {
                 continue;
             }
@@ -270,7 +268,7 @@ public class userFormat {
         }
     }
 
-    private userFormatLine string2line(String s) {
+    private String[] string2line(String s) {
         cmds cmd = new cmds("tab", s);
         List<String> cl = new ArrayList<String>();
         for (;;) {
@@ -284,7 +282,7 @@ public class userFormat {
         for (int i = 0; i < ca.length; i++) {
             ca[i] = cl.get(i);
         }
-        return new userFormatLine(ca);
+        return ca;
     }
 
     private String formatSep(tableMode sep, String fil) {
@@ -314,7 +312,7 @@ public class userFormat {
         return res;
     }
 
-    private String formatSumm(userFormatLine dat, tableMode sep) {
+    private String formatSumm(String[] dat, tableMode sep) {
         String s = "";
         switch (sep) {
             case fancy:
@@ -330,8 +328,8 @@ public class userFormat {
                 break;
         }
         int p = 0;
-        for (int i = 0; i < dat.cells.length; i++) {
-            String a = dat.cells[i];
+        for (int i = 0; i < dat.length; i++) {
+            String a = dat[i];
             int o = bits.str2num(a.substring(0, 1));
             a = a.substring(1, a.length());
             int q = 0;
@@ -419,7 +417,7 @@ public class userFormat {
         return bits.trimE(s);
     }
 
-    private String formatLine(String nam, boolean mor, userFormatLine dat, tableMode sep) {
+    private String formatLine(String nam, boolean mor, String[] dat, tableMode sep) {
         String s = "";
         switch (sep) {
             case fancy:
@@ -436,8 +434,8 @@ public class userFormat {
         }
         for (int i = 0; i < size.size(); i++) {
             String a;
-            if (i < dat.cells.length) {
-                a = dat.cells[i];
+            if (i < dat.length) {
+                a = dat[i];
             } else {
                 a = "";
             }
@@ -539,16 +537,6 @@ public class userFormat {
         if (sep == tableMode.fancy) {
             trg.add(formatSep(sep, "_"));
         }
-    }
-
-}
-
-class userFormatLine {
-
-    public final String[] cells;
-
-    public userFormatLine(String[] c) {
-        cells = c;
     }
 
 }

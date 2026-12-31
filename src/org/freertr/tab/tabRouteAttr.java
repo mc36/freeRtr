@@ -2326,21 +2326,11 @@ public class tabRouteAttr<T extends addrType> {
      *
      * @return converted
      */
-    public String toShRoute() {
-        String s = "";
-        if (rouTab != null) {
-            s = "@" + rouTab.vrfName;
+    public String toShIfcVrf() {
+        if (rouTab == null) {
+            return "" + iface;
         }
-        return distance + "/" + metric + "|" + iface + s + "|" + nextHop + "|" + bits.timePast(time);
-    }
-
-    /**
-     * convert to bgp format
-     *
-     * @return converted
-     */
-    public String toShBgpLabels() {
-        return labelLoc + "|" + evpnLab + "|" + pmsiLab + "|" + tabRouteUtil.dumpIntList(labelRem, "", "") + "|" + nextHop;
+        return iface + "@" + rouTab.vrfName;
     }
 
     /**
