@@ -270,7 +270,7 @@ public class rtrBgpNeigh extends rtrBgpParam implements Comparable<rtrBgpNeigh>,
             if (!mtch.matches(ntry.penalty)) {
                 continue;
             }
-            l.add("" + ntry);
+            l.add(ntry.toDampRes());
         }
         return l;
     }

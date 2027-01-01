@@ -72,7 +72,12 @@ public class rtrBgpDamp implements Comparable<rtrBgpDamp> {
         return prefix.compareTo(o.prefix);
     }
 
-    public String toString() {
+    /**
+     * damp result
+     *
+     * @return string
+     */
+    public String toDampRes() {
         return rtrBgpParam.idx2string(idx) + "|" + addrPrefix.ip2str(prefix) + " " + tabRouteUtil.rd2string(rd) + "|" + penalty + "|" + dampened + "|" + bits.timePast(last) + "|" + bits.time2str(cfgAll.timeZoneName, last + cfgAll.timeServerOffset, 3);
     }
 
