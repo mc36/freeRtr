@@ -1446,6 +1446,10 @@ public class userShow {
                 return null;
             }
             a = cmd.word();
+            if (a.length() < 1) {
+                rdr.putStrArr(srv.doCheckText());
+                return null;
+            }
             if (a.equals("status")) {
                 rdr.putStrTab(srv.getShowDetail());
                 return null;

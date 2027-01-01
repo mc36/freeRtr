@@ -1930,7 +1930,7 @@ public class userExec {
         hl.add(cfgAll.dmnDhcp6.listServers(), false, 3, new int[]{-1}, "<name:loc>", "server name");
         hl.add(null, false, 2, new int[]{-1}, "clients", "client information");
         hl.add(null, false, 2, new int[]{3, -1}, "check", "check information");
-        hl.add(null, false, 3, new int[]{4}, "<name:chk>", "check name");
+        hl.add(null, false, 3, new int[]{4, -1}, "<name:chk>", "check name");
         hl.add(null, false, 4, new int[]{-1}, "status", "status information");
         hl.add(null, false, 4, new int[]{-1}, "output", "output of command");
         hl.add(null, false, 4, new int[]{-1}, "result", "resulting diff output");
