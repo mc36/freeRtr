@@ -1,6 +1,6 @@
 url;file;result;test
--;-;-;freeRouter v26.12.24-cur, done by sprscc13@mrn0b0dy.
--;-;-;2026-12-24 15:28:40, took 03:16:36, with 10 workers, on 912 cases, 4 failed, 0 traces, 84 retries
+-;-;-;freeRouter v26.12.31-cur, done by sprscc13@mrn0b0dy.
+-;-;-;2026-12-31 23:48:10, took 03:16:48, with 10 workers, on 912 cases, 4 failed, 0 traces, 97 retries
 -;-;-;java -Xmx256m -jar rtr.jar, tofino
 http://sources.freertr.org/cfg/p4lang-acl001.tst;p4lang-acl001.tst;success;p4lang: copp
 http://sources.freertr.org/cfg/p4lang-acl002.tst;p4lang-acl002.tst;success;p4lang: ingress access list
@@ -58,7 +58,7 @@ http://sources.freertr.org/cfg/p4lang-acl053.tst;p4lang-acl053.tst;not applicabl
 http://sources.freertr.org/cfg/p4lang-acl054.tst;p4lang-acl054.tst;not applicable;p4lang: egress amt access list
 http://sources.freertr.org/cfg/p4lang-acl055.tst;p4lang-acl055.tst;success;p4lang: ingress reflexive access list
 http://sources.freertr.org/cfg/p4lang-acl056.tst;p4lang-acl056.tst;success;p4lang: egress reflexive access list
-http://sources.freertr.org/cfg/p4lang-acl057.tst;p4lang-acl057.tst;success;p4lang: interface inspection with egress drop
+http://sources.freertr.org/cfg/p4lang-acl057.tst;p4lang-acl057.tst;#6-run-r1 tping 100 10 1.1.1.2 vrf v1;p4lang: interface inspection with egress drop
 http://sources.freertr.org/cfg/p4lang-acl058.tst;p4lang-acl058.tst;success;p4lang: interface inspection with ingress drop
 http://sources.freertr.org/cfg/p4lang-acl059.tst;p4lang-acl059.tst;success;p4lang: vlan interface inspection with egress drop
 http://sources.freertr.org/cfg/p4lang-acl060.tst;p4lang-acl060.tst;success;p4lang: vlan interface inspection with ingress drop
@@ -673,7 +673,7 @@ http://sources.freertr.org/cfg/p4lang-rout309.tst;p4lang-rout309.tst;not applica
 http://sources.freertr.org/cfg/p4lang-rout310.tst;p4lang-rout310.tst;not applicable;p4lang: gre multicast routing
 http://sources.freertr.org/cfg/p4lang-rout311.tst;p4lang-rout311.tst;success;p4lang: multicast routing over backplane
 http://sources.freertr.org/cfg/p4lang-rout312.tst;p4lang-rout312.tst;success;p4lang: polka over backplane
-http://sources.freertr.org/cfg/p4lang-rout313.tst;p4lang-rout313.tst;#8-run-r1 dping sdn . r8 4321::103 vrf v1 sou lo0;p4lang: nsh over backplane
+http://sources.freertr.org/cfg/p4lang-rout313.tst;p4lang-rout313.tst;success;p4lang: nsh over backplane
 http://sources.freertr.org/cfg/p4lang-rout314.tst;p4lang-rout314.tst;success;p4lang: bier core over backplane
 http://sources.freertr.org/cfg/p4lang-rout315.tst;p4lang-rout315.tst;success;p4lang: bier core over vlan backplane
 http://sources.freertr.org/cfg/p4lang-rout316.tst;p4lang-rout316.tst;success;p4lang: qinq routing
