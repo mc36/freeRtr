@@ -77,8 +77,8 @@ public class rtrBgpDamp implements Comparable<rtrBgpDamp> {
      *
      * @return string
      */
-    public String toDampRes() {
-        return rtrBgpParam.idx2string(idx) + "|" + addrPrefix.ip2str(prefix) + " " + tabRouteUtil.rd2string(rd) + "|" + penalty + "|" + dampened + "|" + bits.timePast(last) + "|" + bits.time2str(cfgAll.timeZoneName, last + cfgAll.timeServerOffset, 3);
+    public String[] toDampRes() {
+        return new String[]{rtrBgpParam.idx2string(idx), addrPrefix.ip2str(prefix) + " " + tabRouteUtil.rd2string(rd), "" + penalty, "" + dampened, bits.timePast(last), bits.time2str(cfgAll.timeZoneName, last + cfgAll.timeServerOffset, 3)};
     }
 
     /**
@@ -86,8 +86,8 @@ public class rtrBgpDamp implements Comparable<rtrBgpDamp> {
      *
      * @return string
      */
-    public String toLogRes() {
-        return rtrLogger.afi2str(idx) + "|" + rtrLogger.prf2str(idx, prefix) + "|" + penalty + "|" + bits.timePast(last) + "|" + bits.time2str(cfgAll.timeZoneName, last + cfgAll.timeServerOffset, 3);
+    public String[] toLogRes() {
+        return new String[]{rtrLogger.afi2str(idx), rtrLogger.prf2str(idx, prefix), "" + penalty, bits.timePast(last), bits.time2str(cfgAll.timeZoneName, last + cfgAll.timeServerOffset, 3)};
     }
 
     /**
@@ -95,8 +95,8 @@ public class rtrBgpDamp implements Comparable<rtrBgpDamp> {
      *
      * @return string
      */
-    public String toChgRes() {
-        return rtrLogger.afi2str(idx) + "|" + rtrLogger.prf2str(idx, prefix) + "|" + bits.timePast(last) + "|" + bits.time2str(cfgAll.timeZoneName, last + cfgAll.timeServerOffset, 3);
+    public String[] toChgRes() {
+        return new String[]{rtrLogger.afi2str(idx), rtrLogger.prf2str(idx, prefix), bits.timePast(last), bits.time2str(cfgAll.timeZoneName, last + cfgAll.timeServerOffset, 3)};
     }
 
 }

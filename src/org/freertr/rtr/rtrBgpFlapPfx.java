@@ -93,8 +93,8 @@ public class rtrBgpFlapPfx<T extends Comparable<? super T>> implements Comparabl
      *
      * @return string
      */
-    public String toFlaps() {
-        return addrPrefix.ip2str(prefix) + " " + tabRouteUtil.rd2string(rd) + "|" + count + "|" + paths.size() + "|" + bits.timePast(last) + "|" + bits.time2str(cfgAll.timeZoneName, last + cfgAll.timeServerOffset, 3);
+    public String[] toFlaps() {
+        return new String[]{addrPrefix.ip2str(prefix) + " " + tabRouteUtil.rd2string(rd), "" + count, "" + paths.size(), bits.timePast(last), bits.time2str(cfgAll.timeZoneName, last + cfgAll.timeServerOffset, 3)};
     }
 
     /**
@@ -103,12 +103,12 @@ public class rtrBgpFlapPfx<T extends Comparable<? super T>> implements Comparabl
      * @param stat entry
      * @return paths
      */
-    public static String toInconsStr(rtrBgpFlapPfx<addrIP> stat) {
+    public static String[] toInconsStr(rtrBgpFlapPfx<addrIP> stat) {
         String s = "";
         for (int i = 0; i < stat.paths.size(); i++) {
             s += " " + stat.paths.get(i);
         }
-        return addrPrefix.ip2str(stat.prefix) + " " + tabRouteUtil.rd2string(stat.rd) + "|" + s.trim();
+        return new String[]{addrPrefix.ip2str(stat.prefix) + " " + tabRouteUtil.rd2string(stat.rd), s.trim()};
     }
 
     /**
@@ -117,7 +117,7 @@ public class rtrBgpFlapPfx<T extends Comparable<? super T>> implements Comparabl
      * @param stat entry
      * @return paths
      */
-    public static String toInconsPth(rtrBgpFlapPfx<rtrBgpFlapLst> stat) {
+    public static String[] toInconsPth(rtrBgpFlapPfx<rtrBgpFlapLst> stat) {
         String s = "";
         for (int i = 0; i < stat.paths.size(); i++) {
             rtrBgpFlapLst ntry = stat.paths.get(i);
@@ -126,7 +126,7 @@ public class rtrBgpFlapPfx<T extends Comparable<? super T>> implements Comparabl
                 s += " " + clntWhois.asn2mixed(p, true);
             }
         }
-        return addrPrefix.ip2str(stat.prefix) + " " + tabRouteUtil.rd2string(stat.rd) + "|" + s.trim();
+        return new String[]{addrPrefix.ip2str(stat.prefix) + " " + tabRouteUtil.rd2string(stat.rd), s.trim()};
     }
 
     /**
@@ -134,8 +134,8 @@ public class rtrBgpFlapPfx<T extends Comparable<? super T>> implements Comparabl
      *
      * @return paths
      */
-    public String toNhPrfxes() {
-        return prefix.network + "|" + count;
+    public String[] toNhPrfxes() {
+        return new String[]{"" + prefix.network, "" + count};
     }
 
     /**
@@ -144,7 +144,7 @@ public class rtrBgpFlapPfx<T extends Comparable<? super T>> implements Comparabl
      * @param stat entry
      * @return paths
      */
-    public static String toNhTrnsit(rtrBgpFlapPfx<rtrBgpFlapLst> stat) {
+    public static String[] toNhTrnsit(rtrBgpFlapPfx<rtrBgpFlapLst> stat) {
         String s = "";
         for (int i = 0; i < stat.paths.size(); i++) {
             rtrBgpFlapLst ntry = stat.paths.get(i);
@@ -153,7 +153,7 @@ public class rtrBgpFlapPfx<T extends Comparable<? super T>> implements Comparabl
                 s += " " + clntWhois.asn2mixed(p, true);
             }
         }
-        return stat.prefix.network + "|" + stat.paths.size() + "|" + s.trim();
+        return new String[]{"" + stat.prefix.network, "" + stat.paths.size(), s.trim()};
     }
 
 }
