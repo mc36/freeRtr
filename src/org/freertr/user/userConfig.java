@@ -249,9 +249,7 @@ public class userConfig {
             return false;
         }
         if (a.equals("show")) {
-            if (pipe.settingsGet(pipeSetting.times, false)) {
-                pipe.linePut(logger.getTimestamp());
-            }
+            pipeSetting.putTimestamp(pipe);
             userShow shw = new userShow();
             cmd = reader.setFilter(cmd);
             shw.cmd = cmd;
@@ -268,9 +266,7 @@ public class userConfig {
             return false;
         }
         if (a.equals("do")) {
-            if (pipe.settingsGet(pipeSetting.times, false)) {
-                pipe.linePut(logger.getTimestamp());
-            }
+            pipeSetting.putTimestamp(pipe);
             userExec exe = new userExec(pipe, reader);
             exe.privileged = true;
             exe.username = username;

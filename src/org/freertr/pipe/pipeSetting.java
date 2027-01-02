@@ -4,6 +4,7 @@ import org.freertr.auth.authResult;
 import org.freertr.cfg.cfgAll;
 import org.freertr.user.userFancy;
 import org.freertr.user.userFormat;
+import org.freertr.util.logger;
 
 /**
  * one setting of a pipeline
@@ -175,6 +176,18 @@ public class pipeSetting implements Comparable<pipeSetting> {
         l.add("riblines|" + pip.settingsGet(pipeSetting.riblines, 8192));
         l.add("origin|" + pip.settingsGet(pipeSetting.origin, "?"));
         return l;
+    }
+
+    /**
+     * put timestamp
+     *
+     * @param pipe pipeline to use
+     */
+    public static void putTimestamp(pipeSide pipe) {
+        if (!pipe.settingsGet(times, false)) {
+            return;
+        }
+        pipe.linePut(logger.getTimestamp());
     }
 
 }

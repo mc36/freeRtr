@@ -32,7 +32,7 @@ public class userReader implements Comparator<String> {
 
     private String prompt; // current prompt
 
-    private userHelp help; // help context
+    private userContext help; // help context
 
     private String[] histD; // history data
 
@@ -292,7 +292,7 @@ public class userReader implements Comparator<String> {
      * @param hlp helper instance
      * @param prmt promtp to show
      */
-    public void setContext(userHelp hlp, String prmt) {
+    public void setContext(userContext hlp, String prmt) {
         help = hlp;
         prompt = prmt;
     }

@@ -32,7 +32,6 @@ public class clntCurl {
      * @return returned text, null if nothing
      */
     public final static List<String> doGetUrl(pipeSide p, String u) {
-        List<String> res = new ArrayList<String>();
         String a = cfgInit.getRWpath() + "curl" + bits.randomD() + userUpgrade.tmpExt;
         userFlash.doReceive(p, encUrl.parseOne(u), new File(a));
         List<String> got = bits.txt2buf(a);

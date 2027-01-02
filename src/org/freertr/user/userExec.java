@@ -3327,18 +3327,8 @@ public class userExec {
         if (s == null) {
             return cmdRes.logout;
         }
-        doTimestamp();
+        pipeSetting.putTimestamp(pipe);
         return executeCommand(s);
-    }
-
-    /**
-     * put out timestamp
-     */
-    public void doTimestamp() {
-        if (!pipe.settingsGet(pipeSetting.times, false)) {
-            return;
-        }
-        pipe.linePut(logger.getTimestamp());
     }
 
     /**
@@ -6044,7 +6034,7 @@ public class userExec {
             if (color) {
                 pipeScreen.sendCol(pipe, ansi, pipe.settingsGet(pipeSetting.colNormal, pipeScreen.colWhite));
             }
-            doTimestamp();
+            pipeSetting.putTimestamp(pipe);
             pipe.strPut(a);
             bits.sleep(1000);
             if (pipe.ready2rx() > 0) {

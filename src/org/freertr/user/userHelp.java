@@ -56,7 +56,7 @@ import org.freertr.util.version;
  *
  * @author matecsaba
  */
-public class userHelp {
+public class userHelp implements userContext {
 
     /**
      * create instance
