@@ -483,7 +483,7 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
      *
      * @param rem remote
      * @param cmd command
-     * @return result
+     * @return result or null
      */
     public List<String> showRemote(addrIP rem, String cmd) {
         cmdsTxt = null;
@@ -493,9 +493,6 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
         List<String> txt = cmdsTxt;
         cmdsTxt = null;
         cmdsNtf = null;
-        if (txt == null) {
-            return bits.str2lst("no answer from remote");
-        }
         return txt;
     }
 

@@ -62,6 +62,8 @@ import org.freertr.serv.servGeneric;
 import org.freertr.enc.encUrl;
 import org.freertr.pipe.pipeTerm;
 import org.freertr.prt.prtIcmptun;
+import org.freertr.rtr.rtrLsrp;
+import org.freertr.rtr.rtrPvrp;
 import org.freertr.sec.secClient;
 import org.freertr.sec.secTelnet;
 import org.freertr.spf.spfLayout;
@@ -2844,6 +2846,12 @@ public class userExec {
         hl.add(null, false, 2, new int[]{-1}, "chat", "discuss with other admins");
         hl.add(null, false, 2, new int[]{3}, "urlapi", "remote via web api");
         hl.add(null, false, 3, new int[]{-1}, "<url>", "target url");
+        hl.add(null, false, 2, new int[]{3}, "pvrp4", "remote via pvrp on ipv4");
+        hl.add(null, false, 2, new int[]{3}, "pvrp6", "remote via pvrp on ipv6");
+        hl.add(null, false, 2, new int[]{3}, "lsrp4", "remote via lsrp on ipv4");
+        hl.add(null, false, 2, new int[]{3}, "lsrp6", "remote via lsrp on ipv6");
+        hl.add(null, false, 3, new int[]{4}, "<num:rtr>", "process id");
+        hl.add(null, false, 4, new int[]{-1}, "<addr>", "remote address");
         hl.add(null, false, 2, new int[]{3}, "record", "record terminal session");
         hl.add(null, false, 3, new int[]{-1}, "<file>", "name of file");
         hl.add(null, false, 2, new int[]{3}, "vdc", "manage virtual device context");
@@ -5450,12 +5458,6 @@ public class userExec {
             c.doChat();
             return;
         }
-        if (a.equals("urlapi")) {
-            encUrl u = encUrl.parseOne(cmd.getRemaining());
-            userRemote r = new userRemote(pipe, u);
-            r.doer();
-            return;
-        }
         if (a.equals("record")) {
             a = cmd.word();
             reader.keyFlush();
@@ -5562,6 +5564,47 @@ public class userExec {
             pipeRelay trm = new pipeRelay(pipe, lin.runner.doAttach(), null);
             trm.doTerm();
             return;
+        }
+        if (a.equals("urlapi")) {
+            encUrl u = encUrl.parseOne(cmd.getRemaining());
+            userRemote r = new userRemote(pipe, u);
+            r.doer();
+            return;
+        }
+        tabRouteAttr.routeType typ = cfgRtr.name2num(a);
+        if (typ == null) {
+            cmd.badCmd();
+            return;
+        }
+        int num = bits.str2num(cmd.word());
+        addrIP adr = new addrIP();
+        if (adr.fromString(cmd.word())) {
+            cmd.error("bad address");
+            return;
+        }
+        cfgRtr rtr = cfgAll.rtrFind(typ, num, false);
+        if (rtr == null) {
+            cmd.error("no such routecr");
+            return;
+        }
+        ipRtr ipr = rtr.getRouter(0);
+        if (ipr == null) {
+            cmd.error("not inited");
+            return;
+        }
+        try {
+            rtrPvrp hdr = (rtrPvrp) ipr;
+            userRemote r = new userRemote(pipe, hdr, adr);
+            r.doer();
+            return;
+        } catch (Exception e) {
+        }
+        try {
+            rtrLsrp hdr = (rtrLsrp) ipr;
+            userRemote r = new userRemote(pipe, hdr, adr);
+            r.doer();
+            return;
+        } catch (Exception e) {
         }
         cmd.badCmd();
     }

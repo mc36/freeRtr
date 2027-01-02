@@ -3680,7 +3680,12 @@ public class userShow {
                 return;
             }
             a = cmd.getRemaining();
-            rdr.putStrArr(r.lsrp.showRemote(adr, a));
+            List<String> l = r.lsrp.showRemote(adr, a);
+            if (l == null) {
+                cmd.error("no answer");
+                return;
+            }
+            rdr.putStrArr(l);
             return;
         }
         if (a.equals("statistics")) {
@@ -3953,7 +3958,12 @@ public class userShow {
                 return;
             }
             a = cmd.getRemaining();
-            rdr.putStrArr(r.pvrp.showRemote(adr, a));
+            List<String> l = r.pvrp.showRemote(adr, a);
+            if (l == null) {
+                cmd.error("no answer");
+                return;
+            }
+            rdr.putStrArr(l);
             return;
         }
         if (a.equals("statistics")) {
