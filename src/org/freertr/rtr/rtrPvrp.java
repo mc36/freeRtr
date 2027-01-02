@@ -176,6 +176,11 @@ public class rtrPvrp extends ipRtr implements Runnable {
     protected tabLabelEntry[] bierLab;
 
     /**
+     * command mode
+     */
+    protected int commandMode;
+
+    /**
      * notified on route change
      */
     protected notifier notif = new notifier();
@@ -425,6 +430,10 @@ public class rtrPvrp extends ipRtr implements Runnable {
         if (ntry != null) {
             if (ntry.best.rouTyp == tabRouteAttr.routeType.conn) {
                 if (req) {
+                    if (commandMode < 1) {
+                        gotCommand(null, src, 255, "err", "no allowed");
+                        return;
+                    }
                     if (debugger.rtrPvrpEvnt) {
                         logger.info("exec command " + dat + " from " + src);
                     }
@@ -436,7 +445,7 @@ public class rtrPvrp extends ipRtr implements Runnable {
                     pip.settingsPut(pipeSetting.tabMod, userFormat.tableMode.raw);
                     pip.settingsPut(pipeSetting.height, 0);
                     userExec exe = new userExec(pip, rdr);
-                    exe.privileged = false;
+                    exe.privileged = commandMode > 1;
                     pip.setTime(120000);
                     String a = exe.repairCommand(dat);
                     exe.executeCommand(a);
@@ -929,6 +938,10 @@ public class rtrPvrp extends ipRtr implements Runnable {
         l.add(null, false, 1, new int[]{2}, "router-id", "specify router id");
         l.add(null, false, 2, new int[]{-1}, "<addr>", "router id");
         l.add(null, false, 1, new int[]{-1}, "labels", "specify label mode");
+        l.add(null, false, 1, new int[]{2}, "commands", "specify remote mode");
+        l.add(null, false, 2, new int[]{-1}, "none", "forbidden");
+        l.add(null, false, 2, new int[]{-1}, "priv", "privileged");
+        l.add(null, false, 2, new int[]{-1}, "exec", "unprivileged");
         l.add(null, false, 1, new int[]{-1}, "stub", "stub router");
         l.add(null, false, 1, new int[]{-1}, "suppress-prefix", "do not advertise interfaces");
         l.add(null, false, 1, new int[]{2}, "reference-bw", "reference bandiwdth");
@@ -970,6 +983,22 @@ public class rtrPvrp extends ipRtr implements Runnable {
         cmds.cfgLine(l, !labels, beg, "labels", "");
         cmds.cfgLine(l, !suppressAddr, beg, "suppress-prefix", "");
         String a = "";
+        switch (commandMode) {
+            case 0:
+                a = "none";
+                break;
+            case 1:
+                a = "exec";
+                break;
+            case 2:
+                a = "priv";
+                break;
+            default:
+                a = "unknown";
+                break;
+        }
+        l.add(beg + "commands " + a);
+        a = "";
         if (segrouBase != 0) {
             a += " base " + segrouBase;
         }
@@ -1021,6 +1050,26 @@ public class rtrPvrp extends ipRtr implements Runnable {
         if (s.equals("labels")) {
             labels = !negated;
             notif.wakeup();
+            return false;
+        }
+        if (s.equals("commands")) {
+            commandMode = 0;
+            if (negated) {
+                return false;
+            }
+            s = cmd.word();
+            if (s.equals("none")) {
+                commandMode = 0;
+                return false;
+            }
+            if (s.equals("exec")) {
+                commandMode = 1;
+                return false;
+            }
+            if (s.equals("priv")) {
+                commandMode = 2;
+                return false;
+            }
             return false;
         }
         if (s.equals("stub")) {

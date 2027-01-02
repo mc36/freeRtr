@@ -239,9 +239,28 @@ public class userShow {
         }
         if (a.equals("parser")) {
             if (hlp == null) {
+                cmd.badCmd();
                 return null;
             }
-            rdr.putStrArr(hlp.getUsage());
+            a = cmd.word();
+            if (a.equals("all")) {
+                rdr.putStrArr(hlp.getUsage());
+                return null;
+            }
+            if (a.equals("fixed")) {
+                a = cmd.getRemaining();
+                a = hlp.repairLine(a);
+                rdr.putStrArr(bits.str2lst(a));
+                return null;
+            }
+            if (a.equals("help")) {
+                a = cmd.getRemaining() + " ";
+                a = hlp.repairLine(a);
+                List<String> l = hlp.getHelp(a, false);
+                rdr.putStrArr(l);
+                return null;
+            }
+            cmd.badCmd();
             return null;
         }
         if (a.equals("me-the")) {

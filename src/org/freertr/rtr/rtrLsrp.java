@@ -241,6 +241,11 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
     protected tabLabelEntry[] bierLab;
 
     /**
+     * command mode
+     */
+    protected int commandMode;
+
+    /**
      * notified on route change
      */
     protected notifier notif = new notifier();
@@ -525,6 +530,10 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
         if (ntry != null) {
             if (ntry.best.rouTyp == tabRouteAttr.routeType.conn) {
                 if (req) {
+                    if (commandMode < 1) {
+                        gotCommand(null, src, 255, "err", "no allowed");
+                        return;
+                    }
                     if (debugger.rtrLsrpEvnt) {
                         logger.info("exec command " + dat + " from " + src);
                     }
@@ -536,7 +545,7 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
                     pip.settingsPut(pipeSetting.tabMod, userFormat.tableMode.raw);
                     pip.settingsPut(pipeSetting.height, 0);
                     userExec exe = new userExec(pip, rdr);
-                    exe.privileged = false;
+                    exe.privileged = commandMode > 1;
                     pip.setTime(120000);
                     String a = exe.repairCommand(dat);
                     exe.executeCommand(a);
@@ -1330,6 +1339,10 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
         l.add(null, false, 1, new int[]{2}, "spf-log", "spf log size");
         l.add(null, false, 2, new int[]{-1}, "<num>", "number of entries");
         l.add(null, false, 1, new int[]{-1}, "ha-mode", "save state");
+        l.add(null, false, 1, new int[]{2}, "commands", "specify remote mode");
+        l.add(null, false, 2, new int[]{-1}, "none", "forbidden");
+        l.add(null, false, 2, new int[]{-1}, "priv", "privileged");
+        l.add(null, false, 2, new int[]{-1}, "exec", "unprivileged");
         l.add(null, false, 1, new int[]{-1}, "stub", "stub router");
         l.add(null, false, 1, new int[]{-1}, "suppress-prefix", "do not advertise interfaces");
         l.add(null, false, 1, new int[]{2}, "reference-bw", "reference bandiwdth");
@@ -1396,6 +1409,22 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
         cmds.cfgLine(l, roupolIn == null, beg, "route-policy", "" + roupolIn);
         cmds.cfgLine(l, authentication == null, beg, "database-password", authLocal.passwdEncode(authentication, (filter & 2) != 0));
         String a = "";
+        switch (commandMode) {
+            case 0:
+                a = "none";
+                break;
+            case 1:
+                a = "exec";
+                break;
+            case 2:
+                a = "priv";
+                break;
+            default:
+                a = "unknown";
+                break;
+        }
+        l.add(beg + "commands " + a);
+        a = "";
         if (segrouPop) {
             a += " pop";
         }
@@ -1548,6 +1577,26 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
                 prtRedun.clientAdd(this, routerGetName());
             } else {
                 prtRedun.clientDel(this);
+            }
+            return false;
+        }
+        if (s.equals("commands")) {
+            commandMode = 0;
+            if (negated) {
+                return false;
+            }
+            s = cmd.word();
+            if (s.equals("none")) {
+                commandMode = 0;
+                return false;
+            }
+            if (s.equals("exec")) {
+                commandMode = 1;
+                return false;
+            }
+            if (s.equals("priv")) {
+                commandMode = 2;
+                return false;
             }
             return false;
         }

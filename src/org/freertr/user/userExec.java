@@ -1472,7 +1472,12 @@ public class userExec {
         hl.add(null, false, 3, new int[]{-1}, "<name:ifc>", "name of interface");
         hl.add(null, false, 2, new int[]{3}, "p2poe", "pppoe information");
         hl.add(null, false, 3, new int[]{-1}, "<name:ifc>", "name of interface");
-        hl.add(null, false, 2, new int[]{-1}, "parser", "parser information");
+        hl.add(null, false, 2, new int[]{3}, "parser", "parser information");
+        hl.add(null, true, 3, new int[]{-1}, "all", "all possible commands");
+        hl.add(null, false, 3, new int[]{4}, "help", "help lines of command");
+        hl.add(null, false, 4, new int[]{4, -1}, "<str>", "command text");
+        hl.add(null, false, 3, new int[]{4}, "fixed", "tabbed version of command");
+        hl.add(null, false, 4, new int[]{4, -1}, "<str>", "command text");
         hl.add(null, false, 2, new int[]{-1}, "history", "command history");
         hl.add(null, false, 2, new int[]{-1}, "scheduler", "scheduler information");
         hl.add(null, false, 2, new int[]{-1}, "script", "script information");

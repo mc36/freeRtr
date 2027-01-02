@@ -294,6 +294,7 @@ router lsrp4 1 vrf v1
  spf-bidir
  spf-ecmp
  suppress-prefix
+ commands exec
  segrout 300 227
  bier 256 300 227 0
  afi-other enable
