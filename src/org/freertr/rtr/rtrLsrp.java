@@ -525,12 +525,15 @@ public class rtrLsrp extends ipRtr implements Runnable, prtRedunClnt {
         if (ntry != null) {
             if (ntry.best.rouTyp == tabRouteAttr.routeType.conn) {
                 if (req) {
-                    logger.info("exec command " + dat + " from " + src);
+                    if (debugger.rtrLsrpEvnt) {
+                        logger.info("exec command " + dat + " from " + src);
+                    }
                     pipeLine pl = new pipeLine(1024 * 1024, false);
                     pipeSide pip = pl.getSide();
                     pip.lineTx = pipeSide.modTyp.modeCRLF;
                     pip.lineRx = pipeSide.modTyp.modeCRorLF;
                     userReader rdr = new userReader(pip, null);
+                    pip.settingsPut(pipeSetting.tabMod, userFormat.tableMode.raw);
                     pip.settingsPut(pipeSetting.height, 0);
                     userExec exe = new userExec(pip, rdr);
                     exe.privileged = false;
