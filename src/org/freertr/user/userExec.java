@@ -2842,6 +2842,8 @@ public class userExec {
         hl.add(null, false, 2, new int[]{-1}, "erase", "clear persistent storage");
         hl.add(null, false, 1, new int[]{2}, "attach", "connect to system resources");
         hl.add(null, false, 2, new int[]{-1}, "chat", "discuss with other admins");
+        hl.add(null, false, 2, new int[]{3}, "urlapi", "remote via web api");
+        hl.add(null, false, 3, new int[]{-1}, "<url>", "target url");
         hl.add(null, false, 2, new int[]{3}, "record", "record terminal session");
         hl.add(null, false, 3, new int[]{-1}, "<file>", "name of file");
         hl.add(null, false, 2, new int[]{3}, "vdc", "manage virtual device context");
@@ -3325,10 +3327,18 @@ public class userExec {
         if (s == null) {
             return cmdRes.logout;
         }
-        if (pipe.settingsGet(pipeSetting.times, false)) {
-            pipe.linePut(logger.getTimestamp());
-        }
+        doTimestamp();
         return executeCommand(s);
+    }
+
+    /**
+     * put out timestamp
+     */
+    public void doTimestamp() {
+        if (!pipe.settingsGet(pipeSetting.times, false)) {
+            return;
+        }
+        pipe.linePut(logger.getTimestamp());
     }
 
     /**
@@ -3371,7 +3381,7 @@ public class userExec {
             alias.doCommands(this, cmd);
             return cmdRes.command;
         }
-        if (a.equals("exit")) {
+        if (a.equals(cmds.finish)) {
             return cmdRes.logout;
         }
         if (a.equals("logout")) {
@@ -5450,6 +5460,12 @@ public class userExec {
             c.doChat();
             return;
         }
+        if (a.equals("urlapi")) {
+            encUrl u = encUrl.parseOne(cmd.getRemaining());
+            userRemote r = new userRemote(pipe, u);
+            r.doer();
+            return;
+        }
         if (a.equals("record")) {
             a = cmd.word();
             reader.keyFlush();
@@ -6013,7 +6029,6 @@ public class userExec {
         reader.keyFlush();
         boolean color = pipe.settingsGet(pipeSetting.colors, userFancy.colorMode.normal) != userFancy.colorMode.normal;
         pipeScreen.ansiMode ansi = pipe.settingsGet(pipeSetting.ansiMode, pipeScreen.ansiMode.normal);
-        boolean times = pipe.settingsGet(pipeSetting.times, false);
         for (;;) {
             if (pipe.isClosed() != 0) {
                 break;
@@ -6029,9 +6044,7 @@ public class userExec {
             if (color) {
                 pipeScreen.sendCol(pipe, ansi, pipe.settingsGet(pipeSetting.colNormal, pipeScreen.colWhite));
             }
-            if (times) {
-                pipe.linePut(logger.getTimestamp());
-            }
+            doTimestamp();
             pipe.strPut(a);
             bits.sleep(1000);
             if (pipe.ready2rx() > 0) {
