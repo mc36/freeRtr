@@ -36,7 +36,7 @@ public class userRemote {
     public userRemote(pipeSide conn, encUrl base) {
         rdr = new userReader(conn, null);
         ctx = new userRemoteUrl(base);
-        rdr.setContext(ctx, base.server + ">");
+        rdr.setContext(ctx, "url-" + base.server + ">");
         pip = conn;
     }
 
